@@ -49,10 +49,6 @@
       true
     ],
     [
-      "DOM 节点数(滚前/滚后)",
-      false
-    ],
-    [
       "popover-open Snackbar",
       true
     ],
