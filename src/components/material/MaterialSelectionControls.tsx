@@ -158,9 +158,18 @@ export const MaterialRadioButton: React.FC<{
 };
 
 /**
- * Switch:
- * - MD1: switch_track_material.xml (14dp height, 7dp radius), switch_thumb_material_light/dark (#F1F1F1 / #BDBDBD, 20dp)
- * - MD2: Widget.MaterialComponents.CompoundButton.Switch (mtrl_switch_thumb_elevation=4dp, ElevationOverlay in dark theme)
+ * Switch —— 两代实现分离（用户 2026-12-05 指令）
+ *
+ * MD1 (AOSP android-8.1.0_r1)：switch_track_material.xml 是 animated-vector，
+ *   轨道在「方角细线 ↔ 胶囊」之间形变，14dp track / 20dp thumb /
+ *   switch_thumb_normal_material_light=#F1F1F1、dark=#BDBDBD，thumb 1dp 高程。
+ *   本实现用 CSS `d` 形变复刻该 AVD（md-avd-track keyframes）。
+ *
+ * MD2 (MDC-Android 1.4.0 SwitchMaterial)：switchmaterial-styles.xml 的
+ *   Widget.MaterialComponents.CompoundButton.Switch 指定 useMaterialThemeColors、
+ *   minWidth/minHeight=minTouchTargetSize(48dp)；switchmaterial-dimens.xml 的
+ *   mtrl_switch_thumb_elevation=4dp。轨道是**固定胶囊**、不做 AVD 形变，
+ *   thumb 带 4dp 高程、48dp 触摸目标、颜色由主题色驱动。
  */
 export const MaterialSwitch: React.FC<{
   checked: boolean;
@@ -170,6 +179,7 @@ export const MaterialSwitch: React.FC<{
 }> = ({ checked, onChange, label, disabled = false }) => {
   const { generation, mode, tokens } = useMaterialTheme();
   const { ripples, triggerRipple } = useMaterialRipple(disabled);
+  const isMd2 = generation === 'md2';
   const accent = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
 
   const trackColor = disabled
@@ -188,15 +198,19 @@ export const MaterialSwitch: React.FC<{
       ? tokens.colors.switchTrackCheckedAlpha
       : tokens.colors.switchTrackUncheckedAlpha;
 
-  // MD2 dark mode applies 4dp ElevationOverlay composite onto thumb
+  // MD2 dark：4dp ElevationOverlay 合成到 thumb（MDC 1.4.0 elevation 语义）
   const md2DarkThumbColor = resolveElevatedSurfaceColor('#121212', 4, true, '#FFFFFF');
   const thumbColor = disabled
     ? tokens.colors.switchThumbDisabled
     : checked
       ? accent
-      : generation === 'md2' && mode === 'dark'
+      : isMd2 && mode === 'dark'
         ? md2DarkThumbColor
         : tokens.colors.switchThumbNormal;
+
+  // MD2 48dp 触摸目标；MD1 保留 AOSP 36dp 控件高度
+  const controlH = isMd2 ? 48 : 36;
+  const controlW = isMd2 ? 48 : 44;
 
   return (
     <label
@@ -209,44 +223,56 @@ export const MaterialSwitch: React.FC<{
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={label || 'Switch'}
+        data-switch-generation={generation}
+        data-web-native={isMd2 ? 'mdc-switch' : 'aosp-avd-switch'}
         disabled={disabled}
         onClick={(e) => {
           triggerRipple(e);
           if (!disabled) onChange(!checked);
         }}
         className="relative inline-flex items-center cursor-pointer disabled:cursor-not-allowed shrink-0"
-        style={{ width: 44, height: 36 }}
+        style={{ width: controlW, height: controlH }}
       >
-        {/* 14dp track —— AVD shape morph（方角↔胶囊），外层 clip 补圆角 */}
-        <span
-          className="absolute left-1 right-1 overflow-hidden"
-          style={{
-            height: `${tokens.dimens.switchTrackHeightDp}px`,
-            borderRadius: '7px',
-          }}
-        >
-          <svg
-            data-web-native="avd-track"
-            viewBox="0 0 34 14"
-            width="100%"
-            height="14"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-            style={{ display: 'block' }}
+        {isMd2 ? (
+          // MDC：固定胶囊轨道，无 path 形变；颜色 = 主题的 38% 状态层
+          <span
+            className="absolute left-1 right-1 rounded-full transition-colors duration-150"
+            style={{
+              height: `${tokens.dimens.switchTrackHeightDp}px`,
+              backgroundColor: trackColor,
+              opacity: trackOpacity,
+            }}
+          />
+        ) : (
+          // AOSP 8.1：animated-vector 方角 ↔ 胶囊
+          <span
+            className="absolute left-1 right-1 overflow-hidden"
+            style={{ height: `${tokens.dimens.switchTrackHeightDp}px`, borderRadius: '7px' }}
           >
-            <path
-              className={`md-avd-track ${checked ? 'is-on' : 'is-off'}`}
-              d={checked ? 'M7 1 L27 1 L27 13 L7 13' : 'M2 7 L2 7 L32 7 L32 7'}
-              fill={trackColor}
-              opacity={trackOpacity}
-              stroke={trackColor}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-        {/* 20dp thumb with ripple halo */}
+            <svg
+              data-web-native="avd-track"
+              viewBox="0 0 34 14"
+              width="100%"
+              height="14"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              style={{ display: 'block' }}
+            >
+              <path
+                className={`md-avd-track ${checked ? 'is-on' : 'is-off'}`}
+                d={checked ? 'M7 1 L27 1 L27 13 L7 13' : 'M2 7 L2 7 L32 7 L32 7'}
+                fill={trackColor}
+                opacity={trackOpacity}
+                stroke={trackColor}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+        )}
+        {/* 20dp thumb + 36dp ripple halo */}
         <span
           className="relative z-10 flex items-center justify-center rounded-full overflow-hidden transition-transform duration-150"
           style={{
@@ -262,7 +288,8 @@ export const MaterialSwitch: React.FC<{
               width: `${tokens.dimens.switchThumbDiameterDp}px`,
               height: `${tokens.dimens.switchThumbDiameterDp}px`,
               backgroundColor: thumbColor,
-              ...getMaterialShadowStyle(tokens.elevation.switchThumbDp),
+              // MD2 明确 4dp（mtrl_switch_thumb_elevation），MD1 用 1dp
+              ...getMaterialShadowStyle(isMd2 ? 4 : tokens.elevation.switchThumbDp),
             }}
           />
         </span>

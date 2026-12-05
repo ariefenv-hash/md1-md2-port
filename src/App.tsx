@@ -47,18 +47,19 @@ const TopGenerationBar: React.FC<{
         ...getMaterialShadowStyle(tokens.elevation.appBarDp),
       }}
     >
-      <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1280px] mx-auto px-3 sm:px-4 md:px-6 min-h-16 py-2 md:py-0 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-4">
         {/* Brand */}
         <a
           href="#tokens"
-          className="text-lg font-medium tracking-tight whitespace-nowrap shrink-0"
+          className="text-base sm:text-lg font-medium tracking-tight whitespace-nowrap shrink-0"
           style={{ color: barFg }}
         >
-          AOSP Material Port
+          <span className="hidden sm:inline">AOSP Material Port</span>
+          <span className="sm:hidden">AOSP Port</span>
         </a>
 
         {/* Generation Switcher (MD1 vs MD2) + Quick Section Links */}
-        <div className="flex items-center gap-6 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-6 min-w-0">
           <div
             role="group"
             aria-label="Material Design Generation"
@@ -72,26 +73,28 @@ const TopGenerationBar: React.FC<{
             <button
               type="button"
               onClick={() => setGeneration('md1')}
-              className="px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               style={{
                 borderRadius: `${Math.max(2, tokens.shape.buttonCornerDp - 1)}px`,
                 backgroundColor: generation === 'md1' ? activePillBg : 'transparent',
                 color: generation === 'md1' ? activePillFg : barFg,
               }}
             >
-              Material 1 (AOSP 8.1)
+              <span className="hidden sm:inline">Material 1 (AOSP 8.1)</span>
+              <span className="sm:hidden">MD1</span>
             </button>
             <button
               type="button"
               onClick={() => setGeneration('md2')}
-              className="px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              className="px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               style={{
                 borderRadius: `${Math.max(2, tokens.shape.buttonCornerDp - 1)}px`,
                 backgroundColor: generation === 'md2' ? activePillBg : 'transparent',
                 color: generation === 'md2' ? activePillFg : barFg,
               }}
             >
-              Material 2 (MDC 1.4)
+              <span className="hidden sm:inline">Material 2 (MDC 1.4)</span>
+              <span className="sm:hidden">MD2</span>
             </button>
           </div>
 
@@ -121,7 +124,9 @@ const TopGenerationBar: React.FC<{
           type="button"
           onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
           aria-label="Toggle light and dark Material theme"
-          className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          aria-pressed={mode === 'dark'}
+          data-theme-mode={mode}
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           style={{
             borderRadius: `${tokens.shape.buttonCornerDp}px`,
             border: `1px solid ${
@@ -131,7 +136,7 @@ const TopGenerationBar: React.FC<{
           }}
         >
           {mode === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-          <span>{mode === 'light' ? 'Light Theme' : 'Dark Theme'}</span>
+          <span className="hidden sm:inline">{mode === 'light' ? 'Light Theme' : 'Dark Theme'}</span>
         </button>
       </div>
     </header>

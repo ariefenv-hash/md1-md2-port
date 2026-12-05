@@ -18,11 +18,12 @@ npm run build                    # 产物 dist/
 VITE_BASE_PATH=/md1-md2-port/ npm run build   # GitHub Pages 子路径
 ```
 
-**依赖源说明**：本包原始 `package.json` 含未使用的 AI Studio 依赖（`@google/genai`、
-`express`、`dotenv`、`motion`），已精简到实际 import 的 6 个运行时依赖。
-清华 npm 镜像 `https://mirrors.tuna.tsinghua.edu.cn/npm/` 在本环境返回
-**404 / 403**（`@google/genai` 被拦），实测可用通道为腾讯 npm 镜像
-`https://mirrors.cloud.tencent.com/npm/`。AOSP 真源主通道为 BFSU
+**依赖源说明**：`package.json` 已移除 AI Studio 模板依赖、未用的 `@types/express`，
+以及显式 `esbuild ^0.25`（与 Vite 8 自带的 `esbuild ^0.27` 冲突，会让干净
+`npm install` 直接 `ERESOLVE`）。本环境实测：清华 npm 镜像
+`https://mirrors.tuna.tsinghua.edu.cn/npm/` 返回 **404 / 403**，腾讯 npm 镜像
+`https://mirrors.cloud.tencent.com/npm/` 可用（根路径 404 属正常，包 metadata 200）。
+AOSP 真源主通道为 BFSU
 `https://mirrors.bfsu.edu.cn/git/AOSP/<project>.git`（info/refs 200、
 `android-8.1.0_r1` tag 确认），本侧单文件副本经 GitHub contents API 落地。
 完整网络口径与实测差异见 `DEPLOY.md`。用户侧网络正常时可直接用默认 registry。
@@ -73,3 +74,19 @@ docs/reference/mdc-1.4.0/       MDC 1.4.0 真源副本 47 份
 
 AOSP `android-8.1.0_r1`（Apache-2.0）、`material-components-android 1.4.0`
 （Apache-2.0）。令牌与尺寸逐值转写，未编造；抽查副本见 `docs/reference/`。
+
+
+## 第 44 轮修复（2026-12-05）
+
+全量核查见 `docs/AUDIT-R44.md`，证据 `docs/verify-r44.json`（Chrome + Playwright
+6 视口 × 4 主题，126 项全过）。
+
+- **Android ARGB 误当 CSS**：`#DE000000` 等 AOSP `#AARRGGBB` 字面量在浏览器里被解析成
+  透明红/黑，导致 MD1 亮色顶栏文字完全不可见、dialog scrim 失效 → 统一转等价 `rgba()`。
+- **响应式**：窄屏顶栏溢出 / AOSP 长路径撑破容器 → 顶栏短标签 + flex-wrap、长路径换行。
+- **MD1 白字重合**：NavigationRail 选中项误用 `colorPrimary`（#F5F5F5）→ 分代改用 accent；
+  MD2 `+ Select Item` 的 #03DAC6 浅底低对比 → 改用 primary。
+- **两代开关分离**：MD1 保留 AOSP 8.1 AVD 方角↔胶囊形变；MD2 按 MDC 1.4.0
+  `SwitchMaterial` 改固定胶囊轨道、48dp 触摸目标、4dp thumb 高程，不再共用实现。
+- **折叠**：补 `aria-expanded` / `aria-controls`，MD2 改单 chevron 旋转、MD1 保留双箭头切换。
+- **工程**：删除 `metadata.json` / `.env.example` 模板，精简 `vite.config.ts`，修依赖冲突。

@@ -202,16 +202,31 @@ export const MaterialExpandableList: React.FC = () => {
             <button
               type="button"
               onClick={() => toggleGroup(grp.id)}
+              aria-expanded={expanded}
+              aria-controls={`expand-group-${grp.id}`}
               className="w-full flex items-center justify-between px-4 py-3 text-left cursor-pointer hover:bg-black/5 dark:hover:bg-white/5"
               style={{ fontSize: '15px', fontWeight: 500, color: tokens.colors.textColorPrimary }}
             >
               <span>{grp.title}</span>
-              <span style={{ color: tokens.colors.colorControlNormal }}>
-                {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+              {/* MD1 (AOSP expander_group_material)：开/闭两枚不同箭头切换；
+                  MD2 (MDC)：单枚 chevron 连续旋转 180°，带 state-layer 过渡 */}
+              <span
+                style={{
+                  color: tokens.colors.colorControlNormal,
+                  display: 'inline-flex',
+                  transform: isMd1 ? 'none' : expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+                  transition: 'transform 200ms cubic-bezier(0.4,0,0.2,1)',
+                }}
+              >
+                {isMd1 ? (
+                  expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />
+                ) : (
+                  <ChevronDown size={18} />
+                )}
               </span>
             </button>
             {expanded && (
-              <div>
+              <div id={`expand-group-${grp.id}`}>
                 {grp.children.map((child) => {
                   const checked = checkedItems.includes(child);
                   return (

@@ -4,6 +4,11 @@
  * color, typography, shape, elevation, state-layer, and component dimension tokens.
  *
  * All values are transcribed directly from the downloaded AOSP XML/Java sources without fabrication.
+ *
+ * 【Web 表示层转换】AOSP XML 颜色是 Android ARGB (#AARRGGBB)，CSS 的 8 位 hex 是
+ * #RRGGBBAA；同一串字面量在浏览器里会被解析成完全不同的颜色（例如 #DE000000
+ * 在 AOSP 是 87% 黑、在 CSS 是「完全透明的红」）。涉及 ARGB 的令牌在此统一
+ * 转成等价 CSS rgba()，注释保留 AOSP 原始字面量，数值未改动。
  */
 
 export type MaterialGeneration = 'md1' | 'md2';
@@ -412,19 +417,19 @@ export const AOSP_TOKENS: Record<MaterialGeneration, Record<MaterialThemeMode, M
         colorPrimary: '#F5F5F5', // material_grey_100 (primary_material_light)
         colorPrimaryDark: '#757575', // material_grey_600 (primary_dark_material_light)
         colorPrimaryVariant: '#E0E0E0', // material_grey_300
-        colorOnPrimary: '#DE000000',
+        colorOnPrimary: 'rgba(0, 0, 0, 0.87)', // AOSP #DE000000 (ARGB, 87% black) → CSS RGBA
         colorSecondary: '#009688', // material_deep_teal_500 (accent_material_light)
         colorSecondaryVariant: '#00796B', // material_deep_teal_700
         colorOnSecondary: '#FFFFFF',
         colorBackground: '#FAFAFA', // material_grey_50 (background_material_light)
-        colorOnBackground: '#DE000000',
+        colorOnBackground: 'rgba(0, 0, 0, 0.87)', // AOSP #DE000000 → CSS RGBA
         colorSurface: '#FFFFFF', // background_floating_material_light
-        colorOnSurface: '#DE000000',
+        colorOnSurface: 'rgba(0, 0, 0, 0.87)', // AOSP #DE000000 → CSS RGBA
         colorBackgroundFloating: '#FFFFFF',
         colorError: '#F4511E', // error_color_material
         colorOnError: '#FFFFFF',
         colorButtonNormal: '#D6D7D7', // button_material_light
-        colorControlNormal: '#8A000000', // secondary_text_default_material_light (54% black)
+        colorControlNormal: 'rgba(0, 0, 0, 0.54)', // AOSP #8A000000 (ARGB, 54% black) → CSS RGBA
         colorControlActivated: '#009688',
         colorControlHighlight: 'rgba(0, 0, 0, 0.12)', // highlight_alpha_material_light
         textColorPrimary: 'rgba(0, 0, 0, 0.87)', // primary_text_default_material_light (#de000000)
@@ -646,7 +651,7 @@ export const AOSP_TOKENS: Record<MaterialGeneration, Record<MaterialThemeMode, M
         textColorHint: 'rgba(0, 0, 0, 0.38)',
         textColorDisabled: 'rgba(0, 0, 0, 0.38)', // mtrl_btn_text_color_disabled #61000000
         dividerColor: 'rgba(0, 0, 0, 0.12)',
-        scrimColor: '#52000000', // mtrl_scrim_color (32% black)
+        scrimColor: 'rgba(0, 0, 0, 0.32)', // AOSP #52000000 (ARGB, 32% black) → CSS RGBA
         snackbarBackground: '#323232', // design_snackbar_background_color
         tooltipBackground: 'rgba(97, 97, 97, 0.90)',
         switchThumbNormal: '#FFFFFF',
@@ -752,7 +757,7 @@ export const AOSP_TOKENS: Record<MaterialGeneration, Record<MaterialThemeMode, M
         textColorHint: 'rgba(255, 255, 255, 0.38)',
         textColorDisabled: 'rgba(255, 255, 255, 0.38)',
         dividerColor: 'rgba(255, 255, 255, 0.12)',
-        scrimColor: '#52000000',
+        scrimColor: 'rgba(0, 0, 0, 0.32)', // AOSP #52000000 → CSS RGBA
         snackbarBackground: '#E4E4E4', // Elevated light snackbar on dark MD2 or #323232 with 80% overlay
         tooltipBackground: 'rgba(224, 224, 224, 0.90)',
         switchThumbNormal: '#E0E0E0',

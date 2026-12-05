@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "md1-md2-port",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,7 +7,6 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
@@ -22,10 +21,8 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "esbuild": "^0.25.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2",
-    "@types/express": "^4.17.21"
+    "typescript": "^7.0.2"
   },
-  "description": "AOSP Material Design 1 (android-8.1.0_r1) & Material Design 2 (MDC 1.4.0) faithful web port — separated from the M3 Expressive study"
+  "description": "AOSP Material Design 1 (android-8.1.0_r1) & Material Design 2 (MDC 1.4.0) faithful web port"
 }

@@ -312,3 +312,7 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
 - `filter` 使元素成为 containing block / stacking context；已对 sticky、
   top-layer、popover 逐项回归通过，但新增 fixed 后代时需重新核查。
 - 26 个 resource name 中 4 项未在真源集命中，`TOKEN-AUDIT.md` 已标 ◇。
+
+## 第 44 轮（2026-12-05）· MD1/MD2 全量核查
+
+详见 `docs/AUDIT-R44.md`。要点：Android ARGB 字面量误当 CSS 导致 MD1 顶栏文字完全透明；窄屏顶栏与长路径溢出；MD1 rail / MD2 accent 浅色文字重合；两代 Switch 共用 AVD 实现已按 MDC 1.4.0 真源分离；折叠补 aria 与分代指示；清理 AI Studio 模板与 `esbuild` 依赖冲突。真 Chrome + Playwright 6 视口 × 4 主题 **126/126**，`tsc` 0、生产构建通过。

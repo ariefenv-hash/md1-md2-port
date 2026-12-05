@@ -18,3 +18,28 @@
 | `mirrors.tuna.tsinghua.edu.cn/npm/` | ❌ 404 / 403（`@google/genai` 被拦） |
 | `android.googlesource.com` / `cs.android.com` / `dl.google.com` / `maven.google.com` | ❌ 403 policy_default_denied |
 | GitHub `aosp-mirror` | ⚠️ 停更在 2025-11-12，无 A17 tag；MD1 8.1 可按需取单文件 |
+
+
+## 镜像与通道（本环境实测，2026-12-05）
+
+```
+# AOSP / A17 真源主通道 · BFSU（info/refs 200，支持 --filter=blob:none partial clone）
+https://mirrors.bfsu.edu.cn/git/AOSP/<project>.git
+https://mirrors.bfsu.edu.cn/git/AOSP/platform/manifest.git
+https://mirrors.bfsu.edu.cn/git/AOSP/platform/frameworks/base.git
+
+# 备选
+https://mirrors.tuna.tsinghua.edu.cn/git/AOSP/<project>.git
+https://mirrors.ustc.edu.cn/aosp/<project>.git
+
+# npm（腾讯源；根路径 404 正常，包 metadata 200）
+https://mirrors.cloud.tencent.com/npm/
+
+# 被挡
+android.googlesource.com / cs.android.com / dl.google.com / maven.google.com → 403
+GitHub aosp-mirror 停更在 2025-11-12，无 android-17 tag
+git:// 9418 假通
+```
+
+本轮已移除 `esbuild` 显式依赖（原 `^0.25` 与 Vite 8 冲突导致 `ERESOLVE`）；
+干净安装请用腾讯源：`npm install --registry=https://mirrors.cloud.tencent.com/npm/`。

@@ -1,0 +1,1979 @@
+{
+  "url": "http://127.0.0.1:5300/",
+  "runs": [
+    {
+      "vp": "320",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 320,
+      "innerW": 320,
+      "overflow": false,
+      "headerW": 320,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "320",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 320,
+      "innerW": 320,
+      "overflow": false,
+      "headerW": 320,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "320",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 320,
+      "innerW": 320,
+      "overflow": false,
+      "headerW": 320,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "320",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 320,
+      "innerW": 320,
+      "overflow": false,
+      "headerW": 320,
+      "headerColor": "rgba(255, 255, 255, 0.87)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "375",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 375,
+      "innerW": 375,
+      "overflow": false,
+      "headerW": 375,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "375",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 375,
+      "innerW": 375,
+      "overflow": false,
+      "headerW": 375,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "375",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 375,
+      "innerW": 375,
+      "overflow": false,
+      "headerW": 375,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "375",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 375,
+      "innerW": 375,
+      "overflow": false,
+      "headerW": 375,
+      "headerColor": "rgba(255, 255, 255, 0.87)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "414",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 414,
+      "innerW": 414,
+      "overflow": false,
+      "headerW": 414,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "414",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 414,
+      "innerW": 414,
+      "overflow": false,
+      "headerW": 414,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "414",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 414,
+      "innerW": 414,
+      "overflow": false,
+      "headerW": 414,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "414",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 414,
+      "innerW": 414,
+      "overflow": false,
+      "headerW": 414,
+      "headerColor": "rgba(255, 255, 255, 0.87)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "768",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 768,
+      "innerW": 768,
+      "overflow": false,
+      "headerW": 768,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "768",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 768,
+      "innerW": 768,
+      "overflow": false,
+      "headerW": 768,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "768",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 768,
+      "innerW": 768,
+      "overflow": false,
+      "headerW": 768,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "768",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 768,
+      "innerW": 768,
+      "overflow": false,
+      "headerW": 768,
+      "headerColor": "rgba(255, 255, 255, 0.87)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgba(255, 255, 255, 0.87)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1280",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 1280,
+      "innerW": 1280,
+      "overflow": false,
+      "headerW": 1280,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1280",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 1280,
+      "innerW": 1280,
+      "overflow": false,
+      "headerW": 1280,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Spinner (Underlined)\nTheme.MaterialCompo",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1280",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 1280,
+      "innerW": 1280,
+      "overflow": false,
+      "headerW": 1280,
+      "headerColor": "rgb(255, 255, 255)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1280",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 1280,
+      "innerW": 1280,
+      "overflow": false,
+      "headerW": 1280,
+      "headerColor": "rgba(255, 255, 255, 0.87)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "Filled ExposedDropdown\nTheme.MaterialCom",
+          "v": "false"
+        },
+        {
+          "text": "Outlined ExposedDropdown\nElevationOverla",
+          "v": "false"
+        },
+        {
+          "text": "AOSP Color & Theme XMLs",
+          "v": "true"
+        },
+        {
+          "text": "AOSP Dimensions & Drawables",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    }
+  ],
+  "checks": [
+    {
+      "k": "theme-state 320 md1/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 320 md1/light",
+      "ok": true,
+      "extra": {
+        "docW": 320,
+        "innerW": 320
+      }
+    },
+    {
+      "k": "header 320 md1/light",
+      "ok": true,
+      "extra": {
+        "headerW": 320
+      }
+    },
+    {
+      "k": "contrast 320 md1/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 320 md1/light",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 320 md1/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 320 md1/dark",
+      "ok": true,
+      "extra": {
+        "docW": 320,
+        "innerW": 320
+      }
+    },
+    {
+      "k": "header 320 md1/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 320
+      }
+    },
+    {
+      "k": "contrast 320 md1/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 320 md1/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 320 md2/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 320 md2/light",
+      "ok": true,
+      "extra": {
+        "docW": 320,
+        "innerW": 320
+      }
+    },
+    {
+      "k": "header 320 md2/light",
+      "ok": true,
+      "extra": {
+        "headerW": 320
+      }
+    },
+    {
+      "k": "contrast 320 md2/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 320 md2/light",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 320 md2/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 320 md2/dark",
+      "ok": true,
+      "extra": {
+        "docW": 320,
+        "innerW": 320
+      }
+    },
+    {
+      "k": "header 320 md2/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 320
+      }
+    },
+    {
+      "k": "contrast 320 md2/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 320 md2/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 375 md1/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 375 md1/light",
+      "ok": true,
+      "extra": {
+        "docW": 375,
+        "innerW": 375
+      }
+    },
+    {
+      "k": "header 375 md1/light",
+      "ok": true,
+      "extra": {
+        "headerW": 375
+      }
+    },
+    {
+      "k": "contrast 375 md1/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 375 md1/light",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 375 md1/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 375 md1/dark",
+      "ok": true,
+      "extra": {
+        "docW": 375,
+        "innerW": 375
+      }
+    },
+    {
+      "k": "header 375 md1/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 375
+      }
+    },
+    {
+      "k": "contrast 375 md1/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 375 md1/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 375 md2/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 375 md2/light",
+      "ok": true,
+      "extra": {
+        "docW": 375,
+        "innerW": 375
+      }
+    },
+    {
+      "k": "header 375 md2/light",
+      "ok": true,
+      "extra": {
+        "headerW": 375
+      }
+    },
+    {
+      "k": "contrast 375 md2/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 375 md2/light",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 375 md2/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 375 md2/dark",
+      "ok": true,
+      "extra": {
+        "docW": 375,
+        "innerW": 375
+      }
+    },
+    {
+      "k": "header 375 md2/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 375
+      }
+    },
+    {
+      "k": "contrast 375 md2/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 375 md2/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 414 md1/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 414 md1/light",
+      "ok": true,
+      "extra": {
+        "docW": 414,
+        "innerW": 414
+      }
+    },
+    {
+      "k": "header 414 md1/light",
+      "ok": true,
+      "extra": {
+        "headerW": 414
+      }
+    },
+    {
+      "k": "contrast 414 md1/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 414 md1/light",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 414 md1/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 414 md1/dark",
+      "ok": true,
+      "extra": {
+        "docW": 414,
+        "innerW": 414
+      }
+    },
+    {
+      "k": "header 414 md1/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 414
+      }
+    },
+    {
+      "k": "contrast 414 md1/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 414 md1/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 414 md2/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 414 md2/light",
+      "ok": true,
+      "extra": {
+        "docW": 414,
+        "innerW": 414
+      }
+    },
+    {
+      "k": "header 414 md2/light",
+      "ok": true,
+      "extra": {
+        "headerW": 414
+      }
+    },
+    {
+      "k": "contrast 414 md2/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 414 md2/light",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 414 md2/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 414 md2/dark",
+      "ok": true,
+      "extra": {
+        "docW": 414,
+        "innerW": 414
+      }
+    },
+    {
+      "k": "header 414 md2/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 414
+      }
+    },
+    {
+      "k": "contrast 414 md2/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 414 md2/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 768 md1/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 768 md1/light",
+      "ok": true,
+      "extra": {
+        "docW": 768,
+        "innerW": 768
+      }
+    },
+    {
+      "k": "header 768 md1/light",
+      "ok": true,
+      "extra": {
+        "headerW": 768
+      }
+    },
+    {
+      "k": "contrast 768 md1/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 768 md1/light",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 768 md1/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 768 md1/dark",
+      "ok": true,
+      "extra": {
+        "docW": 768,
+        "innerW": 768
+      }
+    },
+    {
+      "k": "header 768 md1/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 768
+      }
+    },
+    {
+      "k": "contrast 768 md1/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 768 md1/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 768 md2/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 768 md2/light",
+      "ok": true,
+      "extra": {
+        "docW": 768,
+        "innerW": 768
+      }
+    },
+    {
+      "k": "header 768 md2/light",
+      "ok": true,
+      "extra": {
+        "headerW": 768
+      }
+    },
+    {
+      "k": "contrast 768 md2/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 768 md2/light",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 768 md2/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 768 md2/dark",
+      "ok": true,
+      "extra": {
+        "docW": 768,
+        "innerW": 768
+      }
+    },
+    {
+      "k": "header 768 md2/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 768
+      }
+    },
+    {
+      "k": "contrast 768 md2/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 768 md2/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1024 md1/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 1024 md1/light",
+      "ok": true,
+      "extra": {
+        "docW": 1024,
+        "innerW": 1024
+      }
+    },
+    {
+      "k": "header 1024 md1/light",
+      "ok": true,
+      "extra": {
+        "headerW": 1024
+      }
+    },
+    {
+      "k": "contrast 1024 md1/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1024 md1/light",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1024 md1/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 1024 md1/dark",
+      "ok": true,
+      "extra": {
+        "docW": 1024,
+        "innerW": 1024
+      }
+    },
+    {
+      "k": "header 1024 md1/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 1024
+      }
+    },
+    {
+      "k": "contrast 1024 md1/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1024 md1/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1024 md2/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 1024 md2/light",
+      "ok": true,
+      "extra": {
+        "docW": 1024,
+        "innerW": 1024
+      }
+    },
+    {
+      "k": "header 1024 md2/light",
+      "ok": true,
+      "extra": {
+        "headerW": 1024
+      }
+    },
+    {
+      "k": "contrast 1024 md2/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1024 md2/light",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1024 md2/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 1024 md2/dark",
+      "ok": true,
+      "extra": {
+        "docW": 1024,
+        "innerW": 1024
+      }
+    },
+    {
+      "k": "header 1024 md2/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 1024
+      }
+    },
+    {
+      "k": "contrast 1024 md2/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1024 md2/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1280 md1/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 1280 md1/light",
+      "ok": true,
+      "extra": {
+        "docW": 1280,
+        "innerW": 1280
+      }
+    },
+    {
+      "k": "header 1280 md1/light",
+      "ok": true,
+      "extra": {
+        "headerW": 1280
+      }
+    },
+    {
+      "k": "contrast 1280 md1/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1280 md1/light",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1280 md1/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 1280 md1/dark",
+      "ok": true,
+      "extra": {
+        "docW": 1280,
+        "innerW": 1280
+      }
+    },
+    {
+      "k": "header 1280 md1/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 1280
+      }
+    },
+    {
+      "k": "contrast 1280 md1/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1280 md1/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1280 md2/light",
+      "ok": true,
+      "extra": {
+        "nowMode": "light"
+      }
+    },
+    {
+      "k": "overflow 1280 md2/light",
+      "ok": true,
+      "extra": {
+        "docW": 1280,
+        "innerW": 1280
+      }
+    },
+    {
+      "k": "header 1280 md2/light",
+      "ok": true,
+      "extra": {
+        "headerW": 1280
+      }
+    },
+    {
+      "k": "contrast 1280 md2/light",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1280 md2/light",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "theme-state 1280 md2/dark",
+      "ok": true,
+      "extra": {
+        "nowMode": "dark"
+      }
+    },
+    {
+      "k": "overflow 1280 md2/dark",
+      "ok": true,
+      "extra": {
+        "docW": 1280,
+        "innerW": 1280
+      }
+    },
+    {
+      "k": "header 1280 md2/dark",
+      "ok": true,
+      "extra": {
+        "headerW": 1280
+      }
+    },
+    {
+      "k": "contrast 1280 md2/dark",
+      "ok": true,
+      "extra": []
+    },
+    {
+      "k": "switch 1280 md2/dark",
+      "ok": true,
+      "extra": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      }
+    },
+    {
+      "k": "fold-toggle 375",
+      "ok": true,
+      "extra": {
+        "before": "false",
+        "after": "true"
+      }
+    },
+    {
+      "k": "dialog-fit 375",
+      "ok": true,
+      "extra": {
+        "w": 375,
+        "left": 0,
+        "right": 375,
+        "iw": 375
+      }
+    },
+    {
+      "k": "dialog-backdrop 375",
+      "ok": true,
+      "extra": {
+        "esc": "rgba(0, 0, 0, 0.32)"
+      }
+    },
+    {
+      "k": "fold-toggle 1280",
+      "ok": true,
+      "extra": {
+        "before": "false",
+        "after": "true"
+      }
+    },
+    {
+      "k": "dialog-fit 1280",
+      "ok": true,
+      "extra": {
+        "w": 420,
+        "left": 430,
+        "right": 850,
+        "iw": 1280
+      }
+    },
+    {
+      "k": "dialog-backdrop 1280",
+      "ok": true,
+      "extra": {
+        "esc": "rgba(0, 0, 0, 0.32)"
+      }
+    }
+  ],
+  "errors": [
+    {
+      "vp": "320",
+      "errs": []
+    },
+    {
+      "vp": "375",
+      "errs": []
+    },
+    {
+      "vp": "414",
+      "errs": []
+    },
+    {
+      "vp": "768",
+      "errs": []
+    },
+    {
+      "vp": "1024",
+      "errs": []
+    },
+    {
+      "vp": "1280",
+      "errs": []
+    }
+  ]
+}

@@ -84,7 +84,7 @@ const SectionHeading: React.FC<{
   const { tokens } = useMaterialTheme();
   return (
     <div id={id} className="scroll-mt-24 mb-5 pb-3" style={{ borderBottom: `1px solid ${tokens.colors.dividerColor}` }}>
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 min-w-0">
         <h2
           style={{
             fontSize: '20px',
@@ -95,7 +95,7 @@ const SectionHeading: React.FC<{
           {title}
         </h2>
         <span
-          className="font-mono"
+          className="font-mono min-w-0 break-all"
           style={{ fontSize: '12px', color: tokens.colors.textColorSecondary }}
         >
           {aospRef}
@@ -1015,7 +1015,7 @@ export const ShowcaseSections: React.FC = () => {
                 type="button"
                 onClick={() => setCabSelectedCount((c) => c + 1)}
                 className="text-xs underline cursor-pointer"
-                style={{ color: tokens.colors.colorSecondary }}
+                style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
               >
                 + Select Item
               </button>

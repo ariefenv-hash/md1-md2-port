@@ -410,8 +410,11 @@ export const MaterialNavigationRail: React.FC<{
   fabIcon?: React.ReactNode;
   onFabClick?: () => void;
 }> = ({ items, activeId, onSelect, fabIcon, onFabClick }) => {
-  const { tokens, getSurfaceAtElevation } = useMaterialTheme();
+  const { generation, tokens, getSurfaceAtElevation } = useMaterialTheme();
   const bg = getSurfaceAtElevation(0);
+  // MD1 无 NavigationRail 组件（AOSP 8.1）；展示时用 accent 作选中色，避免把
+  // colorPrimary(#F5F5F5) 当文字色放在白底上。MD2 按 MDC 给 active indicator。
+  const activeInk = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
 
   return (
     <nav
@@ -438,7 +441,11 @@ export const MaterialNavigationRail: React.FC<{
             style={{
               width: '56px',
               height: '56px',
-              color: active ? tokens.colors.colorPrimary : tokens.colors.textColorSecondary,
+              color: active ? activeInk : tokens.colors.textColorSecondary,
+              backgroundColor:
+                active && generation === 'md2' ? tokens.colors.colorControlHighlight : 'transparent',
+              borderRadius: generation === 'md2' ? '16px' : `${tokens.shape.cornerSmallDp}px`,
+              transition: 'background-color 150ms cubic-bezier(0.4,0,0.2,1)',
             }}
             className="flex flex-col items-center justify-center gap-1 rounded cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
           >
