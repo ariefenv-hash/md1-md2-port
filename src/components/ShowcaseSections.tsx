@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../aosp/shadowFilter';
 import {
   Bell,
   Bookmark,
@@ -221,7 +222,7 @@ export const ShowcaseSections: React.FC = () => {
             fontWeight: tokens.typography.button.fontWeight,
             letterSpacing: `${tokens.typography.button.letterSpacingEm}em`,
             textTransform: 'uppercase',
-            boxShadow: getMaterialShadowCss(tokens.elevation.buttonRestingDp),
+            ...getMaterialShadowStyle(tokens.elevation.buttonRestingDp),
             minHeight: '36px',
             padding: `6px ${tokens.dimens.buttonPaddingHorizontalDp}px`,
           }}
@@ -295,7 +296,7 @@ export const ShowcaseSections: React.FC = () => {
                   style={{
                     backgroundColor: resolvedHex,
                     borderRadius: `${tokens.shape.cornerMediumDp}px`,
-                    boxShadow: getMaterialShadowCss(dp),
+                    ...getMaterialShadowStyle(dp),
                     border: dp === 0 ? `1px solid ${tokens.colors.dividerColor}` : 'none',
                   }}
                   className="p-3 flex flex-col justify-between min-h-[80px]"
@@ -1117,6 +1118,42 @@ export const ShowcaseSections: React.FC = () => {
             }))}
           />
         </MaterialCard>
+
+        {/* 第 43 轮：真实 alpha 轮廓对照 —— 透明星形图上，SVG 双路光源跟随轮廓，
+            CSS box-shadow 只能框出 border-box 矩形。这是路径 B 相对路径 A 的实证。 */}
+        <MaterialCard outlined className="p-4 mt-4">
+          <div className="mb-3 text-sm" style={{ color: tokens.colors.textColorSecondary }}>
+            透明星形（非矩形）· 8dp：左侧影子跟随真实轮廓，右侧被框成矩形
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex flex-col items-center gap-2">
+              <img
+                data-shadow-contour="svg"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231a73e8' d='M50 4 L61 36 L95 36 L67 57 L78 91 L50 70 L22 91 L33 57 L5 36 L39 36 Z'/%3E%3C/svg%3E"
+                width="86"
+                height="86"
+                alt="SVG dual-light contour"
+                style={{ ...getMaterialShadowStyle(8) }}
+              />
+              <span className="font-mono text-[11px]" style={{ color: tokens.colors.textColorPrimary }}>
+                SVG SourceAlpha · 真实轮廓
+              </span>
+            </div>
+            <div className="flex flex-col items-center gap-2">
+              <img
+                data-shadow-contour="css"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231a73e8' d='M50 4 L61 36 L95 36 L67 57 L78 91 L50 70 L22 91 L33 57 L5 36 L39 36 Z'/%3E%3C/svg%3E"
+                width="86"
+                height="86"
+                alt="CSS box-shadow contour"
+                style={{ boxShadow: getMaterialShadowCss(8) }}
+              />
+              <span className="font-mono text-[11px]" style={{ color: tokens.colors.textColorPrimary }}>
+                CSS box-shadow · 矩形框
+              </span>
+            </div>
+          </div>
+        </MaterialCard>
       </section>
 
       {/* 7. HONEST AOSP SOURCE MANIFEST & BOUNDARIES */}
@@ -1125,7 +1162,7 @@ export const ShowcaseSections: React.FC = () => {
           id="manifest"
           title="07. AOSP Source Porting Manifest & Honest Boundary Disclosure"
           aospRef="android-8.1.0_r1 (frameworks/base) & material-components-android 1.4.0"
-          boundaryNote="Every token and dimension above is sourced directly from AOSP XML/Java resources. The audit below separates exact ports, MD2-only version boundaries, ONE genuine Web platform boundary (RenderThread shadows), and scope-limited DOM adaptations (native Web capabilities available in Chrome but not wired) — the latter are NOT platform limits."
+          boundaryNote="Every token and dimension above is sourced directly from AOSP XML/Java resources. The audit below separates exact ports, MD2-only version boundaries, and ONE genuine Web platform boundary (RenderThread shadows). Shadows now use SVG dual-light filters on the real alpha contour (第 43 轮); the four former scope-cuts are fully wired as web-native."
         />
 
         <div className="mb-4 flex items-center justify-between flex-wrap gap-2">

@@ -1,7 +1,8 @@
 import React, { useRef, useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { Check, ChevronDown, ChevronRight, ChevronUp, Star } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 
 /**
  * Ported from AOSP Widget.Material.NumberPicker (styles_material.xml & number_picker_divider_material.xml):
@@ -102,7 +103,7 @@ export const MaterialToggleAndStar: React.FC<{
           backgroundColor: tokens.colors.colorButtonNormal,
           color: isMd1 ? tokens.colors.textColorPrimary : tokens.colors.colorOnPrimary,
           borderRadius: `${tokens.shape.buttonCornerDp}px`,
-          boxShadow: getMaterialShadowCss(tokens.elevation.buttonRestingDp),
+          ...getMaterialShadowStyle(tokens.elevation.buttonRestingDp),
           fontSize: '14px',
           fontWeight: 500,
           letterSpacing: '0.04em',
@@ -348,7 +349,7 @@ export const MaterialFastScrollList: React.FC = () => {
             backgroundColor: accent,
             color: onAccent,
             fontSize: '36px',
-            boxShadow: getMaterialShadowCss(6),
+            ...getMaterialShadowStyle(6),
           }}
         >
           {activeLetter}

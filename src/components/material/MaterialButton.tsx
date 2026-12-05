@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 import { RippleLayer, useMaterialRipple } from './Ripple';
 
 export type MaterialButtonVariant =
@@ -171,8 +172,8 @@ export const MaterialButton: React.FC<MaterialButtonProps> = ({
         fontWeight: btnType.fontWeight,
         letterSpacing: `${btnType.letterSpacingEm}em`,
         textTransform: btnType.allCaps ? 'uppercase' : 'none',
-        boxShadow: getMaterialShadowCss(shadowDp),
-        transition: 'box-shadow 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms ease',
+        ...getMaterialShadowStyle(shadowDp),
+        transition: 'box-shadow 100ms cubic-bezier(0.4, 0, 0.2, 1), filter 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms ease',
       }}
       className={`relative inline-flex items-center justify-center gap-2 overflow-hidden select-none whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
       {...rest}

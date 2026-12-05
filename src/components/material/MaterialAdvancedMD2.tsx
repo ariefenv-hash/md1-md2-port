@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Share2, Trash2, X } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 import { MaterialButton } from './MaterialButton';
 import { MaterialCheckBox, MaterialRadioButton } from './MaterialSelectionControls';
 
@@ -65,7 +66,7 @@ export const MaterialRangeSlider: React.FC<{
                   height: '28px',
                   backgroundColor: accent,
                   color: onAccent,
-                  boxShadow: getMaterialShadowCss(2),
+                  ...getMaterialShadowStyle(2),
                 }}
               >
                 {t.val}
@@ -78,7 +79,7 @@ export const MaterialRangeSlider: React.FC<{
                 width: `${tokens.dimens.sliderThumbRadiusDp * 2}px`,
                 height: `${tokens.dimens.sliderThumbRadiusDp * 2}px`,
                 backgroundColor: accent,
-                boxShadow: isMd1 ? 'none' : getMaterialShadowCss(1),
+                ...getMaterialShadowStyle(1, !isMd1),
               }}
             />
           </React.Fragment>
@@ -138,7 +139,7 @@ export const MaterialContextualActionBar: React.FC<{
         height: '56px',
         backgroundColor: bg,
         color: fg,
-        boxShadow: getMaterialShadowCss(4),
+        ...getMaterialShadowStyle(4),
         borderRadius: `${tokens.shape.cornerSmallDp}px`,
       }}
       className="w-full flex items-center justify-between px-3 select-none"
@@ -212,7 +213,7 @@ export const MaterialCollapsingToolbarDemo: React.FC = () => {
           height: `${height}px`,
           backgroundColor: bg,
           color: fg,
-          boxShadow: progress > 0.85 ? getMaterialShadowCss(4) : 'none',
+          ...getMaterialShadowStyle(4, progress > 0.85),
         }}
       >
         <div className="flex items-center gap-3">
@@ -293,7 +294,7 @@ export const MaterialDateRangePicker: React.FC = () => {
         width: '320px',
         backgroundColor: getSurfaceAtElevation(4),
         borderRadius: `${tokens.shape.dialogCornerDp}px`,
-        boxShadow: getMaterialShadowCss(4),
+        ...getMaterialShadowStyle(4),
         overflow: 'hidden',
       }}
     >
@@ -402,7 +403,7 @@ export const MaterialChoiceDialog: React.FC<{
           backgroundColor: getSurfaceAtElevation(tokens.elevation.dialogDp),
           color: tokens.colors.textColorPrimary,
           borderRadius: `${tokens.shape.dialogCornerDp}px`,
-          boxShadow: getMaterialShadowCss(tokens.elevation.dialogDp),
+          ...getMaterialShadowStyle(tokens.elevation.dialogDp),
           maxWidth: '380px',
           width: '100%',
         }}

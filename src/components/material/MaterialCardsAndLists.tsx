@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { CheckCircle2 } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 import { RippleLayer, useMaterialRipple } from './Ripple';
 
 /**
@@ -57,13 +58,13 @@ export const MaterialCard: React.FC<{
         backgroundColor: surfaceBg,
         color: tokens.colors.textColorPrimary,
         borderRadius: `${tokens.shape.cornerMediumDp}px`,
-        boxShadow: outlined ? 'none' : getMaterialShadowCss(activeDp),
+        ...getMaterialShadowStyle(activeDp, !outlined),
         border: outlined
           ? `1px solid ${checked ? accent : tokens.colors.dividerColor}`
           : checked
             ? `1px solid ${accent}`
             : '1px solid transparent',
-        transition: 'box-shadow 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms ease',
+        transition: 'box-shadow 150ms cubic-bezier(0.4,0,0.2,1), filter 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms ease',
       }}
       className={`relative overflow-hidden ${checkable ? 'cursor-pointer select-none' : ''} ${className}`}
     >
@@ -218,7 +219,7 @@ export const MaterialMenu: React.FC<{
       style={{
         backgroundColor: bg,
         borderRadius: `${tokens.shape.cornerSmallDp}px`,
-        boxShadow: getMaterialShadowCss(8),
+        ...getMaterialShadowStyle(8),
         paddingTop: '8px',
         paddingBottom: '8px',
         minWidth: '180px',
@@ -281,7 +282,7 @@ export const MaterialTooltip: React.FC<{
             padding: generation === 'md1' ? '6px 12px' : '6px 12px',
             minHeight: '32px',
             fontSize: '12px',
-            boxShadow: getMaterialShadowCss(2),
+            ...getMaterialShadowStyle(2),
           }}
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-30 flex items-center justify-center whitespace-nowrap"
         >

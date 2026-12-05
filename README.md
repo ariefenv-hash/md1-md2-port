@@ -34,10 +34,10 @@ src/aosp/tokens.ts              MD1/MD2 全部令牌 + AOSP_PORT_MANIFEST 审计
 src/components/material/        14 个组件文件（按钮/文本域/导航/选择器…）
 src/components/ShowcaseSections.tsx  展示页（含边界披露表）
 public/aosp-material-port.zip   当轮源码归档（页面两处下载链接指向它）
-docs/AUDIT.md                   第 41 轮核查 + 第 42 轮补全报告
+docs/AUDIT.md                   第 41~43 轮核查 / 补全 / 阴影极限报告
 docs/TOKEN-AUDIT.md             令牌全量逐值复核（47+4 份真源）
 docs/reference/                 抽查用真源副本（AOSP 8.1 / MDC 1.4.0）
-docs/screenshots/               Chrome + Playwright 真跑截图（7 张）
+docs/screenshots/               Chrome + Playwright 真跑截图（10 张）
 docs/reference/mdc-1.4.0/       MDC 1.4.0 真源副本 47 份
 ```
 
@@ -47,9 +47,14 @@ docs/reference/mdc-1.4.0/       MDC 1.4.0 真源副本 47 份
   **第 42 轮已彻底补全为 `web-native` 真实现**：9-patch 用 `border-image`
   9-slice、AVD 用 CSS `d`/scale 形变、弹层用原生 `<dialog>.showModal()` +
   `popover`、长列表用 `content-visibility` + 视口窗口回收。
-- **唯一真边界**：Android RenderThread 双光源阴影，Web 无原生等价；
-  已按 Material elevation 三层曲线重算并新增双光源 `drop-shadow` 逼近到
-  Web 极限，仍如实标 `web-boundary`。
+- **唯一真边界**：Android RenderThread 场景级双光源阴影，Web 无原生等价。
+  **第 43 轮已走路径 B 直达 Web 极限**：`filter: url(#md-elev-N)` 用
+  `SourceAlpha` 取真实 alpha 轮廓，分 key light / ambient 两路独立合成后
+  `feMerge` 盖回 `SourceGraphic`（sRGB、region 220%）。两路正对应
+  `SkShadowUtils::DrawShadow(ambientColor, spotColor)`。三层 CSS 曲线与双
+  `drop-shadow` 保留为能力探测失败时的回退（`?shadowFallback=1` 可对照）。
+  边界不撤，但理由已移到「没有场景级 Z 排序 / 父级绘制 / 遮挡关系 /
+  系统光源位置」。详见 `docs/AUDIT.md §九`。
 - `docs/TOKEN-AUDIT.md`：47 份 MDC 1.4.0 + 4 份 AOSP 8.1 真源全量复核，
   26 个关键 resource name 中 22 项命中且逐值一致，4 项未命中如实标 ◇。
 - MD2-only 组件与 MD1 OutlinedButton fallback 是**版本边界**，不是缺陷，标注保留。

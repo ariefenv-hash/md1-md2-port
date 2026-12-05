@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { Star } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 
 /**
  * SeekBar (MD1) / Slider (MD2):
@@ -94,7 +95,7 @@ export const MaterialSlider: React.FC<{
               backgroundColor: accent,
               color: tokens.colors.colorOnPrimary,
               fontSize: '12px',
-              boxShadow: getMaterialShadowCss(2),
+              ...getMaterialShadowStyle(2),
             }}
           >
             {value}
@@ -119,7 +120,7 @@ export const MaterialSlider: React.FC<{
             width: `${thumbD}px`,
             height: `${thumbD}px`,
             backgroundColor: accent,
-            boxShadow: isMd1 ? 'none' : getMaterialShadowCss(1),
+            ...getMaterialShadowStyle(1, !isMd1),
             transform: dragging && isMd1 ? 'scale(1.25)' : 'scale(1)',
           }}
         />

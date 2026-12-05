@@ -107,6 +107,19 @@
 }
 
 /* ==========================================================================
+   第 43 轮 · SVG 双路光源滤镜 defs 容器
+   只定义 <filter>，不参与布局；position:fixed + 0×0 + aria-hidden。
+   ========================================================================== */
+.md-shadow-defs {
+  position: fixed;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* ==========================================================================
    第 42 轮 · Web 原生能力补全（把 scope-cut 四块真正落地）
    依据：Chrome 153 CSS.supports('d')=true / <dialog>.showModal=true /
    popover=true / content-visibility=true（Playwright 实测）

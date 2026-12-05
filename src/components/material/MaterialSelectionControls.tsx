@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { Check, X } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss, resolveElevatedSurfaceColor } from '../../aosp/tokens';
+import { resolveElevatedSurfaceColor } from '../../aosp/tokens';
 import { RippleLayer, useMaterialRipple } from './Ripple';
 
 /**
@@ -261,7 +262,7 @@ export const MaterialSwitch: React.FC<{
               width: `${tokens.dimens.switchThumbDiameterDp}px`,
               height: `${tokens.dimens.switchThumbDiameterDp}px`,
               backgroundColor: thumbColor,
-              boxShadow: getMaterialShadowCss(tokens.elevation.switchThumbDp),
+              ...getMaterialShadowStyle(tokens.elevation.switchThumbDp),
             }}
           />
         </span>

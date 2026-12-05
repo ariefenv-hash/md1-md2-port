@@ -965,7 +965,7 @@ export const AOSP_PORT_MANIFEST: AospPortManifestEntry[] = [
     md1Source: 'frameworks/base libs/hwui RenderThread key + ambient light shadows',
     md2Source: 'MDC ElevationOverlayProvider (surface compositing only)',
     fidelityStatus: 'web-boundary',
-    notes: 'ONLY genuine Web platform boundary: no native RenderThread dual-light shadow pipeline exists on the Web. 第 42 轮已把 box-shadow 升级为按 Material elevation spec 的 key/penumbra/ambient 三层曲线（blur 与 alpha 随 dp 变化），并新增 getMaterialShadowFilter() 的双光源 drop-shadow 版本，在 Dialog 上启用——这是 Web 能做到的极限逼近，仍非逐像素一致。MD2 elevation-overlay 公式本身是精确移植。',
+    notes: 'ONLY genuine Web platform boundary: no scene-level RenderThread dual-light pipeline (Z ordering, parent-drawn shadows, occluder interaction, system light position/radius) exists on the Web. 第 43 轮已用 SVG filter 直达极限：`filter: url(#md-elev-N)` 作用于 HTML 元素，SourceAlpha 取渲染后真实 alpha 轮廓，分 key light（blur+offset+flood+composite）与 ambient（blur+flood+composite）两路独立合成，feMerge 盖回 SourceGraphic；sRGB 色彩空间、region 220% 防裁切。两路正是 SkShadowUtils::DrawShadow(ambientColor, spotColor) 的语义（旧三层把 spot 拆成 key+penumbra 反而不贴）。三层 CSS 曲线 + 双 drop-shadow 保留为能力探测失败时的回退。仍非逐像素一致；MD2 elevation-overlay 公式本身是精确移植.',
   },
   {
     component: 'RangeSlider, CollapsingToolbar & DateRangePicker',

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss, getMaterialShadowFilter } from '../../aosp/tokens';
 import { MaterialButton } from './MaterialButton';
 
 /**
@@ -47,7 +47,7 @@ export const MaterialSnackbar: React.FC<{
         backgroundColor: bg,
         color: fg,
         borderRadius: `${tokens.shape.snackbarCornerDp}px`,
-        boxShadow: getMaterialShadowCss(tokens.elevation.snackbarDp),
+        ...getMaterialShadowStyle(tokens.elevation.snackbarDp),
         fontSize: '14px',
       }}
     >
@@ -141,7 +141,7 @@ export const MaterialDialog: React.FC<{
           color: tokens.colors.textColorPrimary,
           borderRadius: `${tokens.shape.dialogCornerDp}px`,
           // 双光源 drop-shadow：比三层 box-shadow 更接近 RenderThread 投影语义
-          filter: getMaterialShadowFilter(tokens.elevation.dialogDp),
+          ...getMaterialShadowStyle(tokens.elevation.dialogDp),
           maxWidth: '420px',
           width: '100%',
         } as React.CSSProperties
@@ -230,7 +230,7 @@ export const MaterialBottomSheet: React.FC<{
           color: tokens.colors.textColorPrimary,
           borderTopLeftRadius: topRadius,
           borderTopRightRadius: topRadius,
-          boxShadow: getMaterialShadowCss(tokens.elevation.bottomSheetModalDp),
+          ...getMaterialShadowStyle(tokens.elevation.bottomSheetModalDp),
         } as React.CSSProperties
       }
     >
@@ -294,7 +294,7 @@ export const MaterialDatePicker: React.FC<{
         backgroundColor: getSurfaceAtElevation(isMd1 ? 4 : 6),
         color: tokens.colors.textColorPrimary,
         borderRadius: `${tokens.shape.dialogCornerDp}px`,
-        boxShadow: getMaterialShadowCss(isMd1 ? 4 : 6),
+        ...getMaterialShadowStyle(isMd1 ? 4 : 6),
         overflow: 'hidden',
       }}
     >
@@ -427,7 +427,7 @@ export const MaterialTimePicker: React.FC<{
         backgroundColor: getSurfaceAtElevation(isMd1 ? 4 : 6),
         color: tokens.colors.textColorPrimary,
         borderRadius: `${tokens.shape.dialogCornerDp}px`,
-        boxShadow: getMaterialShadowCss(isMd1 ? 4 : 6),
+        ...getMaterialShadowStyle(isMd1 ? 4 : 6),
         overflow: 'hidden',
       }}
     >

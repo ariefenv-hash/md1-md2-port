@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 
 /**
  * Ported from:
@@ -124,7 +125,7 @@ export const MaterialDropdown: React.FC<{
           style={{
             backgroundColor: popupBg,
             borderRadius: `${tokens.shape.cornerSmallDp}px`,
-            boxShadow: getMaterialShadowCss(isMd1 ? 16 : 8),
+            ...getMaterialShadowStyle(isMd1 ? 16 : 8),
             padding: '8px 0',
           }}
           className="absolute left-0 right-0 mt-1 z-30 max-h-56 overflow-y-auto"
@@ -198,7 +199,7 @@ export const MaterialSearchView: React.FC<{
           height: '48px',
           backgroundColor: isMd1 ? 'transparent' : getSurfaceAtElevation(2),
           borderRadius: isMd1 ? 0 : `${tokens.shape.cornerSmallDp}px`,
-          boxShadow: isMd1 ? 'none' : getMaterialShadowCss(2),
+          ...getMaterialShadowStyle(2, !isMd1),
         }}
       >
         <Search size={20} style={{ color: focused ? accent : tokens.colors.colorControlNormal }} />
@@ -243,7 +244,7 @@ export const MaterialSearchView: React.FC<{
           style={{
             backgroundColor: getSurfaceAtElevation(isMd1 ? 16 : 8),
             borderRadius: `${tokens.shape.cornerSmallDp}px`,
-            boxShadow: getMaterialShadowCss(isMd1 ? 16 : 8),
+            ...getMaterialShadowStyle(isMd1 ? 16 : 8),
           }}
           className="absolute left-0 right-0 mt-1 z-30 py-1"
         >

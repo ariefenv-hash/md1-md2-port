@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle, MaterialShadowDefs } from './aosp/shadowFilter';
 import { Moon, Sun } from 'lucide-react';
 import { MaterialThemeProvider, useMaterialTheme } from './aosp/MaterialThemeContext';
-import { MaterialGeneration, MaterialThemeMode, getMaterialShadowCss } from './aosp/tokens';
+import { MaterialGeneration, MaterialThemeMode } from './aosp/tokens';
 import { ShowcaseSections } from './components/ShowcaseSections';
 
 const TopGenerationBar: React.FC<{
@@ -43,7 +44,7 @@ const TopGenerationBar: React.FC<{
       style={{
         backgroundColor: barBg,
         color: barFg,
-        boxShadow: getMaterialShadowCss(tokens.elevation.appBarDp),
+        ...getMaterialShadowStyle(tokens.elevation.appBarDp),
       }}
     >
       <div className="max-w-[1280px] mx-auto px-4 md:px-6 h-16 flex items-center justify-between gap-4">
@@ -172,6 +173,7 @@ export default function App() {
 
   return (
     <MaterialThemeProvider generation={generation} mode={mode}>
+      <MaterialShadowDefs />
       <MaterialThemedShell
         generation={generation}
         setGeneration={setGeneration}

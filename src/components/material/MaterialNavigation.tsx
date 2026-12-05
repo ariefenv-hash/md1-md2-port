@@ -1,7 +1,8 @@
 import React from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { Menu, MoreVertical } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 import { MaterialBadge } from './MaterialCardsAndLists';
 import { MaterialFAB } from './MaterialFAB';
 import { RippleLayer, useMaterialRipple } from './Ripple';
@@ -36,7 +37,7 @@ export const MaterialAppBar: React.FC<{
         height: `${tokens.dimens.actionBarHeightDp}px`,
         backgroundColor: bg,
         color: fg,
-        boxShadow: getMaterialShadowCss(tokens.elevation.appBarDp),
+        ...getMaterialShadowStyle(tokens.elevation.appBarDp),
         paddingLeft: onNavClick ? '4px' : `${tokens.dimens.actionBarContentInsetDp}px`,
         paddingRight: '8px',
       }}
@@ -226,7 +227,7 @@ export const MaterialBottomNavigation: React.FC<{
       style={{
         height: `${tokens.dimens.bottomNavHeightDp}px`,
         backgroundColor: bg,
-        boxShadow: getMaterialShadowCss(tokens.elevation.bottomNavDp),
+        ...getMaterialShadowStyle(tokens.elevation.bottomNavDp),
         borderTop: `1px solid ${tokens.colors.dividerColor}`,
       }}
       className="w-full flex items-stretch justify-around select-none"
@@ -287,7 +288,7 @@ export const MaterialBottomAppBar: React.FC<{
           height: '56px',
           backgroundColor: bg,
           color: fg,
-          boxShadow: getMaterialShadowCss(8),
+          ...getMaterialShadowStyle(8),
         }}
         className="relative w-full flex items-center justify-between px-3"
       >
@@ -338,7 +339,7 @@ export const MaterialNavigationDrawer: React.FC<{
         width: '280px',
         backgroundColor: bg,
         color: tokens.colors.textColorPrimary,
-        boxShadow: getMaterialShadowCss(isMd1 ? 16 : 4),
+        ...getMaterialShadowStyle(isMd1 ? 16 : 4),
         border: `1px solid ${tokens.colors.dividerColor}`,
       }}
       className="flex flex-col py-2 select-none"

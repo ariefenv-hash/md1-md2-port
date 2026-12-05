@@ -1,5 +1,11 @@
 # 第 41 轮 · "诚实缺陷"全量核查报告
 
+> **【第 43 轮追记 · 阴影已推到 Web 极限】** §五 / §8.5 里那条 `web-boundary`
+> 的**表述**又前进了一步：从「三层 box-shadow + 双 drop-shadow 视觉近似」
+> 升级为「**SVG filter 双路光源 + 真实 alpha 轮廓**」。
+> 边界**不撤**，但边界的位置从「画不像」移到了「没有场景级 Z 排序 / 父级绘制 /
+> 遮挡关系 / 系统光源位置」。详见 **§九**。
+
 > **【第 42 轮追记 · 状态已升级】** 本报告 §四 把 4 条 `dom-adaptation` 改标为
 > `scope-cut`（"能力齐备、实现止步于此"）。第 42 轮已把这四块**全部补全为
 > `web-native` 真实现**，`fidelityStatus` 枚举中的 `scope-cut` 已移除。
@@ -221,3 +227,88 @@ JS errors 0 · 请求失败 0 · HTTP>=400 0 · WebGL2 true
   改用 scale+alpha（与 AOSP 一致），`r` 仅作渐进增强。
 - 浏览器交互覆盖典型路径 + 4 张截图，未遍历 157 个按钮的全部状态。
 - Google Fonts 外链在受限网络下仍可能失败，CSS 已声明 Roboto→system-ui 回退。
+
+
+---
+
+# 九、第 43 轮 · 阴影：路径 B（SVG filter 双路光源 + 真实轮廓）
+
+## 9.1 为什么三层 box-shadow 不是终点
+
+AOSP Skia `SkShadowUtils::DrawShadow` 的签名是
+`(path, z, lightPos, lightRadius, **ambientColor**, **spotColor**, flags)`——
+**两** 路光，不是三层。第 42 轮把 Material elevation spec 的
+key / penumbra / ambient 三层曲线搬过来，其实是把 spot 又拆成了两层，
+方向上反而离真源更远。
+
+更关键的是形状：`box-shadow` 只认 border-box 矩形，元素有 `clip-path`、
+透明 PNG、伪元素尖角时一律框成方影；`drop-shadow()` 虽扫 alpha 通道，
+但一次只给一个光源一个偏移。MDN 与 CSS-Tricks 都明确这个边界。[citation:50][citation:70]
+
+## 9.2 落地的实现
+
+`src/aosp/shadowFilter.tsx`：
+
+```
+filter: url(#md-elev-N)   →  作用于任意 HTML 元素（MDN 明确支持）[citation:63]
+  SourceAlpha            →  元素渲染后的真实 alpha 轮廓
+    ├─ key light:  feGaussianBlur → feOffset(dy) → feFlood(alpha) → feComposite(in)
+    └─ ambient:    feGaussianBlur → feFlood(0.12) → feComposite(in)
+  feMerge: [keyShadow, ambientShadow, SourceGraphic]
+```
+
+- **两路正对应 `ambientColor` / `spotColor`**；key 的 blur/alpha/dy 随 dp 变化，
+  ambient 无偏移、全向扩散。[citation:48][citation:75]
+- `colorInterpolationFilters="sRGB"` 规避 linearRGB 的颜色/alpha 偏色；
+  filter region 放大到 `-60% / 220%` 防大 dp 阴影被裁。[citation:65]
+- `SourceGraphic` 直接 merge 回去、**不经采样变换**，文字不被糊（截图已核）。
+- 25 个整数档（0~24dp）一次挂在 App 根节点；`getMaterialShadowStyle(dp, enabled)`
+  统一替换全部 31 处调用，5 类条件分支（`outlined` / `isMd1` / `progress>0.85` 等）
+  用 `enabled` 参数承接，不留半新半旧。
+- **能力探测**：`CSS.supports('filter','url(#...)')` + `'filter' in style`。
+  失败则原样回退到第 42 轮三层曲线；`?shadowFallback=1` 可强制回退做对照。
+
+## 9.3 边界为什么仍然保留（且移到了更准的位置）
+
+`web-boundary` **不撤**，但理由从「Web 画不出双光源」改成：
+
+> Web 没有 **场景级** RenderThread 管线——Z 排序、阴影由父级绘制、
+> 低海拔兄弟视图被遮挡、系统光源位置与半径、View outline 参与投影几何。
+> `AmbientShadow.cpp` / `ShadowTessellator.cpp` 是拿轮廓多边形逐顶点算射线、
+> 外扩、生成 alpha 三角形带的真·几何投影，不是模糊叠加。[citation:68][citation:75]
+
+SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了 Web 能给的上限；
+剩下的是场景图语义，不属于 CSS filter 的能力域。MD2 elevation-overlay
+表面合成公式仍是精确移植。
+
+## 9.4 全量核查（按第 40 轮新纪律：改哪块就核查哪块）
+
+| 项 | 结果 |
+|---|---|
+| 阴影 API 调用 | 16 文件 / **31 处**全量替换，旧 API 仅剩回退引用 |
+| 条件分支 | 5 类全部由 `enabled` 承接，无遗漏 |
+| dp 取值 | `elevationSteps [0,1,2,4,6,8,12,16,24]` + 硬编码 1/2/4/6/8/16 全覆盖 |
+| 布局风险 | sticky header / `<dialog>` top-layer / `popover` / 焦点陷阱 / Esc 全部回归 |
+| 过渡动画 | 3 处 `transition` 同时兼容 `box-shadow` 与 `filter` |
+| 回退链路 | `?shadowFallback=1` 实测走三层 box-shadow、filter=none、零错误 |
+| tsc / build | 均 EXIT=0 |
+| Chrome 153 + Playwright | **36/36** 断言全绿（含第 42 轮 9 项回归） |
+| 零错误 | JS errors 0 · 请求失败 0 · HTTP≥400 0 |
+
+## 9.5 实证：透明星形对照
+
+展示页 `06b` 加了一组并排对照：同一个透明星形 8dp，
+左侧 `filter: url(#md-elev-8)` 影子跟随星形轮廓，
+右侧 `box-shadow` 只能框出矩形。这是「真实 alpha 轮廓」从纸面声明
+变成可见证据的一步，也顺带解释了为什么用户不会拿放大镜看、但机制确实不同。
+
+## 9.6 仍存限制（不粉饰）
+
+- 仍是 Web 极限逼近，非 RenderThread 逐像素一致（理由见 9.3）。
+- SVG filter 走离屏 RGBA 中间图；静态卡片无感，**高频动画 / 长列表大量实例**
+  需按性能实测收敛（相关资料也提示 filter 在动画中代价更高）。[citation:50][citation:58]
+- filter 参数不能靠 CSS 插值动画，dp 变化是**换档**而非连续插值；
+  当前组件都是静态 elevation，未受影响。
+- `filter` 使元素成为 containing block / stacking context；已对 sticky、
+  top-layer、popover 逐项回归通过，但新增 fixed 后代时需重新核查。
+- 26 个 resource name 中 4 项未在真源集命中，`TOKEN-AUDIT.md` 已标 ◇。

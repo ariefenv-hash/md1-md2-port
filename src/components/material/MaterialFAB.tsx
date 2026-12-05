@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+
 import { RippleLayer, useMaterialRipple } from './Ripple';
 
 interface MaterialFABProps {
@@ -63,7 +64,7 @@ export const MaterialFAB: React.FC<MaterialFABProps> = ({
         borderRadius: isExtended ? `${tokens.shape.extendedFabCornerDp}px` : '50%',
         backgroundColor: bgColor,
         color: fgColor,
-        boxShadow: getMaterialShadowCss(elevationDp),
+        ...getMaterialShadowStyle(elevationDp),
         border:
           generation === 'md1'
             ? '0.5px solid rgba(255,255,255,0.18)' // design_fab_stroke_top_outer_color
@@ -72,7 +73,7 @@ export const MaterialFAB: React.FC<MaterialFABProps> = ({
         fontWeight: tokens.typography.button.fontWeight,
         letterSpacing: `${tokens.typography.button.letterSpacingEm}em`,
         textTransform: 'uppercase',
-        transition: 'box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms ease',
+        transition: 'box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1), filter 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms ease',
       }}
       className="relative inline-flex items-center justify-center gap-3 overflow-hidden select-none whitespace-nowrap shrink-0 cursor-pointer"
     >
