@@ -73,9 +73,10 @@ export const MaterialFAB: React.FC<MaterialFABProps> = ({
         fontWeight: tokens.typography.button.fontWeight,
         letterSpacing: `${tokens.typography.button.letterSpacingEm}em`,
         textTransform: 'uppercase',
-        transition: 'box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1), filter 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms ease',
+        transition: 'box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1), filter 150ms cubic-bezier(0.4, 0, 0.2, 1), transform 150ms ease, --md-elev-dp 200ms cubic-bezier(0.4, 0, 0.2, 1)',
       }}
-      className="relative inline-flex items-center justify-center gap-3 overflow-hidden select-none whitespace-nowrap shrink-0 cursor-pointer"
+      className="relative inline-flex items-center justify-center gap-3 overflow-hidden select-none whitespace-nowrap shrink-0 cursor-pointer md-elev-animated"
+      data-md-elev-animating={hovered ? 'true' : undefined}
     >
       {hovered && (
         <span

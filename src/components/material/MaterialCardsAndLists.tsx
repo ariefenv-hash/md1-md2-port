@@ -64,9 +64,10 @@ export const MaterialCard: React.FC<{
           : checked
             ? `1px solid ${accent}`
             : '1px solid transparent',
-        transition: 'box-shadow 150ms cubic-bezier(0.4,0,0.2,1), filter 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms ease',
+        transition: 'box-shadow 150ms cubic-bezier(0.4,0,0.2,1), filter 150ms cubic-bezier(0.4,0,0.2,1), background-color 150ms ease, --md-elev-dp 200ms cubic-bezier(0.4,0,0.2,1)',
       }}
-      className={`relative overflow-hidden ${checkable ? 'cursor-pointer select-none' : ''} ${className}`}
+      className={`relative overflow-hidden md-elev-animated ${checkable ? 'cursor-pointer select-none' : ''} ${className}`}
+      data-md-elev-animating={hovered ? 'true' : undefined}
     >
       {checkable && (
         <>
@@ -265,7 +266,7 @@ export const MaterialTooltip: React.FC<{
 
   return (
     <div
-      className="relative inline-flex"
+      className="relative inline-flex md-anchor-host"
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -284,7 +285,7 @@ export const MaterialTooltip: React.FC<{
             fontSize: '12px',
             ...getMaterialShadowStyle(2),
           }}
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-30 flex items-center justify-center whitespace-nowrap"
+          className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2 z-30 flex items-center justify-center whitespace-nowrap md-anchor-tip"
         >
           {text}
         </div>

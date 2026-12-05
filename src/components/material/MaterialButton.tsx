@@ -173,9 +173,10 @@ export const MaterialButton: React.FC<MaterialButtonProps> = ({
         letterSpacing: `${btnType.letterSpacingEm}em`,
         textTransform: btnType.allCaps ? 'uppercase' : 'none',
         ...getMaterialShadowStyle(shadowDp),
-        transition: 'box-shadow 100ms cubic-bezier(0.4, 0, 0.2, 1), filter 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms ease',
+        transition: 'box-shadow 100ms cubic-bezier(0.4, 0, 0.2, 1), filter 100ms cubic-bezier(0.4, 0, 0.2, 1), background-color 120ms ease, --md-elev-dp 200ms cubic-bezier(0.4, 0, 0.2, 1)',
       }}
-      className={`relative inline-flex items-center justify-center gap-2 overflow-hidden select-none whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 ${className}`}
+      className={`relative inline-flex items-center justify-center gap-2 overflow-hidden select-none whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 md-elev-animated ${className}`}
+      data-md-elev-animating={hovered ? 'true' : undefined}
       {...rest}
     >
       {/* State-layer hover overlay */}

@@ -43,3 +43,15 @@ git:// 9418 假通
 
 本轮已移除 `esbuild` 显式依赖（原 `^0.25` 与 Vite 8 冲突导致 `ERESOLVE`）；
 干净安装请用腾讯源：`npm install --registry=https://mirrors.cloud.tencent.com/npm/`。
+
+
+## 第 45 轮部署补充
+
+- `prebuild` 自动执行 `npm run tokens`，`public/` 下会多出 `tokens.css`、
+  `tokens.json`、`tokens.manifest.json`、`examples/vanilla.html`；它们会一并进 `dist/`。
+- 线上新增三个可直接访问的入口：
+  `/md1-md2-port/tokens.css`、`/md1-md2-port/tokens.json`、
+  `/md1-md2-port/examples/vanilla.html`。
+- **零外链**：`index.html` 已移除 Google Fonts，离线 / 内网 / `file://` 均无外部请求。
+- 部署后用 `npm run verify:responsive -- http://127.0.0.1:5301/md1-md2-port/` 等命令
+  可对生产产物复跑三套验证（脚本支持 URL 参数）。

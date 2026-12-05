@@ -3,6 +3,7 @@ import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { Check, X } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 import { resolveElevatedSurfaceColor } from '../../aosp/tokens';
+import { CSS_D_MORPH_SUPPORTED, SMIL_SUPPORTED } from '../../aosp/webCaps';
 import { RippleLayer, useMaterialRipple } from './Ripple';
 
 /**
@@ -260,7 +261,8 @@ export const MaterialSwitch: React.FC<{
               style={{ display: 'block' }}
             >
               <path
-                className={`md-avd-track ${checked ? 'is-on' : 'is-off'}`}
+                key={checked ? 'avd-on' : 'avd-off'}
+                className={CSS_D_MORPH_SUPPORTED ? `md-avd-track ${checked ? 'is-on' : 'is-off'}` : undefined}
                 d={checked ? 'M7 1 L27 1 L27 13 L7 13' : 'M2 7 L2 7 L32 7 L32 7'}
                 fill={trackColor}
                 opacity={trackOpacity}
@@ -268,7 +270,23 @@ export const MaterialSwitch: React.FC<{
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-              />
+                data-avd-engine={CSS_D_MORPH_SUPPORTED ? 'css-d' : SMIL_SUPPORTED ? 'smil' : 'static'}
+              >
+                {/* 跨浏览器回退：Firefox / 旧 Safari 没有 CSS `d` 形变时，
+                    SMIL <animate> 用等命令数 path 完成同一段方角↔胶囊 morph。 */}
+                {!CSS_D_MORPH_SUPPORTED && SMIL_SUPPORTED && (
+                  <animate
+                    attributeName="d"
+                    dur="180ms"
+                    fill="freeze"
+                    calcMode="spline"
+                    keyTimes="0;1"
+                    keySplines="0.4 0 0.2 1"
+                    from={checked ? 'M2 7 L2 7 L32 7 L32 7' : 'M7 1 L27 1 L27 13 L7 13'}
+                    to={checked ? 'M7 1 L27 1 L27 13 L7 13' : 'M2 7 L2 7 L32 7 L32 7'}
+                  />
+                )}
+              </path>
             </svg>
           </span>
         )}

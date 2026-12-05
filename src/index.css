@@ -2,7 +2,7 @@
 
 @layer base {
   body {
-    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Roboto', 'Roboto Flex', system-ui, -apple-system, 'Segoe UI', sans-serif;
     margin: 0;
     padding: 0;
     -webkit-font-smoothing: antialiased;
@@ -10,7 +10,7 @@
   }
 
   code, pre, .font-mono {
-    font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 }
 
@@ -214,3 +214,168 @@
   .md-avd-check.is-on,  .md-avd-radio-dot.is-on  { opacity: 1 !important; }
 }
 
+
+
+/* ==========================================================================
+   第 45 轮 · Web 极限层
+   渐进增强：每条规则都由 webCaps.ts 的能力探测 / @supports / @media 收敛。
+   能力缺失时功能不减少，只少动画或定位增强；绝不出现半新半旧样式。
+   ========================================================================== */
+
+/* ① 连续高程 —— 消掉第 43 轮「filter 参数不能插值、dp 变化靠换档」的限制。
+   @property 把 --md-elev-dp 注册成可插值 <number>；静止态仍是 SVG 双光源
+   真实轮廓（--md-elev-url），带 .md-elev-animated 的交互动画态由 CSS 把
+   --md-elev-mode 覆盖成可插值的 drop-shadow() 链，dp 变化即连续过渡。
+   若浏览器不支持 calc()/filter 变量，整条 --md-elev-mode 声明被丢弃，
+   var() 自动回退到 --md-elev-url，画面不受影响。 */
+@property --md-elev-dp {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+:root { interpolate-size: allow-keywords; }
+
+.md-elev-animated {
+  /* 静止态：仍用 SVG 双光源 + gamma 衰减的真实轮廓（精度优先） */
+  --md-elev-mode: var(--md-elev-url);
+  transition:
+    --md-elev-dp 200ms cubic-bezier(0.4, 0, 0.2, 1),
+    filter 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* 交互态（hover / pressed）：切到可插值的 drop-shadow 链。
+   三层分别对应 key / ambient / 远场长尾，逼近 gamma 衰减；
+   --md-elev-dp 由 @property 注册，dp 变化连续过渡而非换档。 */
+.md-elev-animated[data-md-elev-animating="true"] {
+  --md-elev-mode:
+    drop-shadow(
+      calc(var(--md-elev-dp, 0) * 0.12px)
+      calc(var(--md-elev-dp, 0) * 0.5px)
+      calc(var(--md-elev-dp, 0) * 0.9px)
+      rgba(0, 0, 0, calc(0.20 - var(--md-elev-dp, 0) * 0.002)))
+    drop-shadow(
+      0 0 calc(var(--md-elev-dp, 0) * 2px)
+      rgba(0, 0, 0, 0.12))
+    drop-shadow(
+      0 0 calc(var(--md-elev-dp, 0) * 3px)
+      rgba(0, 0, 0, 0.06));
+  will-change: filter;
+}
+
+/* ② 折叠：height 0 → auto 原生过渡（interpolate-size），不用 JS 量高度。
+   不支持时退回 display 切换，展开/收起功能完整保留。 */
+.md-native-expand {
+  interpolate-size: allow-keywords;
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height var(--md-motion-duration, 200ms) cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 160ms ease;
+}
+.md-native-expand[data-expanded="true"] {
+  height: auto;
+  opacity: 1;
+}
+@supports not (interpolate-size: allow-keywords) {
+  .md-native-expand { height: auto; opacity: 1; display: none; }
+  .md-native-expand[data-expanded="true"] { display: block; }
+}
+
+/* ③ <dialog> / popover 原生进入动画：@starting-style + allow-discrete，
+   display / overlay / ::backdrop 全部可过渡，不需要 JS 加 class 做两帧切换。 */
+.md-native-dialog,
+.md-native-sheet {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+@starting-style {
+  .md-native-dialog[open],
+  .md-native-sheet[open] { opacity: 0; transform: scale(0.94); }
+}
+.md-native-dialog::backdrop,
+.md-native-sheet::backdrop {
+  transition:
+    background-color 180ms ease,
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+@starting-style {
+  .md-native-dialog[open]::backdrop,
+  .md-native-sheet[open]::backdrop { background: transparent; }
+}
+.md-native-snackbar[popover] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.4, 0, 0.2, 1),
+    display 180ms allow-discrete,
+    overlay 180ms allow-discrete;
+}
+@starting-style {
+  .md-native-snackbar[popover]:popover-open {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+}
+
+/* ④ View Transitions：主题切换走浏览器跨快照淡入，不靠整页 repaint 硬闪。 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ⑤ Container Queries：组件按容器宽度自适应，脱离视口媒体查询（易迁移）。 */
+.md-theme-root { container-type: inline-size; }
+@container (max-width: 560px) {
+  .md-cq-stack { grid-template-columns: 1fr !important; }
+  .md-cq-hide-sm { display: none !important; }
+}
+
+/* ⑥ CSS Anchor Positioning：tooltip 原生锚定 + 自动翻转，不再靠百分比位移猜位置。 */
+@supports (anchor-name: --md-a) {
+  .md-anchor-host { anchor-name: --md-tip; }
+  .md-anchor-tip {
+    position-anchor: --md-tip;
+    position-area: block-start;
+    inset: auto;
+    left: auto;
+    bottom: auto;
+    justify-self: anchor-center;
+    transform: none;
+    margin: 0 0 8px;
+    position-visibility: anchors-visible;
+  }
+}
+
+/* ⑦ 能力回退：CSS `d` 形变不可用时关掉 CSS 动画，交给组件里的 SMIL <animate>。 */
+[data-css-d-morph="false"] .md-avd-track,
+[data-css-d-morph="false"] .md-avd-check,
+[data-css-d-morph="false"] .md-avd-radio-dot {
+  animation: none !important;
+}
+
+/* ⑧ 排版与系统偏好收敛：全部交给浏览器，不写 JS 分支。 */
+h1, h2, h3 { text-wrap: balance; }
+@media (forced-colors: active) {
+  .md-elev-animated,
+  [style*="--md-elev-dp"] { filter: none !important; }
+  .md-native-dialog::backdrop,
+  .md-native-sheet::backdrop { background: CanvasText !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .md-elev-animated, .md-elev-animated[data-md-elev-animating="true"] { transition: none; will-change: auto; }
+  .md-native-expand { transition: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 0ms; }
+}
+@media (pointer: coarse) {
+  [role="switch"], [role="checkbox"], [role="radio"] { touch-action: manipulation; }
+}

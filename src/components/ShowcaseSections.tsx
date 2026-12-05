@@ -861,7 +861,7 @@ export const ShowcaseSections: React.FC = () => {
         </div>
 
         {/* ExpandableListView & FastScroll Teardrop List */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 md-cq-stack">
           <MaterialCard className="p-5 space-y-3">
             <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
               ExpandableListView, ListSeparator & CheckedTextView
@@ -1169,15 +1169,38 @@ export const ShowcaseSections: React.FC = () => {
           <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
             Workspace Archive: ./aosp-material-port.zip
           </span>
-          <a
-            href={`${import.meta.env.BASE_URL}aosp-material-port.zip`}
-            download="aosp-material-port.zip"
-            className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
-            style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
-          >
-            <Download size={15} />
-            <span>Download aosp-material-port.zip</span>
-          </a>
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href={`${import.meta.env.BASE_URL}tokens.css`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4"
+              style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
+            >
+              tokens.css
+            </a>
+            <a
+              href={`${import.meta.env.BASE_URL}tokens.json`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4"
+              style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
+            >
+              tokens.json
+            </a>
+            <a
+              href={`${import.meta.env.BASE_URL}examples/vanilla.html`}
+              className="inline-flex items-center gap-1.5 text-xs font-medium underline underline-offset-4"
+              style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
+            >
+              零框架示例
+            </a>
+            <a
+              href={`${import.meta.env.BASE_URL}aosp-material-port.zip`}
+              download="aosp-material-port.zip"
+              className="inline-flex items-center gap-1.5 text-sm font-medium underline underline-offset-4"
+              style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
+            >
+              <Download size={15} />
+              <span>Download aosp-material-port.zip</span>
+            </a>
+          </div>
         </div>
 
         <MaterialCard outlined className="overflow-x-auto">

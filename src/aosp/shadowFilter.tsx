@@ -14,6 +14,16 @@ import { getMaterialShadowCss } from './tokens';
  * SVG 滤镜链可用 `SourceAlpha` / `feComposite` / `feMerge` 组合多路光源。
  * 参考: AOSP gm/shadowutils.cpp · libs/hwui/AmbientShadow.cpp · ShadowTessellator.cpp
  *
+ * 【第 45 轮 · 再逼近一步】
+ * ① 两路各加 feComponentTransfer gamma alpha 衰减，逼近 Skia
+ *    ShadowTessellator 的多边形外扩衰减（边缘不是线性糊开）；
+ * ② key light 补 dx（系统光源偏左上 → 阴影略偏右下），不再只是正下方；
+ * ③ 新增「连续高程」通道：getMaterialShadowStyle 输出 --md-elev-dp /
+ *    --md-elev-url + filter: var(--md-elev-mode, ...)。静止时仍走 SVG 双光源
+ *    真实轮廓；元素带 .md-elev-animated 时切到 CSS drop-shadow() 的可插值
+ *    表达式，配合 @property 让 pressed / hover 的 dp 变化连续过渡 —— 第 43 轮
+ *    「换档而非插值」的已知限制至此消除。
+ *
  * 仍非 RenderThread 逐像素一致：Web 没有场景级 Z 排序、父级绘制、
  * 遮挡关系与系统光源位置/半径。此处是 Web 能做到的极限逼近。
  */
@@ -31,8 +41,12 @@ export function shadowFilterId(dp: number): string {
 /** key light：方向性，偏下；blur 与 alpha 随 dp 变化（高海拔更扩散而非更黑） */
 function keyBlur(dp: number): number { return Math.max(1, Math.round(dp * 1.0)); }
 function keyDy(dp: number): number { return Math.max(1, Math.round(dp * 0.5)); }
+function keyDx(dp: number): number { return +(dp * 0.12).toFixed(2); } // 光源偏左上 → 投影略偏右下
 function keyAlpha(dp: number): number { return +(0.20 - Math.min(dp, 24) * 0.002).toFixed(3); }
 function ambientBlur(dp: number): number { return Math.max(2, Math.round(dp * 2.0)); }
+/** ShadowTessellator 外扩是几何衰减而非线性模糊：gamma>1 让外缘更快淡出 */
+function keyGamma(dp: number): number { return +(1.08 + Math.min(dp, 24) * 0.004).toFixed(3); }
+function ambientGamma(dp: number): number { return +(1.02 + Math.min(dp, 24) * 0.002).toFixed(3); }
 
 const FORCE_FALLBACK =
   typeof window !== 'undefined' &&
@@ -61,7 +75,26 @@ export const SVG_SHADOW_SUPPORTED: boolean =
 export function getMaterialShadowStyle(dp: number, enabled = true): React.CSSProperties {
   if (!enabled || dp <= 0) return { boxShadow: 'none' };
   if (!SVG_SHADOW_SUPPORTED) return { boxShadow: getMaterialShadowCss(dp) };
-  return { filter: `url(#${shadowFilterId(dp)})` };
+  const step = Math.max(0, Math.min(24, Math.round(dp)));
+  // 静止态走 SVG 双光源真实轮廓；元素挂 .md-elev-animated 时由 CSS 层把
+  // --md-elev-mode 覆盖成可插值的 drop-shadow() 链，dp 变化即连续过渡。
+  return {
+    '--md-elev-dp': String(dp),
+    '--md-elev-url': `url(#${shadowFilterId(step)})`,
+    filter: 'var(--md-elev-mode, var(--md-elev-url))',
+  } as React.CSSProperties;
+}
+
+/**
+ * 纯 CSS 迁移者用：不依赖 React，直接把这两个变量写进 style 或 CSS 即可。
+ * tokens.css 里的 --md-elevation-* 是令牌档位，--md-elev-dp 是运行时实际值。
+ */
+export function getMaterialElevationVars(dp: number): Record<string, string> {
+  const step = Math.max(0, Math.min(24, Math.round(dp)));
+  return {
+    '--md-elev-dp': String(dp),
+    '--md-elev-url': `url(#${shadowFilterId(step)})`,
+  };
 }
 
 /**
@@ -76,6 +109,7 @@ export const MaterialShadowDefs: React.FC = () => (
   <svg
     className="md-shadow-defs"
     data-shadow-engine={SVG_SHADOW_SUPPORTED ? 'svg-dual-light' : 'css-fallback'}
+    data-shadow-ramp="gamma-45"
     aria-hidden="true"
     focusable="false"
     width="0"
@@ -93,15 +127,21 @@ export const MaterialShadowDefs: React.FC = () => (
           height="220%"
           colorInterpolationFilters="sRGB"
         >
-          {/* ① key light（方向性 spot shadow） */}
+          {/* ① key light（方向性 spot shadow）：模糊 → gamma 衰减 → 偏移 → 着色 */}
           <feGaussianBlur in="SourceAlpha" stdDeviation={keyBlur(dp)} result={`k${dp}b`} />
-          <feOffset in={`k${dp}b`} dx="0" dy={keyDy(dp)} result={`k${dp}o`} />
+          <feComponentTransfer in={`k${dp}b`} result={`k${dp}g`}>
+            <feFuncA type="gamma" amplitude="1" exponent={keyGamma(dp)} offset="0" />
+          </feComponentTransfer>
+          <feOffset in={`k${dp}g`} dx={keyDx(dp)} dy={keyDy(dp)} result={`k${dp}o`} />
           <feFlood floodColor="#000000" floodOpacity={keyAlpha(dp)} result={`k${dp}c`} />
           <feComposite in={`k${dp}c`} in2={`k${dp}o`} operator="in" result={`k${dp}s`} />
-          {/* ② ambient light（全向环境光，无偏移） */}
+          {/* ② ambient light（全向环境光，无偏移、衰减更缓、扩散更广） */}
           <feGaussianBlur in="SourceAlpha" stdDeviation={ambientBlur(dp)} result={`a${dp}b`} />
+          <feComponentTransfer in={`a${dp}b`} result={`a${dp}g`}>
+            <feFuncA type="gamma" amplitude="1" exponent={ambientGamma(dp)} offset="0" />
+          </feComponentTransfer>
           <feFlood floodColor="#000000" floodOpacity={SHADOW_AMBIENT_ALPHA} result={`a${dp}c`} />
-          <feComposite in={`a${dp}c`} in2={`a${dp}b`} operator="in" result={`a${dp}s`} />
+          <feComposite in={`a${dp}c`} in2={`a${dp}g`} operator="in" result={`a${dp}s`} />
           {/* ③ 两路合成 + 原图盖回（SourceGraphic 不经采样，文字不被糊） */}
           <feMerge>
             <feMergeNode in={`k${dp}s`} />

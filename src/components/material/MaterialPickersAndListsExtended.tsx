@@ -225,8 +225,12 @@ export const MaterialExpandableList: React.FC = () => {
                 )}
               </span>
             </button>
-            {expanded && (
-              <div id={`expand-group-${grp.id}`}>
+            <div
+              id={`expand-group-${grp.id}`}
+              className="md-native-expand"
+              data-expanded={expanded}
+              aria-hidden={!expanded}
+            >
                 {grp.children.map((child) => {
                   const checked = checkedItems.includes(child);
                   return (
@@ -256,7 +260,6 @@ export const MaterialExpandableList: React.FC = () => {
                   );
                 })}
               </div>
-            )}
           </div>
         );
       })}

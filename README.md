@@ -90,3 +90,24 @@ AOSP `android-8.1.0_r1`（Apache-2.0）、`material-components-android 1.4.0`
   `SwitchMaterial` 改固定胶囊轨道、48dp 触摸目标、4dp thumb 高程，不再共用实现。
 - **折叠**：补 `aria-expanded` / `aria-controls`，MD2 改单 chevron 旋转、MD1 保留双箭头切换。
 - **工程**：删除 `metadata.json` / `.env.example` 模板，精简 `vite.config.ts`，修依赖冲突。
+
+
+## 第 45 轮：逼近 Web 极限 + 易迁移性（2026-12-06）
+
+见 `docs/AUDIT-R45.md` 与 `docs/MIGRATION.md`。三套真浏览器验证合计 **202 项 / 0 失败**。
+
+**Web 极限**：阴影 gamma 衰减 + 方向光 + 连续高程插值（`@property --md-elev-dp`）；
+折叠 `interpolate-size` 原生 `height:auto` 过渡；dialog/popover `@starting-style`；
+Tooltip CSS Anchor Positioning；Container Queries；`color-mix()` 状态层；
+`color-scheme` 原生暗色；AVD SMIL 回退；**零外链**（离线 / `file://` 可用）。
+
+**易迁移**：
+- `npm run tokens` 从 `src/aosp/tokens.ts` 零依赖生成 `tokens.css` / `tokens.json` /
+  `tokens.manifest.json`，三份产物不漂移。
+- 纯 CSS 令牌：`<link rel="stylesheet" href="tokens.css">` + 两个 data 属性即可换主题，
+  可运行示例 `public/examples/vanilla.html`（零框架、零构建、零网络）。
+- React drop-in：`src/index.ts` 单一入口 + `package.json exports`，依赖仅
+  React 19 / lucide-react，迁移时**不需要装 Tailwind**（构建产物 CSS 已含全部 utility）。
+- 验证脚本：`npm run verify:responsive` / `verify:tokens` / `verify:web` / `probe:caps`。
+
+新增能力仍全部渐进增强：不支持的浏览器功能不减少，只少动画/定位增强。

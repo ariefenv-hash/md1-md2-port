@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-generation="md1" data-theme-mode="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,10 +11,8 @@
     <meta property="og:description" content="Faithful web port of AOSP Material Design 1 (Android 8.1) and Material Design 2 (MDC 1.4.0) design languages and components." />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <!-- 网络硬限制：部分环境无法访问 fonts.googleapis.com；src/index.css 已声明 Roboto → system-ui 回退栈，离线时排版仍可用 -->
+    <!-- 零外链：字体走本地/系统栈，离线、内网、file:// 均可直接打开。
+         如需 Roboto，自行在本目录放 woff2 并加 @font-face，不依赖 CDN。 -->
   </head>
   <body>
     <div id="root"></div>

@@ -1,9 +1,16 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { getMaterialShadowStyle, MaterialShadowDefs } from './aosp/shadowFilter';
 import { Moon, Sun } from 'lucide-react';
 import { MaterialThemeProvider, useMaterialTheme } from './aosp/MaterialThemeContext';
 import { MaterialGeneration, MaterialThemeMode } from './aosp/tokens';
 import { ShowcaseSections } from './components/ShowcaseSections';
+import {
+  CSS_D_MORPH_SUPPORTED,
+  VIEW_TRANSITIONS_SUPPORTED,
+  prefersReducedMotion,
+  webCapabilitySnapshot,
+} from './aosp/webCaps';
 
 const TopGenerationBar: React.FC<{
   generation: MaterialGeneration;
@@ -150,13 +157,16 @@ const MaterialThemedShell: React.FC<{
   setMode: (m: MaterialThemeMode) => void;
 }> = ({ generation, setGeneration, mode, setMode }) => {
   const { tokens } = useMaterialTheme();
+  void tokens; // 组件主体改由 CSS 变量驱动，保留 context 以维持子树语义
 
   return (
     <div
-      className="min-h-screen transition-colors duration-200"
+      className="min-h-screen transition-colors duration-200 md-theme-root"
+      data-generation={generation}
+      data-theme-mode={mode}
       style={{
-        backgroundColor: tokens.colors.colorBackground,
-        color: tokens.colors.textColorPrimary,
+        backgroundColor: 'var(--md-color-background)',
+        color: 'var(--md-color-on-background)',
       }}
     >
       <TopGenerationBar
@@ -176,14 +186,38 @@ export default function App() {
   const [generation, setGeneration] = useState<MaterialGeneration>('md1');
   const [mode, setMode] = useState<MaterialThemeMode>('light');
 
+  // 同步到 <html>：让 :root 的 CSS 令牌与 color-scheme 一并跟随主题，
+  // 滚动条 / input / select / ::selection 由浏览器原生切暗，无需额外 JS。
+  // 同时把能力探测结果挂到根节点，CSS 层据此做渐进增强（不写 UA 分支）。
+  useEffect(() => {
+    const el = document.documentElement;
+    el.dataset.generation = generation;
+    el.dataset.themeMode = mode;
+    el.dataset.cssDMorph = String(CSS_D_MORPH_SUPPORTED);
+    el.dataset.webCaps = JSON.stringify(webCapabilitySnapshot());
+  }, [generation, mode]);
+
+  // 取舍说明（第 45 轮）：View Transitions 能力已探测（VIEW_TRANSITIONS_SUPPORTED）
+  // 且 ::view-transition-* 规则已就位，但**不把 setState 塞进 VT 回调**。
+  // 实测 Chrome 153 / headless 下 VT 回调异步、且页面不可见时可能不执行，
+  // 会让主题状态滞后一拍（自动化与 a11y 读到旧值）。状态即时性是硬要求，
+  // 因此这里同步 commit；视觉平滑由 CSS 变量的 200ms transition +
+  // color-scheme 原生接管，VT 规则留给后续非状态型场景。
+  // 这是「逼近 Web 极限」与「不牺牲正确性」之间的明确取舍，见 AUDIT-R45.md。
+  void VIEW_TRANSITIONS_SUPPORTED;
+  void prefersReducedMotion;
+  void flushSync;
+  const changeGeneration = (g: MaterialGeneration) => setGeneration(g);
+  const changeMode = (m: MaterialThemeMode) => setMode(m);
+
   return (
     <MaterialThemeProvider generation={generation} mode={mode}>
       <MaterialShadowDefs />
       <MaterialThemedShell
         generation={generation}
-        setGeneration={setGeneration}
+        setGeneration={changeGeneration}
         mode={mode}
-        setMode={setMode}
+        setMode={changeMode}
       />
     </MaterialThemeProvider>
   );

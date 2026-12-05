@@ -316,3 +316,27 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
 ## 第 44 轮（2026-12-05）· MD1/MD2 全量核查
 
 详见 `docs/AUDIT-R44.md`。要点：Android ARGB 字面量误当 CSS 导致 MD1 顶栏文字完全透明；窄屏顶栏与长路径溢出；MD1 rail / MD2 accent 浅色文字重合；两代 Switch 共用 AVD 实现已按 MDC 1.4.0 真源分离；折叠补 aria 与分代指示；清理 AI Studio 模板与 `esbuild` 依赖冲突。真 Chrome + Playwright 6 视口 × 4 主题 **126/126**，`tsc` 0、生产构建通过。
+
+
+---
+
+## 第 45 轮（2026-12-06）· 逼近 Web 极限 + 易迁移性
+
+完整报告：`docs/AUDIT-R45.md`，证据 `docs/verify-r45*.json`（三套合计 **202 项 / 0 失败**）。
+
+- §9.6 的三条阴影限制逐条处理：`feComponentTransfer` gamma 衰减 + key dx +
+  `@property --md-elev-dp` 连续插值双通道（静止 SVG 精确轮廓 / 交互 drop-shadow 可插值）。
+- 折叠改 `interpolate-size` 原生 `height 0→auto`；dialog/popover 加
+  `@starting-style` + `allow-discrete`；Tooltip 改 CSS Anchor Positioning；
+  根容器加 Container Queries；状态层改 `color-mix()`；AVD 补 SMIL 回退。
+- `<html data-generation data-theme-mode>` 同步，主题块声明 `color-scheme`，
+  原生控件/滚动条随主题切暗（此前暗色下仍是亮控件，属真实缺陷）。
+- 移除 Google Fonts 外链，实测外链请求 0 → §七「Google Fonts 外链」这条限制消除。
+- 令牌唯一真源 + `npm run tokens` 零依赖生成 `tokens.css` / `tokens.json` (DTCG) /
+  `tokens.manifest.json`；`src/index.ts` 单一入口 + `package.json exports`；
+  `public/examples/vanilla.html` 零框架可运行（`file://` 直开）；
+  `docs/MIGRATION.md` 三种接入方式；验证脚本归档 `scripts/`。
+- **明确取舍**：View Transitions 能力已探测、CSS 规则就位，但状态切换保持同步 commit
+  （实测把 setState 塞进 VT 回调会让状态滞后一拍，回归 20 项失败）。理由见 R45 §四。
+- §五「唯一真边界（场景级 RenderThread 管线）」**不撤**；§9.6 的「换档 /
+  无连续插值」与 §七的「Google Fonts 外链」两条已消除。
