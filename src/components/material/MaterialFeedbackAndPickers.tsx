@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
-import { getMaterialShadowCss } from '../../aosp/tokens';
+import { getMaterialShadowCss, getMaterialShadowFilter } from '../../aosp/tokens';
 import { MaterialButton } from './MaterialButton';
 
 /**
@@ -17,6 +17,13 @@ export const MaterialSnackbar: React.FC<{
   onClose: () => void;
 }> = ({ open, message, actionLabel, onAction, onClose }) => {
   const { generation, mode, tokens } = useMaterialTheme();
+  const popRef = useRef<HTMLDivElement>(null);
+  // popover=manual → top-layer 但不阻塞交互，等同 Android Snackbar 非 modal 语义
+  useEffect(() => {
+    if (open && popRef.current && !popRef.current.matches(':popover-open')) {
+      popRef.current.showPopover();
+    }
+  }, [open]);
   if (!open) return null;
 
   const isMd1 = generation === 'md1';
@@ -31,8 +38,11 @@ export const MaterialSnackbar: React.FC<{
 
   return (
     <div
+      ref={popRef}
+      popover="manual"
       role="status"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center justify-between gap-4 px-4 py-3 min-w-[300px] max-w-[560px]"
+      data-web-native="popover"
+      className="md-native-snackbar flex items-center justify-between gap-4 px-4 py-3 min-w-[300px] max-w-[560px]"
       style={{
         backgroundColor: bg,
         color: fg,
@@ -98,66 +108,81 @@ export const MaterialDialog: React.FC<{
   onClose,
 }) => {
   const { tokens, getSurfaceAtElevation } = useMaterialTheme();
-  if (!open) return null;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  // showModal() → 原生 top-layer + 焦点陷阱 + 背景 inert + Esc 取消，
+  // ::backdrop 承载 32% scrim，精确对应 Android WindowManager modal 语义。
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+  }, [open]);
 
   const surface = getSurfaceAtElevation(tokens.elevation.dialogDp);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-6"
-      style={{ backgroundColor: tokens.colors.scrimColor }}
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        onClick={(e) => e.stopPropagation()}
-        style={{
+    <dialog
+      ref={dialogRef}
+      data-web-native="dialog"
+      className="md-native-dialog"
+      aria-modal="true"
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose(); // backdrop 点击
+      }}
+      style={
+        {
+          '--md-scrim': tokens.colors.scrimColor,
           backgroundColor: surface,
           color: tokens.colors.textColorPrimary,
           borderRadius: `${tokens.shape.dialogCornerDp}px`,
-          boxShadow: getMaterialShadowCss(tokens.elevation.dialogDp),
+          // 双光源 drop-shadow：比三层 box-shadow 更接近 RenderThread 投影语义
+          filter: getMaterialShadowFilter(tokens.elevation.dialogDp),
           maxWidth: '420px',
           width: '100%',
-        }}
-      >
-        <div style={{ padding: '24px 24px 16px 24px' }}>
-          <h3
-            style={{
-              fontSize: '20px',
-              fontWeight: 500,
-              marginBottom: '12px',
-              color: tokens.colors.textColorPrimary,
-            }}
-          >
-            {title}
-          </h3>
-          <p
-            style={{
-              fontSize: '14px',
-              lineHeight: 1.5,
-              color: tokens.colors.textColorSecondary,
-            }}
-          >
-            {body}
-          </p>
-        </div>
-        <div className="flex items-center justify-end gap-2 px-4 pb-3 pt-2">
-          <MaterialButton variant="text" onClick={onClose}>
-            {cancelLabel}
-          </MaterialButton>
-          <MaterialButton
-            variant="text"
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
-          >
-            {confirmLabel}
-          </MaterialButton>
-        </div>
+        } as React.CSSProperties
+      }
+    >
+      <div style={{ padding: '24px 24px 16px 24px' }}>
+        <h3
+          style={{
+            fontSize: '20px',
+            fontWeight: 500,
+            marginBottom: '12px',
+            color: tokens.colors.textColorPrimary,
+          }}
+        >
+          {title}
+        </h3>
+        <p
+          style={{
+            fontSize: '14px',
+            lineHeight: 1.5,
+            color: tokens.colors.textColorSecondary,
+          }}
+        >
+          {body}
+        </p>
       </div>
-    </div>
+      <div className="flex items-center justify-end gap-2 px-4 pb-3 pt-2">
+        <MaterialButton variant="text" onClick={onClose}>
+          {cancelLabel}
+        </MaterialButton>
+        <MaterialButton
+          variant="text"
+          onClick={() => {
+            onConfirm();
+            onClose();
+          }}
+        >
+          {confirmLabel}
+        </MaterialButton>
+      </div>
+    </dialog>
   );
 };
 
@@ -173,49 +198,58 @@ export const MaterialBottomSheet: React.FC<{
   children: React.ReactNode;
 }> = ({ open, title, onClose, children }) => {
   const { generation, tokens, getSurfaceAtElevation } = useMaterialTheme();
-  if (!open) return null;
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = sheetRef.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    else if (!open && d.open) d.close();
+  }, [open]);
 
   const surface = getSurfaceAtElevation(tokens.elevation.bottomSheetModalDp);
   const topRadius = generation === 'md1' ? '0px' : '8px';
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end justify-center"
-      style={{ backgroundColor: tokens.colors.scrimColor }}
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        onClick={(e) => e.stopPropagation()}
-        style={{
+    <dialog
+      ref={sheetRef}
+      data-web-native="sheet-dialog"
+      className="md-native-sheet pb-6 pt-3 px-6"
+      aria-modal="true"
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === sheetRef.current) onClose();
+      }}
+      style={
+        {
+          '--md-scrim': tokens.colors.scrimColor,
           backgroundColor: surface,
           color: tokens.colors.textColorPrimary,
-          maxWidth: '640px',
-          width: '100%',
           borderTopLeftRadius: topRadius,
           borderTopRightRadius: topRadius,
           boxShadow: getMaterialShadowCss(tokens.elevation.bottomSheetModalDp),
+        } as React.CSSProperties
+      }
+    >
+      <div
+        className="mx-auto mb-3 rounded-full"
+        style={{
+          width: '32px',
+          height: '4px',
+          backgroundColor: tokens.colors.dividerColor,
         }}
-        className="pb-6 pt-3 px-6"
-      >
-        <div
-          className="mx-auto mb-3 rounded-full"
-          style={{
-            width: '32px',
-            height: '4px',
-            backgroundColor: tokens.colors.dividerColor,
-          }}
-        />
-        <div className="flex items-center justify-between mb-3">
-          <h3 style={{ fontSize: '18px', fontWeight: 500 }}>{title}</h3>
-          <MaterialButton variant="text" onClick={onClose}>
-            Close
-          </MaterialButton>
-        </div>
-        {children}
+      />
+      <div className="flex items-center justify-between mb-3">
+        <h3 style={{ fontSize: '18px', fontWeight: 500 }}>{title}</h3>
+        <MaterialButton variant="text" onClick={onClose}>
+          Close
+        </MaterialButton>
       </div>
-    </div>
+      {children}
+    </dialog>
   );
 };
 

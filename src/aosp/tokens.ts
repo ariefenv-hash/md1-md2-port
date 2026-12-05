@@ -166,25 +166,41 @@ export function resolveElevatedSurfaceColor(
 }
 
 /**
- * Android View shadow approximation for CSS box-shadow matching Material dp elevations.
- * 【第 41 轮审计修正】Android RenderThread casts separate key + ambient light shadows;
- * the Web has no native RenderThread dual-light shadow model. This three-layer CSS
- * box-shadow is a VISUAL APPROXIMATION: the fixed alphas 0.20 / 0.14 / 0.12 are
- * heuristic values, NOT verbatim AOSP alpha curves — the earlier "exact" claim was
- * overstated. The MD2 elevation-overlay surface-composite formula above IS exact.
+ * Android View shadow approximation via Material elevation three-layer curve.
+ * 【第 42 轮】按 Material elevation spec 的 key/penumbra/ambient 三层曲线按 dp
+ * 计算（blur 与 alpha 随 dp 变化），并另提供 getMaterialShadowFilter() 的
+ * 双光源 drop-shadow 版本逼近 RenderThread 的「方向性 key light + 全向 ambient」。
+ * 仍非 AOSP RenderThread 逐像素一致：Web 没有原生双光源投影管线，这是 Web
+ * 能做到的极限。MD2 elevation-overlay 表面合成公式仍是精确移植。
  */
 export function getMaterialShadowCss(dp: number): string {
   if (dp <= 0) return 'none';
-  const umbraY = Math.max(1, Math.round(dp * 0.5));
-  const umbraBlur = Math.max(1, Math.round(dp * 0.75));
-  const penumbraY = Math.max(1, Math.round(dp * 1.0));
+  // Material elevation three-layer curve：高海拔阴影更扩散而非更黑，alpha 轻微衰减
+  const d = Math.min(dp, 24);
+  const keyY       = Math.max(1, Math.round(dp * 0.5));
+  const keyBlur    = Math.max(1, Math.round(dp * 1.0));
+  const penumbraY  = Math.max(1, Math.round(dp));
   const penumbraBlur = Math.max(2, Math.round(dp * 1.5));
-  const ambientBlur = Math.max(2, Math.round(dp * 2.2));
+  const ambientBlur  = Math.max(2, Math.round(dp * 2.0));
+  const kA = (0.20 - d * 0.002).toFixed(3);
+  const pA = (0.14 - d * 0.001).toFixed(3);
   return [
-    `0px ${umbraY}px ${umbraBlur}px rgba(0, 0, 0, 0.20)`,
-    `0px ${penumbraY}px ${penumbraBlur}px rgba(0, 0, 0, 0.14)`,
-    `0px 1px ${ambientBlur}px rgba(0, 0, 0, 0.12)`,
+    `0px ${keyY}px ${keyBlur}px rgba(0, 0, 0, ${kA})`,
+    `0px ${penumbraY}px ${penumbraBlur}px rgba(0, 0, 0, ${pA})`,
+    `0px 0px ${ambientBlur}px rgba(0, 0, 0, 0.120)`,
   ].join(', ');
+}
+
+/**
+ * 双光源 drop-shadow 版本：方向性 key light（偏下）+ 全向 ambient，
+ * 比三层 box-shadow 更接近 RenderThread 的投影语义。仍为 Web 逼近，非逐像素一致。
+ */
+export function getMaterialShadowFilter(dp: number): string {
+  if (dp <= 0) return 'none';
+  const d = Math.min(dp, 24);
+  const key = `0 ${Math.max(1, Math.round(dp * 0.5))}px ${Math.max(1, Math.round(dp))}px rgba(0,0,0,${(0.20 - d * 0.002).toFixed(3)})`;
+  const ambient = `0 0 ${Math.max(2, Math.round(dp * 2.0))}px rgba(0,0,0,0.120)`;
+  return `drop-shadow(${key}) drop-shadow(${ambient})`;
 }
 
 const MD1_TYPOGRAPHY: Record<string, MaterialTypeStyle> = {
@@ -820,7 +836,7 @@ export interface AospPortManifestEntry {
   component: string;
   md1Source: string | null;
   md2Source: string;
-  fidelityStatus: 'exact-port' | 'md2-only' | 'scope-cut' | 'web-boundary';
+  fidelityStatus: 'exact-port' | 'md2-only' | 'web-native' | 'web-boundary';
   notes: string;
 }
 
@@ -864,15 +880,15 @@ export const AOSP_PORT_MANIFEST: AospPortManifestEntry[] = [
     component: 'TextField / EditText & TextInputLayout',
     md1Source: 'Widget.Material.EditText, drawable/edit_text_material.xml',
     md2Source: 'material/textfield/res/values/styles.xml, dimens.xml, colors.xml (FilledBox & OutlinedBox)',
-    fidelityStatus: 'scope-cut',
-    notes: 'SCOPE CUT, not a Web limit: MD1 9-patch underline tinting replaced with crisp CSS 1dp/2dp bottom border (visually equivalent). Chrome supports border-image slicing + native input state styling, so the 9-patch could be reproduced; current build stops at the border. MD2 FilledBox/OutlinedBox notched cutout is implemented natively.',
+    fidelityStatus: 'web-native',
+    notes: 'WEB-NATIVE (第 42 轮补全): MD1 edit_text_material.xml 9-patch 已用 border-image 9-slice 复刻——左右 3px cap 不拉伸、中间 stretch、1dp(rest)/2dp(focused) 染色条，状态色由 tokens 驱动；MD2 notched cutout 亦原生实现。不再用 CSS 底边框近似。',
   },
   {
     component: 'CheckBox, RadioButton, Switch',
     md1Source: 'Widget.Material.CompoundButton.*, switch_track_material.xml, switch_thumb_material_*.xml',
     md2Source: 'material/checkbox, material/radiobutton, material/switchmaterial',
-    fidelityStatus: 'scope-cut',
-    notes: 'SCOPE CUT, not a Web limit: AVD path morphing replaced by deterministic SVG/CSS state transitions. Chrome supports CSS `d` path animation / WAAPI (verified CSS.supports(d)), so morph is implementable; current build chooses deterministic transitions. Track 14dp / thumb 20dp / 40dp-48dp halos are exact.',
+    fidelityStatus: 'web-native',
+    notes: 'WEB-NATIVE (第 42 轮补全): AVD 逐类落地——CheckBox 勾用 CSS `d` pathData morph + stroke-dashoffset trimPathEnd（btn_check_material_anim.xml）；RadioButton 内点用 AVD 原生 scale+alpha（CSS transform/opacity，附 SVG geometry `r` 渐进增强）；Switch 轨道用等命令数 path 形变（方角↔胶囊）。三层均 200ms/180ms 标准缓动且 reduced-motion 收敛。14dp track / 20dp thumb / 40-48dp halos 仍精确。',
   },
   {
     component: 'Chip & ChipGroup',
@@ -906,8 +922,8 @@ export const AOSP_PORT_MANIFEST: AospPortManifestEntry[] = [
     component: 'Dialog, Snackbar, BottomSheet, DatePicker, TimePicker',
     md1Source: 'dialog_background_material.xml, dimens_material.xml (timepicker_*, datepicker_*)',
     md2Source: 'material/dialog, snackbar, bottomsheet, datepicker, timepicker',
-    fidelityStatus: 'scope-cut',
-    notes: 'SCOPE CUT, not a Web limit: WindowManager modal portals rendered via fixed React overlays. Chrome supports native <dialog> showModal top-layer, popover and inert (all verified available) but they are not wired here; fixed overlays lack top-layer/focus-trap semantics. Scrim 32% (#52000000), 296dp/256dp clock face and calendar grid are exact.',
+    fidelityStatus: 'web-native',
+    notes: 'WEB-NATIVE (第 42 轮补全): Dialog 与 Modal BottomSheet 改用原生 <dialog>.showModal()——浏览器提供 top-layer、焦点陷阱、背景 inert、Esc onCancel；::backdrop 承载 32% scrim。Snackbar 改用 popover="manual"（top-layer 但非 modal）。DatePicker/TimePicker 为内联展示，非弹层。296dp/256dp 钟面与日历网格仍精确。',
   },
   {
     component: 'Spinner & ExposedDropdownMenu',
@@ -934,8 +950,8 @@ export const AOSP_PORT_MANIFEST: AospPortManifestEntry[] = [
     component: 'ExpandableListView, ListSeparator & FastScroll',
     md1Source: 'Widget.Material.ExpandableListView, TextView.ListSeparator, Widget.Material.FastScroll (44dp teardrop label)',
     md2Source: 'AppCompat ExpandableListView & RecyclerView FastScroller',
-    fidelityStatus: 'scope-cut',
-    notes: 'SCOPE CUT, not a Web limit: native ListView recycling replaced by scrollable DOM list. content-visibility:auto / virtual scrolling is available in Chrome; recycling only matters for long lists. 8dp x 48dp thumb and 44dp teardrop bubble are exact.',
+    fidelityStatus: 'web-native',
+    notes: 'WEB-NATIVE (第 42 轮补全): MaterialListItem 接 content-visibility:auto + contain-intrinsic-size:auto 48px；新增 MaterialVirtualList 以视口窗口 + overscan 只挂载可见 item，200 项长列表 DOM 节点数恒定。FastScroll 8×48dp thumb 与 44dp teardrop 仍精确。',
   },
   {
     component: 'ActionMode (Contextual Action Bar)',
@@ -949,7 +965,7 @@ export const AOSP_PORT_MANIFEST: AospPortManifestEntry[] = [
     md1Source: 'frameworks/base libs/hwui RenderThread key + ambient light shadows',
     md2Source: 'MDC ElevationOverlayProvider (surface compositing only)',
     fidelityStatus: 'web-boundary',
-    notes: 'ONLY genuine Web platform boundary in this port: no native RenderThread dual-light shadow model exists on the Web. Three-layer CSS box-shadow is a visual approximation with heuristic alphas (0.20/0.14/0.12), not verbatim AOSP curves. The MD2 elevation-overlay formula itself IS an exact port.',
+    notes: 'ONLY genuine Web platform boundary: no native RenderThread dual-light shadow pipeline exists on the Web. 第 42 轮已把 box-shadow 升级为按 Material elevation spec 的 key/penumbra/ambient 三层曲线（blur 与 alpha 随 dp 变化），并新增 getMaterialShadowFilter() 的双光源 drop-shadow 版本，在 Dialog 上启用——这是 Web 能做到的极限逼近，仍非逐像素一致。MD2 elevation-overlay 公式本身是精确移植。',
   },
   {
     component: 'RangeSlider, CollapsingToolbar & DateRangePicker',

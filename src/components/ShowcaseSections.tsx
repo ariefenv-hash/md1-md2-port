@@ -29,6 +29,7 @@ import {
   MaterialListItem,
   MaterialMenu,
   MaterialTooltip,
+  MaterialVirtualList,
 } from './material/MaterialCardsAndLists';
 import { MaterialFAB } from './material/MaterialFAB';
 import {
@@ -1094,6 +1095,28 @@ export const ShowcaseSections: React.FC = () => {
             }}
           />
         </div>
+      </section>
+
+      {/* 6b. Web 原生能力补全示范区（第 42 轮） */}
+      <section id="web-native">
+        <SectionHeading
+          id="web-native-heading"
+          title="06b. Web-Native Capability Parity（第 42 轮补全）"
+          aospRef="Chrome 153 · CSS d / <dialog> / popover / content-visibility"
+          boundaryNote="9-patch border-image、AVD path morph、原生 top-layer 弹层、长列表回收——四项均由浏览器原生能力承载，不再是范围裁剪。"
+        />
+        <MaterialCard outlined className="p-4">
+          <div className="mb-3 text-sm" style={{ color: tokens.colors.textColorSecondary }}>
+            长列表 200 项，DOM 节点按视口窗口回收；滚动时观察节点数恒定。
+          </div>
+          <MaterialVirtualList
+            height={260}
+            items={Array.from({ length: 200 }, (_, i) => ({
+              primaryText: `Recycled row ${i + 1}`,
+              secondaryText: i % 3 === 0 ? 'content-visibility: auto · contain-intrinsic-size' : undefined,
+            }))}
+          />
+        </MaterialCard>
       </section>
 
       {/* 7. HONEST AOSP SOURCE MANIFEST & BOUNDARIES */}

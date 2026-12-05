@@ -134,6 +134,8 @@ export const MaterialListItem: React.FC<{
         paddingLeft: `${tokens.dimens.actionBarContentInsetDp}px`,
         paddingRight: `${tokens.dimens.actionBarContentInsetDp}px`,
         minHeight: secondaryText ? '64px' : '48px',
+        contentVisibility: 'auto',
+        containIntrinsicSize: 'auto 48px',
         backgroundColor: selected
           ? generation === 'md1'
             ? 'rgba(0, 150, 136, 0.12)'
@@ -143,7 +145,8 @@ export const MaterialListItem: React.FC<{
           : 'transparent',
         borderBottom: divider ? `1px solid ${tokens.colors.dividerColor}` : 'none',
       }}
-      className={`relative flex items-center gap-4 py-2.5 overflow-hidden ${
+      data-web-native="content-visibility"
+      className={`md-virtual-item relative flex items-center gap-4 py-2.5 overflow-hidden ${
         onClick ? 'cursor-pointer select-none' : ''
       }`}
     >
@@ -339,5 +342,41 @@ export const MaterialBadge: React.FC<{
         )
       )}
     </span>
+  );
+};
+
+
+/**
+ * 第 42 轮：ListView recycling 的 Web 原生等价。
+ * - content-visibility:auto + contain-intrinsic-size 让视口外 item 跳过布局/绘制
+ * - 视口窗口 + overscan 只挂载可见区间，长列表 DOM 节点数恒定
+ * - FastScroll 8×48dp thumb / 44dp teardrop 由上层保持精确
+ */
+export const MaterialVirtualList: React.FC<{
+  items: { primaryText: string; secondaryText?: string }[];
+  itemHeight?: number;
+  height?: number;
+  overscan?: number;
+}> = ({ items, itemHeight = 48, height = 320, overscan = 4 }) => {
+  const [scrollTop, setScrollTop] = useState(0);
+  const start = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+  const end = Math.min(items.length, Math.ceil((scrollTop + height) / itemHeight) + overscan);
+  const visible = items.slice(start, end);
+
+  return (
+    <div
+      data-web-native="virtual-scroll"
+      className="md-virtual-viewport"
+      onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+      style={{ height, overflowY: 'auto', border: '1px solid rgba(128,128,128,0.24)', borderRadius: '4px' }}
+    >
+      <div style={{ height: items.length * itemHeight, position: 'relative' }}>
+        <div style={{ position: 'absolute', top: start * itemHeight, left: 0, right: 0 }}>
+          {visible.map((it, i) => (
+            <MaterialListItem key={start + i} {...it} divider />
+          ))}
+        </div>
+      </div>
+    </div>
   );
 };

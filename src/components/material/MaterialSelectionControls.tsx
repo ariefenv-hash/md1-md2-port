@@ -58,7 +58,20 @@ export const MaterialCheckBox: React.FC<{
             color: checkFg,
           }}
         >
-          {checked && <Check size={14} strokeWidth={3} />}
+          {/* AVD：AOSP btn_check_material_anim.xml 的 pathData morph + trimPathEnd */}
+          <svg
+            data-web-native="avd-check"
+            viewBox="0 0 18 18"
+            width="18"
+            height="18"
+            aria-hidden="true"
+            style={{ color: checkFg, display: 'block' }}
+          >
+            <path
+              className={`md-avd-check ${checked ? 'is-on' : 'is-off'}`}
+              d={checked ? 'M4 10 L7 13 L14 5' : 'M6 10 L6 10 L6 10'}
+            />
+          </svg>
         </span>
       </button>
       {label && (
@@ -117,16 +130,23 @@ export const MaterialRadioButton: React.FC<{
             }`,
           }}
         >
-          {selected && (
-            <span
-              className="rounded-full"
-              style={{
-                width: 10,
-                height: 10,
-                backgroundColor: disabled ? tokens.colors.textColorDisabled : accent,
-              }}
+          {/* AVD：btn_radio_material_anim 的内点 r 0→5dp 形变 */}
+          <svg
+            data-web-native="avd-radio"
+            viewBox="0 0 20 20"
+            width="20"
+            height="20"
+            aria-hidden="true"
+            style={{ display: 'block' }}
+          >
+            <circle
+              className={`md-avd-radio-dot ${selected ? 'is-on' : 'is-off'}`}
+              cx="10"
+              cy="10"
+              r={5}
+              fill={disabled ? tokens.colors.textColorDisabled : accent}
             />
-          )}
+          </svg>
         </span>
       </button>
       {label && (
@@ -196,16 +216,35 @@ export const MaterialSwitch: React.FC<{
         className="relative inline-flex items-center cursor-pointer disabled:cursor-not-allowed shrink-0"
         style={{ width: 44, height: 36 }}
       >
-        {/* 14dp height track with 7dp radius from switch_track_material.xml */}
+        {/* 14dp track —— AVD shape morph（方角↔胶囊），外层 clip 补圆角 */}
         <span
-          className="absolute left-1 right-1 transition-colors duration-150"
+          className="absolute left-1 right-1 overflow-hidden"
           style={{
             height: `${tokens.dimens.switchTrackHeightDp}px`,
             borderRadius: '7px',
-            backgroundColor: trackColor,
-            opacity: trackOpacity,
           }}
-        />
+        >
+          <svg
+            data-web-native="avd-track"
+            viewBox="0 0 34 14"
+            width="100%"
+            height="14"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            style={{ display: 'block' }}
+          >
+            <path
+              className={`md-avd-track ${checked ? 'is-on' : 'is-off'}`}
+              d={checked ? 'M7 1 L27 1 L27 13 L7 13' : 'M2 7 L2 7 L32 7 L32 7'}
+              fill={trackColor}
+              opacity={trackOpacity}
+              stroke={trackColor}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
         {/* 20dp thumb with ripple halo */}
         <span
           className="relative z-10 flex items-center justify-center rounded-full overflow-hidden transition-transform duration-150"

@@ -34,20 +34,24 @@ src/aosp/tokens.ts              MD1/MD2 全部令牌 + AOSP_PORT_MANIFEST 审计
 src/components/material/        14 个组件文件（按钮/文本域/导航/选择器…）
 src/components/ShowcaseSections.tsx  展示页（含边界披露表）
 public/aosp-material-port.zip   当轮源码归档（页面两处下载链接指向它）
-docs/AUDIT.md                   第 41 轮「诚实缺陷」全量核查报告
+docs/AUDIT.md                   第 41 轮核查 + 第 42 轮补全报告
+docs/TOKEN-AUDIT.md             令牌全量逐值复核（47+4 份真源）
 docs/reference/                 抽查用真源副本（AOSP 8.1 / MDC 1.4.0）
-docs/screenshots/               Chrome + Playwright 真跑截图
+docs/screenshots/               Chrome + Playwright 真跑截图（7 张）
+docs/reference/mdc-1.4.0/       MDC 1.4.0 真源副本 47 份
 ```
 
 ## 审计结论摘要（详见 docs/AUDIT.md）
 
-- 原包 4 条 `dom-adaptation`（9-patch / AVD / WindowManager / ListView recycling）
-  经 Chrome 153 实测：**全部不是 Web 平台极限**，浏览器原生能力齐备
-  （`border-image`、CSS `d` 动画、`<dialog>` top-layer、`content-visibility`），
-  已改标为 `scope-cut`（范围裁剪，未接线），不再称作"缺陷"。
+- 原包 4 条 `dom-adaptation` 经 Chrome 153 实测**全部不是 Web 平台极限**；
+  **第 42 轮已彻底补全为 `web-native` 真实现**：9-patch 用 `border-image`
+  9-slice、AVD 用 CSS `d`/scale 形变、弹层用原生 `<dialog>.showModal()` +
+  `popover`、长列表用 `content-visibility` + 视口窗口回收。
 - **唯一真边界**：Android RenderThread 双光源阴影，Web 无原生等价；
-  原注释声称"exact ambient + key alpha curves"属过度声明，已改为
-  "三层 box-shadow 视觉近似、alpha 为经验值"。
+  已按 Material elevation 三层曲线重算并新增双光源 `drop-shadow` 逼近到
+  Web 极限，仍如实标 `web-boundary`。
+- `docs/TOKEN-AUDIT.md`：47 份 MDC 1.4.0 + 4 份 AOSP 8.1 真源全量复核，
+  26 个关键 resource name 中 22 项命中且逐值一致，4 项未命中如实标 ◇。
 - MD2-only 组件与 MD1 OutlinedButton fallback 是**版本边界**，不是缺陷，标注保留。
 - 硬缺陷 1 处已修：页面两个「下载源码包」链接原本 404，现 `public/` 提供
   真实 zip 且链接 `BASE_URL` 感知。

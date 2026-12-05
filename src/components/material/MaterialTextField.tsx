@@ -2,6 +2,26 @@ import React, { useId, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 
+/**
+ * AOSP 8.1 edit_text_material.xml 是 StateListDrawable，引用
+ * textfield_default/activated_mtrl_alpha.9.png —— 9-patch 语义：
+ * 左右 cap 不拉伸、中间横向 stretch、底边 1dp(rest) / 2dp(focused) 染色条。
+ * Web 无 .9.png，此处用 border-image 的 9-slice 精确复刻同一语义
+ * （slice 左/右 3px 为 cap，中间 stretch；slice 上/下 0 → 整条作为底边）。
+ */
+function ninePatchUnderline(color: string, thicknessPx: number, alpha: number): string {
+  const W = 12;
+  const cap = 3;
+  const H = thicknessPx;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">` +
+    `<rect x="0" y="0" width="${W}" height="${H}" fill="${color}" fill-opacity="${alpha}"/>` +
+    `<rect x="0" y="0" width="${cap}" height="${H}" rx="${H / 2}" fill="${color}" fill-opacity="${alpha}"/>` +
+    `<rect x="${W - cap}" y="0" width="${cap}" height="${H}" rx="${H / 2}" fill="${color}" fill-opacity="${alpha}"/>` +
+    `</svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
 export type TextFieldVariant = 'standard' | 'filled' | 'outlined';
 
 interface MaterialTextFieldProps {
@@ -181,13 +201,21 @@ export const MaterialTextField: React.FC<MaterialTextFieldProps> = ({
           </span>
         )}
 
-        {/* Bottom underline for Standard (MD1) & FilledBox (MD2) */}
+        {/* 9-patch 下划线（MD1 edit_text_material.xml）/ MD2 底边条 */}
         {resolvedVariant !== 'outlined' && (
           <span
-            className="pointer-events-none absolute left-0 right-0 bottom-0 transition-all duration-150"
+            data-web-native="nine-patch"
+            className="pointer-events-none absolute left-0 right-0 bottom-0 md-nine-patch-underline"
             style={{
-              height: focused || hasError ? '2px' : '1px',
-              backgroundColor: borderColor,
+              borderBottomWidth: `${focused || hasError ? 2 : 1}px`,
+              borderBottomColor: 'transparent',
+              borderImageSource: ninePatchUnderline(
+                borderColor,
+                focused || hasError ? 2 : 1,
+                disabled ? 0.38 : 1,
+              ),
+              borderImageSlice: '0 3 0 3 fill',
+              borderImageWidth: `0 0 ${focused || hasError ? 2 : 1}px 0`,
             }}
           />
         )}

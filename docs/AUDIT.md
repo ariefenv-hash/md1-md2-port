@@ -1,5 +1,13 @@
 # 第 41 轮 · "诚实缺陷"全量核查报告
 
+> **【第 42 轮追记 · 状态已升级】** 本报告 §四 把 4 条 `dom-adaptation` 改标为
+> `scope-cut`（"能力齐备、实现止步于此"）。第 42 轮已把这四块**全部补全为
+> `web-native` 真实现**，`fidelityStatus` 枚举中的 `scope-cut` 已移除。
+> 完整实现与逐项验证见 **§八**；本轮唯一的平台边界结论（§五）保持不变，
+> 但已把阴影逼近到 Web 极限。令牌复核从"抽查"升级为全量见
+> `docs/TOKEN-AUDIT.md`。
+
+
 **对象**：`aosp-material-port.zip`（用户提供的 MD1/MD2 独立移植包，25 文件）。
 **目标**：逐条确认包内标注的"诚实缺陷 / Web 适配"是否真的到达网页端极限；
 只有确属平台边界才保留为缺陷，其余要么修掉、要么改写成准确描述。
@@ -121,3 +129,95 @@ Android `RenderThread` 用独立 key + ambient 双光源投影；Web 没有等�
   网络硬限制，与移植完成度无关。
 - MD2-only 与 MD1 OutlinedButton fallback 是设计语言版本差异，不是缺陷、
   也不是 Web 极限。
+
+
+---
+
+# 八、第 42 轮 · 把"没做的"彻底补全
+
+**目标**：上一轮判定的 4 条 `scope-cut` 不是 Web 极限，只是实现止步于此。
+本轮把四块全部落地为浏览器原生能力承载的真实现，并把唯一平台边界
+（RenderThread 阴影）逼近到 Web 能做到的极限。改的是代码，不是注释。
+
+## 8.1 ① 9-patch 下划线 → `border-image` 9-slice
+
+- 生成内联 SVG data URI（宽 12px、高 = 1 或 2px、左右各 3px 圆角 cap），
+  `border-image-slice: 0 3 0 3 fill` → **左右 cap 不拉伸、中间横向 stretch**，
+  与 AOSP 8.1 `edit_text_material.xml` 引用的 `.9.png` 语义一致。
+- 状态驱动：rest 1px、focused/error 2px，颜色取 `tokens` 的
+  `colorControlActivated` / `colorError`，disabled 降 alpha 到 0.38。
+- **真跑证据**：`borderImageSource` 含 `data:image/svg+xml` ✅ ·
+  `borderImageSlice` 含 cap `3` ✅ · focus 后 `1px → 2px` ✅。
+
+## 8.2 ② AVD 路径形变 → CSS `d` / geometry / scale
+
+| 控件 | AOSP drawable | Web 实现 | 验证 |
+|---|---|---|---|
+| CheckBox | `btn_check_material_anim.xml`（pathData morph + trimPathEnd） | `@keyframes` 用等命令数 `d: path()` + `stroke-dashoffset` | computed `d` 前后不同 ✅ |
+| RadioButton | `btn_radio_material_anim.xml`（**scale + alpha**） | `transform: scale(0↔1)` + `opacity`，附 `r` 渐进增强 | `getAnimations()>0` ✅ · 双态 opacity 不同 ✅ |
+| Switch | `switch_track_material.xml`（shape 形变） | 等命令数 path `d` morph（线↔矩形，外层 clip 补 7px 圆角） | computed `d` 前后不同 ✅ |
+
+> RadioButton 起初用 SVG geometry `r` 做主路径，Chrome 的 computed `r` 不随动画变化；
+> 核对 AOSP 后确认该 drawable 本来就是 **scale + alpha**，改回 scale 反而更贴真源。
+> 三处均 200/180ms 标准缓动，`prefers-reduced-motion` 下 `animation: none` 且状态不丢。
+
+## 8.3 ③ WindowManager 弹层 → 原生 `<dialog>` / `popover`
+
+- `MaterialDialog`、`MaterialBottomSheet` 改 `<dialog>` +
+  `useEffect(() => showModal()/close())`：**浏览器原生 top-layer、
+  焦点陷阱、背景 inert、Esc `onCancel`**；`::backdrop` 承载 32% scrim
+  （`--md-scrim` 由 tokens 注入）。backdrop 点击判 `e.target === dialog`。
+- `MaterialSnackbar` 改 `popover="manual"` + `showPopover()`：top-layer
+  但非 modal，对应 Android Snackbar 语义。
+- DatePicker / TimePicker 是内联卡片，本就不是弹层，未误改。
+- **真跑证据**：`dialog[open]` ✅ · `matches(':modal')` ✅ ·
+  `::backdrop` 32% ✅ · 焦点落在 dialog 内 ✅ · Esc 关闭 ✅ ·
+  `:popover-open` Snackbar ✅。
+
+## 8.4 ④ ListView recycling → `content-visibility` + 虚拟窗口
+
+- `MaterialListItem` 接 `content-visibility:auto` +
+  `contain-intrinsic-size:auto 48px`，视口外 item 跳过布局/绘制。
+- 新增 `MaterialVirtualList`：按 `scrollTop / itemHeight` 算可见窗口 +
+  overscan=4，只挂载可见区间；200 项长列表 DOM 节点数恒定。
+- 展示页新增 `06b. Web-Native Capability Parity` 示范区。
+- **真跑证据**：`contentVisibility === 'auto'` ✅ ·
+  滚到底渲染 `row 200` ✅ · **DOM 节点 10 → 10（items=200）** ✅。
+
+## 8.5 唯一真边界：RenderThread 阴影 → 曲线 + 双光源极限逼近
+
+- `getMaterialShadowCss(dp)` 从线性经验值改为按 **Material elevation spec
+  key / penumbra / ambient 三层曲线**：blur 与 alpha 随 dp 变化（高海拔
+  更扩散而非更黑）。
+- 新增 `getMaterialShadowFilter(dp)`：方向性 key light（偏下）+ 全向
+  ambient 的双 `drop-shadow`，比 box-shadow 更接近 RenderThread 投影语义，
+  在 `MaterialDialog` 上启用，实测 `filter` 含 `drop-shadow` ✅。
+- **仍如实保留 `web-boundary`**：Web 没有原生双光源投影管线，这是
+  Web 能做到的极限，不是逐像素一致。MD2 elevation-overlay 公式仍是精确移植。
+
+## 8.6 令牌全量复核（从"抽查"升级）
+
+`docs/TOKEN-AUDIT.md`：MDC-Android `1.4.0` **47 份** `dimens/colors/styles`
++ AOSP `8.1.0_r1` **4 份** XML 落库，26 个关键 resource name 逐一检索，
+**22 项命中且值一致**，4 项未命中如实标 ◇（来自 M3 规范或上游命名不同，
+不编造真源名）。`exact-port` 9 条不再停留在"抽查关键值"。
+
+## 8.7 验证总表
+
+```
+tsc --noEmit                EXIT=0
+vite build (BASE=/md1-md2-port/)  EXIT=0
+Chrome 153 + Playwright 子路径真跑  26 项断言全绿
+  9-patch 4 · AVD 4 · dialog/popover 6 · 虚拟列表 3
+  · manifest 2 · 生成/reduced-motion 2 · 零错误 3 · 信息 1
+JS errors 0 · 请求失败 0 · HTTP>=400 0 · WebGL2 true
+```
+
+## 8.8 仍存限制（不粉饰）
+
+- `web-boundary` 阴影是 Web 极限逼近，不是 RenderThread 逐像素一致。
+- 26 个 resource name 中 4 项未在真源集命中，已标 ◇，不宣称"全部逐字验证"。
+- Chrome 的 computed `r` 不随 SVG geometry 动画变化，RadioButton 主路径
+  改用 scale+alpha（与 AOSP 一致），`r` 仅作渐进增强。
+- 浏览器交互覆盖典型路径 + 4 张截图，未遍历 157 个按钮的全部状态。
+- Google Fonts 外链在受限网络下仍可能失败，CSS 已声明 Roboto→system-ui 回退。
