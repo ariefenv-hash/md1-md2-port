@@ -1,0 +1,29 @@
+{
+  "source": "src/aosp/tokens.ts",
+  "sourceSha256Prefix": "48acf1bce3fe2c1d",
+  "generatedAt": "2026-12-05T17:09:49.526Z",
+  "themes": [
+    [
+      "md1",
+      "light"
+    ],
+    [
+      "md1",
+      "dark"
+    ],
+    [
+      "md2",
+      "light"
+    ],
+    [
+      "md2",
+      "dark"
+    ]
+  ],
+  "cssVariableDeclarations": 625,
+  "outputs": [
+    "src/aosp/tokens.generated.css",
+    "public/tokens.css",
+    "public/tokens.json"
+  ]
+}
