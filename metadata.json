@@ -1,0 +1,6 @@
+{
+  "name": "AOSP Material Design 1 & 2 Port",
+  "description": "Faithful web port of AOSP Material Design 1 (Android 8.1 frameworks/base) and Material Design 2 (Material Components Android 1.4.0) themes, tokens, and interactive components with seamless generation and light/dark switching.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

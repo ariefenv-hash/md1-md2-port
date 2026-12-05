@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 消除浏览器自动请求 /favicon.ico 造成的 404；双色方块呼应 MD1 青 / MD2 紫 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzAwOTY4OCIvPjxwYXRoIGQ9Ik0xNiAwaDEyYTQgNCAwIDAgMSA0IDR2MjRhNCA0IDAgMCAxLTQgNEgxNnoiIGZpbGw9IiM2MjAwRUUiLz48L3N2Zz4=" />
+    <title>AOSP Material Design 1 &amp; 2 Port</title>
+    <meta name="description" content="Faithful web port of AOSP Material Design 1 (Android 8.1 frameworks/base) and Material Design 2 (Material Components Android 1.4.0) themes, tokens, and interactive components." />
+    <meta property="og:title" content="AOSP Material Design 1 & 2 Port" />
+    <meta property="og:description" content="Faithful web port of AOSP Material Design 1 (Android 8.1) and Material Design 2 (MDC 1.4.0) design languages and components." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <!-- 网络硬限制：部分环境无法访问 fonts.googleapis.com；src/index.css 已声明 Roboto → system-ui 回退栈，离线时排版仍可用 -->
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

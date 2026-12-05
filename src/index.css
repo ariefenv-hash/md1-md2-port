@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Authentic Material Ink Ripple keyframes */
+@keyframes material-ripple-expand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: var(--ripple-opacity, 0.24);
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: var(--ripple-opacity, 0.24);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.material-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: material-ripple-expand 450ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Indeterminate Linear Progress (AOSP progress_indeterminate_horizontal_material) */
+@keyframes md-linear-indeterminate-1 {
+  0% {
+    left: -35%;
+    right: 100%;
+  }
+  60% {
+    left: 100%;
+    right: -90%;
+  }
+  100% {
+    left: 100%;
+    right: -90%;
+  }
+}
+
+@keyframes md-linear-indeterminate-2 {
+  0% {
+    left: -200%;
+    right: 100%;
+  }
+  60% {
+    left: 107%;
+    right: -8%;
+  }
+  100% {
+    left: 107%;
+    right: -8%;
+  }
+}
+
+.md-linear-bar-1 {
+  animation: md-linear-indeterminate-1 2.1s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
+}
+
+.md-linear-bar-2 {
+  animation: md-linear-indeterminate-2 2.1s cubic-bezier(0.165, 0.84, 0.44, 1) 1.15s infinite;
+}
+
+/* Indeterminate Circular Progress (AOSP progress_indeterminate_anim_medium_material) */
+@keyframes md-circular-rotate {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes md-circular-dash {
+  0% {
+    stroke-dasharray: 1, 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -35;
+  }
+  100% {
+    stroke-dasharray: 90, 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+.md-circular-spinner {
+  animation: md-circular-rotate 1.4s linear infinite;
+}
+
+.md-circular-path {
+  animation: md-circular-dash 1.4s ease-in-out infinite;
+}
