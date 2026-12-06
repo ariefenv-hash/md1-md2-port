@@ -1,5 +1,7 @@
 # 第 48 轮 · CheckBox「底版变粗成实心 + 对勾从折角生长」
 
+> **第 50 轮全量审计更正**：本轮为代表当时的历史快照。现行口径见 `docs/AUDIT-R50.md` 与 `docs/reference/aosp-11.0.0_r48/COVERAGE.json`。
+
 用户观察：
 
 > 「再找一下复选框，点开的时候貌似也有类似的。底版变粗成实心，上面的对勾从它的折角处生长」
@@ -24,7 +26,10 @@ anim/btn_checkbox_to_unchecked_check_path_merged_animation.xml
 interpolator/btn_checkbox_{unchecked,checked}_mtrl_animation_interpolator_{0,1}.xml
 ```
 
-副本（含 A8.1 对照）共 **47 份**在 `docs/reference/aosp-11.0.0_r48/`。
+副本（含 A8.1 对照）当时写「共 **47 份**」。
+> **第 50 轮更正**：该数字有误且覆盖不全；现为 A11 31 份 + A8.1 对照 31 份
+> = **62 份**（30 一致 / 1 差异），并删去 4 份早期 404 假文件、补入 2 份真实
+> interpolator。见 `COVERAGE.json`。
 
 ### ① 「底版变粗成实心」= `box_inner_merged` 的内孔收缩
 
@@ -138,7 +143,7 @@ CSS 关键帧百分比按真源毫秒换算（in 用 500ms，out 用 499ms）：
 
 新增 `scripts/verify-checkbox-morph.cjs`，**61 项**，四层：
 
-**A 真源层**：6 份 morph + 2 份 vector 副本齐全、A8.1↔A11 逐字节一致（12 项）、
+**A 真源层（当时的 12 项，第 50 轮已扩为全量 31+31 份）**：6 份 morph + 2 份 vector 副本齐全、A8.1↔A11 逐字节一致（12 项）、
 折角坐标、unchecked/checked 两臂长度、孔 14→0.05、四组时长、插值器 pathData。
 
 **B CSS 层**：关键帧百分比、border 2→9 / 9→2、40% 静止、33.27% 收回、

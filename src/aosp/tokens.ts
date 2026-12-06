@@ -893,7 +893,7 @@ export const AOSP_PORT_MANIFEST: AospPortManifestEntry[] = [
     md1Source: 'Widget.Material.CompoundButton.*, switch_track_material.xml, switch_thumb_material_*.xml',
     md2Source: 'material/checkbox, material/radiobutton, material/switchmaterial',
     fidelityStatus: 'web-native',
-    notes: 'WEB-NATIVE (第 42 轮补全): AVD 逐类落地——CheckBox 勾用 CSS `d` pathData morph + stroke-dashoffset trimPathEnd（btn_check_material_anim.xml）；RadioButton 内点用 AVD 原生 scale+alpha（CSS transform/opacity，附 SVG geometry `r` 渐进增强）；Switch 轨道用等命令数 path 形变（方角↔胶囊）。三层均 200ms/180ms 标准缓动且 reduced-motion 收敛。14dp track / 20dp thumb / 40-48dp halos 仍精确。',
+    notes: 'WEB-NATIVE (第 49 轮): 直接渲染 AOSP 原始 pathData，用 CSS `d: path()` 逐像素插值——CheckBox 为两条 fill path，勾选态由反向子路径在实心框里挖出勾（露出表面色，非描边白勾）；RadioButton 环 / 点按真源做 scale 过冲与 stroke 2→18→2 脉冲；Switch 轨道按 A11 layer-list 几何（14dp 高 / 7dp 圆角 / 4dp 内缩）做方角↔胶囊形变。毫秒级时序见 docs/AUDIT-R49.md。注意：A8.1 的 switch_track_material.xml 是 color selector、A11 改为 layer-list drawable，这唯一一份两代并不逐字节一致，其余 30 份一致。14dp 轨道 / 20dp 滑块 / 40-48dp 水波范围仍精确，reduced-motion 收敛。',
   },
   {
     component: '标签片与标签片组',

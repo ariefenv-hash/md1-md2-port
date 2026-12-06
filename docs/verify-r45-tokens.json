@@ -64,7 +64,7 @@
         "primary": "#212121",
         "shape": "2px",
         "stateHover": "color-mix(in srgb, #212121 calc(.08 * 100%), transparent)",
-        "bodyBg": "rgb(64, 64, 64)",
+        "bodyBg": "rgb(51, 51, 51)",
         "vars": {
           "primary": "#212121",
           "on-primary": "#fff",
@@ -172,7 +172,7 @@
         "primary": "#ba86fc",
         "shape": "4px",
         "stateHover": "color-mix(in srgb, #ba86fc calc(.04 * 100%), transparent)",
-        "bodyBg": "rgb(19, 19, 19)",
+        "bodyBg": "rgb(18, 18, 18)",
         "vars": {
           "primary": "#ba86fc",
           "on-primary": "#000",

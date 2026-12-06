@@ -157,7 +157,12 @@ Android `RenderThread` 用独立 key + ambient 双光源投影；Web 没有等�
 
 ## 8.2 ② AVD 路径形变 → CSS `d` / geometry / scale
 
-| 控件 | AOSP drawable | Web 实现 | 验证 |
+> **历史记录（第 42 轮），现已被第 49 轮取代**：下表描述的是早期的
+> `trimPathEnd` 描边近似实现。第 49 轮起改为直接渲染 AOSP 原始 pathData
+> （`src/aosp/avdPaths.ts` + CSS `d: path()`），勾是 fill path 反向子路径挖空，
+> 不再有 `stroke-dashoffset` trimPathEnd。现行口径见 `docs/AUDIT-R49.md`。
+
+| 控件 | AOSP drawable | 第 42 轮 Web 实现（已取代） | 当时验证 |
 |---|---|---|---|
 | CheckBox | `btn_check_material_anim.xml`（pathData morph + trimPathEnd） | `@keyframes` 用等命令数 `d: path()` + `stroke-dashoffset` | computed `d` 前后不同 ✅ |
 | RadioButton | `btn_radio_material_anim.xml`（**scale + alpha**） | `transform: scale(0↔1)` + `opacity`，附 `r` 渐进增强 | `getAnimations()>0` ✅ · 双态 opacity 不同 ✅ |
@@ -368,7 +373,9 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
   `tokens.ts` 的移植清单描述与动态 toast 一并翻译。技术标识保留英文。
 - 找回 AOSP `animated-selector` 弹性动画：`btn_radio_to_on_mtrl_*` 的
   1.5 倍过冲 / 外环反向 / 笔画 2→18→2，`btn_checkbox_to_checked_*` 的
-  .9 挤压回弹。A8.1 与 A11 逐字节一致，故两代共用。真源 41 份落盘。
+  .9 挤压回弹。A8.1 与 A11 的勾选 / 单选动画资源逐字节一致，故两代共用。
+  第 50 轮全量审计：真源已补齐为 A11 31 份 + A8.1 对照 31 份（30 一致 / 1 差异，
+  差异为 `switch_track_material.xml`），详见 `COVERAGE.json`。本行「41 份」为当时快照。
 - 中文化后四套验证脚本 15 处文本选择器改 data 属性，回归不降级。
 - §五「唯一真边界」不撤；第 46 轮 219 项 + 本轮 39 项全绿。
 
@@ -387,6 +394,7 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
 - 6 份 morph + 2 份 vector 与 `android-8.1.0_r1` 逐字节一致，故两代共用。
 - 组件三层重构，勾改用 `stroke-dashoffset` 不再依赖 CSS `d` morph；
   清掉死选择器 `.is-init-*.md-avd-check`。
+  > **第 49 轮已取代**（见下文）：改回 CSS `d` morph 直接渲染真源 pathData。
 - 按纪律对被改动板块全量核查：真源 / CSS / 逐帧 / 四主题 / disabled /
   连点 / 能力回退共 61 项。§五「唯一真边界」不撤。
 
@@ -407,3 +415,33 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
   其余三段动画照常。
 - `scripts/gen-avd-paths.py --check` 保证 TS/CSS 常量不漂移；
   新增像素级视觉对齐专项 45 项。§五「唯一真边界」不撤。
+
+
+---
+
+## 第 50 轮（2026-12-06）· 全量审计与忽略项补齐
+
+完整报告 `docs/AUDIT-R50.md`，真源清单
+`docs/reference/aosp-11.0.0_r48/COVERAGE.md` / `COVERAGE.json`，
+元审计证据 `docs/verify-audit.json`。八套浏览器**合计 415 项 / 0 失败**。
+
+按用户「全量审计，有忽略的补齐」逐项复核，共处理 5 类 16 项：
+
+1. **真源层**：删除 4 份 `404: Not Found` 假文件（早期猜错 interpolator 命名），
+   补入 2 份真实 interpolator；A8.1 对照 12 → 31 份，现 A11 31 + A8.1 31 = 62 份，
+   无空文件 / 缺对照 / 孤立对照。MDC 参考仍 47 份。
+2. **口径更正**：全量比对发现 **30 份一致 / 1 份实质差异** ——
+   `switch_track_material.xml` 在 A8.1 是 color `<selector>`、A11 改为
+   `14dp/7dp/4dp` 的 `<layer-list>` drawable。此前「两代几何与动画资源逐字节
+   一致」为过度概括；勾选 / 单选资源全部一致，第 49 轮形状结论不受影响。
+   R48 的「47 份副本」、R47/AUDIT 的「41 份」均为当时快照，已标注。
+3. **过时文案**：CSS ① 注释、页面可见的 `tokens.ts` notes、§8.2 历史表格
+   改为第 49 轮口径；R47 / R48 开头加审计指针，历史正文保留原貌。
+4. **验证盲区**：视觉专项 45 → 60 项（动画中间帧像素、RadioButton stroke 18
+   脉冲、MD1/MD2 开关轨道分支、disabled）；复选框 85 → 87 项（133ms 保持段）。
+   发现 MD2 是 MDC 固定胶囊、只有 MD1 有 AOSP AVD 轨道形变，已分别断言。
+5. **证据约定**：`docs/verify-*.json` 按套件命名、内容为最近一次生产运行结果，
+   已在 `COVERAGE.md` 写明；新增 `npm run verify:audit` 静态元审计，
+   覆盖真源 / 文档 / 脚本入口 / pathData 常量 / dist↔public / 凭据泄露。
+
+§五「唯一真边界」（场景级 RenderThread 双光源阴影）不撤。

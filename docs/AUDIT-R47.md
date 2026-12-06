@@ -1,5 +1,7 @@
 # 第 47 轮 · 全量中文化 + 找回二代 CheckBox / RadioButton 的弹性 AVD 动画
 
+> **第 50 轮全量审计更正**：本轮为代表当时的历史快照。现行口径见 `docs/AUDIT-R50.md` 与 `docs/reference/aosp-11.0.0_r48/COVERAGE.json`。
+
 用户两条指令：
 
 1. **「给他进行全部的更多的中文翻译，也方便国内用户快速了解」**

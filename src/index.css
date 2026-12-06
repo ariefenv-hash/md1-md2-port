@@ -125,9 +125,12 @@
    popover=true / content-visibility=true（Playwright 实测）
    ========================================================================== */
 
-/* ① AVD 路径形变 —— AOSP 8.1 btn_check_material_anim.xml 的
-   animated-vector：勾从中心展开（trimPathEnd 0→1 + pathData morph）。
-   两条 path 命令数与类型完全一致（M + 3×L），CSS d 可逐帧插值。 */
+/* ① AVD 路径形变 —— 第 49 轮起以 AOSP 原始 pathData 为准。
+   CheckBox 两条 fill path（M + c + Z，含反向子路径），
+   RadioButton 环 / 点两条 fill path（M + c + Z）。
+   每组 morph 的 valueFrom / valueTo 命令序列完全一致，CSS `d: path()`
+   可逐像素插值；勾不是 trimPathEnd 描边，而是实心框里挖出的填充形状。
+   详见 docs/AUDIT-R49.md 与 src/aosp/avdPaths.ts。 */
 /* ══ 第 49 轮 · 视觉逐像素对齐（实现方案绕道，形状不再近似）══════════════
    前几轮标注的「Web 近似」全部撤掉：不再用 stroke 描边近似勾、不再用
    border-width 近似内孔、不再用拆分图层模拟 fillAlpha。

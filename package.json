@@ -20,7 +20,8 @@
     "verify:i18n": "node scripts/verify-i18n.cjs",
     "verify:checkbox": "node scripts/verify-checkbox-morph.cjs",
     "verify:visual": "node scripts/verify-visual-parity.cjs",
-    "verify:paths": "python3 scripts/gen-avd-paths.py --check"
+    "verify:paths": "python3 scripts/gen-avd-paths.py --check",
+    "verify:audit": "node scripts/verify-audit.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

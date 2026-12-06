@@ -116,7 +116,9 @@ Tooltip CSS Anchor Positioning；Container Queries；`color-mix()` 状态层；
 ## 第 46 轮：MD2 Switch 打开态贴右缘（2026-12-06）
 
 见 `docs/AUDIT-R46.md`。以 Android 11 (`android-11.0.0_r48`) 真源为准核对：
-A11 与 AOSP 8.1 的开关几何/资源逐字节一致，**没有版本微调**；
+A11 与 AOSP 8.1 的开关几何/资源经第 50 轮全量比对：**31 份真源中 30 份逐字节一致**，
+唯一例外 `switch_track_material.xml`（A8.1 为 color selector、A11 改为 14dp/7dp/4dp 的
+`layer-list` drawable）；项目按 A11 几何实现，两代共用。其余资源没有版本微调；
 `Switch.getThumbScrollRange()` 要求 checked 时 thumb 右缘与轨道右缘对齐。
 旧实现把行程写死 `12px`（只对 44dp MD1 成立），MD2 48dp 少 4px。
 现按 `controlW - inset - thumb - haloPadding` 推导，MD2 得 16px、MD1 仍 12px。
@@ -167,10 +169,14 @@ dev 与生产子路径各跑一遍全绿。
   `M -2.0,5.00001525879`（勾的折角），200ms 静止后 300ms 向两臂展开；
   取消时 166ms 收回折角。
 
-真源 6 份 morph + 2 份 vector 与 A8.1 逐字节一致（共 47 份副本）。
+真源 6 份 morph + 2 份 vector 与 A8.1 逐字节一致。
+> **第 50 轮更正**：当时写「共 47 份副本」有误；现 AOSP 副本共 **62 份**
+> （A11 31 + A8.1 对照 31，含 30 份一致 / 1 份差异），清单见 `COVERAGE.json`。
 组件改为三层 `md-cb-hole` / `md-cb-fill` / `md-cb-arm`，两臂 M 点同为折角
 (7.2,12.6)，长短臂 5.4:11 ≈ 真源 1:2.14；`box-sizing:border-box` 保证变粗不撑大。
 Web 近似已标注：AOSP 用 fill path 反向子路径挖勾，这里拆层以保留 MDC 的 onPrimary 勾色。
+> **第 49 轮已取代**：现改为直接渲染 AOSP 原始 pathData（`CSS d: path()`），
+> 勾为挖空形状、露出表面色，不再拆层近似。见 `docs/AUDIT-R49.md`。
 
 新增 `npm run verify:checkbox`（61 项，含 `getAnimations().currentTime` 精确逐帧）：
 ```
@@ -209,3 +215,32 @@ radio    t=182 stroke 2px / ring .9 / dot 1.5 → t=498 全部回 1
 ```
 新增 `npm run verify:visual`（45 项，截图 → 浏览器内 Canvas 解码 → 像素分类）。
 **八套合计 398 项 / 0 失败**（126+24+52+17+39+10+85+45）。
+
+
+## 第 50 轮：全量审计与忽略项补齐（2026-12-06）
+
+见 `docs/AUDIT-R50.md`。本轮不新增视觉特性，把累积的未核实说法逐项翻出：
+
+- **真源残缺**：删掉 4 份早期按猜测文件名下载失败留下的 `404: Not Found`
+  空壳，补入 2 份真实 interpolator；A8.1 对照从 12 份补齐到 **31 份**
+  （A11 31 份 + A8.1 31 份 = **62 份**，30 份逐字节一致）。
+- **唯一实质差异**：`switch_track_material.xml` 在 A8.1 是 color `<selector>`、
+  A11 改成 `14dp / 7dp / 4dp` 的 `<layer-list>` drawable。此前「两代几何与动画
+  资源逐字节一致」属过度概括，已更正为「31 份中 **30 份**一致，勾选 / 单选
+  全部一致，仅开关轨道按 A11 实现」。清单见 `reference/aosp-11.0.0_r48/COVERAGE.md`。
+- **过时文案**：CSS ① 注释、页面可见的 `tokens.ts` 移植清单 notes、
+  AUDIT.md 8.2 历史表格，均已从第 42 轮 `trimPathEnd` 口径改为第 49 轮口径；
+  R47 / R48 报告开头加审计指针，R48 的「47 份副本」「onPrimary 白勾」已更正。
+- **验证盲区**：视觉专项补 15 项（动画中间帧像素、RadioButton stroke 18 脉冲、
+  MD1/MD2 开关轨道分支、disabled）；复选框专项补 2 项（取消方向 133ms 保持段）。
+- **新增** `npm run verify:audit`：真源 / 文档 / 脚本 / 产物 / 凭据的静态元审计，
+  把「审计」本身变成可复跑断言。
+
+```
+E1 t=100 底版变粗：内部前景 0.204 → 1.000，挖空 0（勾尚未出现）
+E1 t=260 勾生长中：挖空 0，终态 18，空心态 156
+E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
+```
+
+八套浏览器**合计 415 项 / 0 失败**（126+24+52+17+39+10+87+60），
+另加元审计套件；`tsc`、生产子路径、Pages 部署树逐位核对均通过。

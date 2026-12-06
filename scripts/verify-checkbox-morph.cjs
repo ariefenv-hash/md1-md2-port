@@ -173,11 +173,18 @@ const sig = d => (d.match(/[A-Za-z]/g) || []).join('');
 
   await cb.click(); await p.waitForTimeout(25);
   const ouF = {};
-  for (const t of [0, 80, 166, 332, 499]) ouF[t] = await frameAt(t);
+  for (const t of [0, 80, 133, 166, 332, 499]) ouF[t] = await frameAt(t);
   out.frames.push({ label: 'out', frames: Object.fromEntries(Object.entries(ouF).map(([t, v]) => [t, {
     shapeOp: v.shapeOp, holeOp: v.holeOp, boxT: v.boxT }])) });
   const OS = t => nums(ouF[t].shapeD), OH = t => nums(ouF[t].holeD);
   rec('t=0 取消起点：实心 / 勾完整', ouF[0].shapeOp === 1 && ouF[0].holeOp === 0, { s: ouF[0].shapeOp, h: ouF[0].holeOp });
+  // 真源 fillAlpha：133ms 保持段 + 33ms 淡变（第 50 轮补齐的分段断言）
+  rec('t=133 仍处 133ms 保持段（实心未开始淡出 / 空心未开始淡入）',
+    ouF[133].shapeOp > 0.99 && ouF[133].holeOp < 0.01,
+    { s: ouF[133].shapeOp, h: ouF[133].holeOp });
+  rec('t=133→166 是 33ms 线性交接段（中间帧 133 与终帧 166 不同）',
+    Math.abs(ouF[133].shapeOp - ouF[166].shapeOp) > 0.9,
+    { s133: ouF[133].shapeOp, s166: ouF[166].shapeOp });
   rec('shape d 166ms 收回折角', eq(OS(166), OS(499)), '');
   rec('shape d 80ms 正在收回', !eq(OS(80), OS(0)) && !eq(OS(80), OS(166)), '');
   rec('hole d 166ms 仍静止（真源 linear 段）', eq(OH(0), OH(166)), '');

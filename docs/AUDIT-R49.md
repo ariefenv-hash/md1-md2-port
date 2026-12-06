@@ -178,7 +178,9 @@ md2/light 勾选态   bbox 18×18px   内部前景占比 87.8%   挖空背景像
 ## 六、口径说明
 
 1. **形状来自 AOSP framework 层**（`?attr/listChoiceIndicator*`），
-   MD1 / MD2 共用 —— 真源已证明 A8.1 与 A11 逐字节一致。
+   MD1 / MD2 共用 —— 勾选 / 单选的全部 vector 与动画资源经全量比对
+   A8.1↔A11 逐字节一致（第 50 轮：31 份中 30 份一致，唯一差异是开关轨道
+   `switch_track_material.xml`，与 CheckBox / RadioButton 形状无关）。
    尺寸与触摸目标仍是项目 MDC 1.4.0 口径（18px 方框 / 48dp halo），
    恰好与 AOSP 的 18dp 方框一致，无需改。
 2. **勾色**：AOSP 是 fill path 反向子路径挖空、露出表面色；
