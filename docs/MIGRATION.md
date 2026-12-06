@@ -191,3 +191,12 @@ npm run verify:web         # Web 极限专项（阴影 / 折叠 / starting-style
 `npm run verify:i18n` 会扫描全页可见文本，发现残留英文句子即失败；
 `npm run verify:avd` 校验二代弹性 AVD 的时长与过冲真值。
 迁移后若改动了 CheckBox / RadioButton 结构，请同步跑这两套。
+
+
+## 第 48 轮补充（CheckBox 结构）
+
+`MaterialCheckBox` 现为三层：`md-cb-hole`（变粗）、`md-cb-fill`（实心化）、
+`md-cb-arm`（两条从折角出发的勾臂）。迁移后若改了结构，
+跑 `npm run verify:checkbox` —— 它会用 `getAnimations().currentTime`
+精确取插值帧核对 166/199/200/500ms 的每个关键节点，不依赖计时容差。
+勾不再用 CSS `d` morph，无该能力的浏览器也能完整播放动画。

@@ -97,7 +97,12 @@
       "x": ""
     },
     {
-      "k": "CSS check-in 500ms",
+      "k": "CSS checkbox 实心化 500ms",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS checkbox 折角生长 500ms",
       "ok": true,
       "x": ""
     },
@@ -127,10 +132,28 @@
       }
     },
     {
-      "k": "checkbox 取消：勾 499ms 收回",
+      "k": "checkbox 取消：勾 499ms 收回折角",
       "ok": true,
       "x": {
-        "name": "md-avd-check-out",
+        "name": "md-cb-arm-out",
+        "dur": "0.499s",
+        "transform": "none"
+      }
+    },
+    {
+      "k": "checkbox 取消：实心层 499ms 淡出",
+      "ok": true,
+      "x": {
+        "name": "md-cb-fill-out",
+        "dur": "0.499s",
+        "transform": "none"
+      }
+    },
+    {
+      "k": "checkbox 取消：空心层孔展开",
+      "ok": true,
+      "x": {
+        "name": "md-cb-hole-out",
         "dur": "0.499s",
         "transform": "none"
       }
@@ -145,10 +168,28 @@
       }
     },
     {
-      "k": "checkbox 勾选：勾 500ms 描出",
+      "k": "checkbox 勾选：勾 500ms 从折角展开",
       "ok": true,
       "x": {
-        "name": "md-avd-check-in",
+        "name": "md-cb-arm-in",
+        "dur": "0.5s",
+        "transform": "none"
+      }
+    },
+    {
+      "k": "checkbox 勾选：实心层 500ms 淡入",
+      "ok": true,
+      "x": {
+        "name": "md-cb-fill-in",
+        "dur": "0.5s",
+        "transform": "none"
+      }
+    },
+    {
+      "k": "checkbox 勾选：底版变粗成实心",
+      "ok": true,
+      "x": {
+        "name": "md-cb-hole-in",
         "dur": "0.5s",
         "transform": "none"
       }
@@ -159,7 +200,7 @@
       "x": {
         "name": "md-avd-check-breathe-in",
         "dur": "0.5s",
-        "transform": "matrix(0.980992, 0, 0, 0.980992, 0, 0)"
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
       }
     },
     {
@@ -232,7 +273,7 @@
     {
       "label": "checkbox→off",
       "a": {
-        "name": "md-avd-check-out",
+        "name": "md-cb-arm-out",
         "dur": "0.499s",
         "transform": "none"
       },
@@ -240,19 +281,39 @@
         "name": "md-avd-check-breathe-out",
         "dur": "0.499s",
         "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      "fill": {
+        "name": "md-cb-fill-out",
+        "dur": "0.499s",
+        "transform": "none"
+      },
+      "hole": {
+        "name": "md-cb-hole-out",
+        "dur": "0.499s",
+        "transform": "none"
       }
     },
     {
       "label": "checkbox→on",
       "a": {
-        "name": "md-avd-check-in",
+        "name": "md-cb-arm-in",
         "dur": "0.5s",
         "transform": "none"
       },
       "box": {
         "name": "md-avd-check-breathe-in",
         "dur": "0.5s",
-        "transform": "matrix(0.980992, 0, 0, 0.980992, 0, 0)"
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      },
+      "fill": {
+        "name": "md-cb-fill-in",
+        "dur": "0.5s",
+        "transform": "none"
+      },
+      "hole": {
+        "name": "md-cb-hole-in",
+        "dur": "0.5s",
+        "transform": "none"
       }
     },
     {

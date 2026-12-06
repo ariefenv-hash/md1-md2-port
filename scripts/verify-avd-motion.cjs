@@ -52,7 +52,8 @@ const REPO = path.join(__dirname, '..');
   const css = fs.readFileSync(path.join(REPO, 'src/index.css'), 'utf8');
   rec('CSS radio-in 498ms', /md-avd-radio-in\s+498ms/.test(css), '');
   rec('CSS radio-out 499ms', /md-avd-radio-out\s+499ms/.test(css), '');
-  rec('CSS check-in 500ms', /md-avd-check-in\s+500ms/.test(css), '');
+  rec('CSS checkbox 实心化 500ms', /md-cb-fill-in\s+500ms/.test(css), '');
+  rec('CSS checkbox 折角生长 500ms', /md-cb-arm-in\s+500ms/.test(css), '');
   rec('CSS 含 1.5 / 1.4 / .5 过冲', /scale\(1\.5\)/.test(css) && /scale\(1\.4\)/.test(css) && /scale\(\.5\)/.test(css), '');
   rec('CSS 含 stroke 2→18 脉冲', /stroke-width: 18/.test(css), '');
   rec('CSS 含 icon 挤压 .9', /scale\(\.9\)/.test(css), '');
@@ -72,7 +73,7 @@ const REPO = path.join(__dirname, '..');
   const init = await p.evaluate(() => ({
     cb: document.querySelector('[role="checkbox"]')?.getAttribute('data-checkbox-avd'),
     rb: document.querySelector('[role="radio"]')?.getAttribute('data-radio-avd'),
-    cbAnim: getComputedStyle(document.querySelector('.md-avd-check')).animationName,
+    cbAnim: getComputedStyle(document.querySelector('.md-cb-arm')).animationName,
     rbAnim: getComputedStyle(document.querySelector('.md-avd-radio-dot')).animationName,
   }));
   rec('初渲染静态（Android 初始态不播）', init.cb === 'idle' && init.rb === 'idle' && init.cbAnim === 'none' && init.rbAnim === 'none', init);
@@ -82,17 +83,25 @@ const REPO = path.join(__dirname, '..');
 
   // CheckBox：true → false → true
   await cb.click(); await p.waitForTimeout(60);
-  let a = await animOf('.md-avd-check');
+  let a = await animOf('.md-cb-arm');
   let box = await animOf('.md-avd-check-box');
-  out.measurements.push({ label: 'checkbox→off', a, box });
-  rec('checkbox 取消：勾 499ms 收回', a && a.name === 'md-avd-check-out' && a.dur === '0.499s', a);
+  let fill = await animOf('.md-cb-fill');
+  let hole = await animOf('.md-cb-hole');
+  out.measurements.push({ label: 'checkbox→off', a, box, fill, hole });
+  rec('checkbox 取消：勾 499ms 收回折角', a && a.name === 'md-cb-arm-out' && a.dur === '0.499s', a);
+  rec('checkbox 取消：实心层 499ms 淡出', fill && fill.name === 'md-cb-fill-out', fill);
+  rec('checkbox 取消：空心层孔展开', hole && hole.name === 'md-cb-hole-out', hole);
   rec('checkbox 取消：整体挤压呼吸', box && box.name === 'md-avd-check-breathe-out', box);
 
   await cb.click(); await p.waitForTimeout(60);
-  a = await animOf('.md-avd-check');
+  a = await animOf('.md-cb-arm');
   box = await animOf('.md-avd-check-box');
-  out.measurements.push({ label: 'checkbox→on', a, box });
-  rec('checkbox 勾选：勾 500ms 描出', a && a.name === 'md-avd-check-in' && a.dur === '0.5s', a);
+  fill = await animOf('.md-cb-fill');
+  hole = await animOf('.md-cb-hole');
+  out.measurements.push({ label: 'checkbox→on', a, box, fill, hole });
+  rec('checkbox 勾选：勾 500ms 从折角展开', a && a.name === 'md-cb-arm-in' && a.dur === '0.5s', a);
+  rec('checkbox 勾选：实心层 500ms 淡入', fill && fill.name === 'md-cb-fill-in', fill);
+  rec('checkbox 勾选：底版变粗成实心', hole && hole.name === 'md-cb-hole-in', hole);
   rec('checkbox 勾选：整体挤压回弹', box && box.name === 'md-avd-check-breathe-in', box);
 
   // RadioButton：点第二个（初始未选中）→ off→on
@@ -125,7 +134,7 @@ const REPO = path.join(__dirname, '..');
   await p.emulateMedia({ reducedMotion: 'reduce' });
   await p.waitForTimeout(120);
   const rm = await p.evaluate(() => ({
-    cb: getComputedStyle(document.querySelector('.md-avd-check')).animationName,
+    cb: getComputedStyle(document.querySelector('.md-cb-arm')).animationName,
     rb: getComputedStyle(document.querySelector('.md-avd-radio-dot')).animationName,
     sw: getComputedStyle(document.querySelector('.md-avd-radio-stroke')).strokeWidth,
   }));

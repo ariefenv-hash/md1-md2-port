@@ -17,7 +17,8 @@
     "archive": "node scripts/build-archive.mjs",
     "verify:switch": "node scripts/verify-switch-geometry.cjs",
     "verify:avd": "node scripts/verify-avd-motion.cjs",
-    "verify:i18n": "node scripts/verify-i18n.cjs"
+    "verify:i18n": "node scripts/verify-i18n.cjs",
+    "verify:checkbox": "node scripts/verify-checkbox-morph.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

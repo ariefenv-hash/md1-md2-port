@@ -7,9 +7,13 @@ import { CSS_D_MORPH_SUPPORTED, SMIL_SUPPORTED } from '../../aosp/webCaps';
 import { RippleLayer, useMaterialRipple } from './Ripple';
 
 /**
- * CheckBox:
- * - MD1: Widget.Material.CompoundButton.CheckBox (40dp control_background_40dp_material ripple, 2dp corner)
- * - MD2: Widget.MaterialComponents.CompoundButton.CheckBox (48dp touch target, colorSecondary / colorPrimary)
+ * CheckBox（第 47 / 48 轮）：
+ * - MD1: Widget.Material.CompoundButton.CheckBox (40dp ripple halo, 2dp corner)
+ * - MD2: Widget.MaterialComponents.CompoundButton.CheckBox (48dp touch target, colorPrimary)
+ * - 动画真源 AOSP btn_check_material_anim.xml（A8.1 与 A11 逐字节一致）：
+ *     底版内孔收缩变粗 → 实心化（166+33ms），对勾从折角生长（200+300ms），
+ *     整体挤压回弹 1→.9→1（200+300ms）；取消为 499ms 反向。
+ *   详见 docs/AUDIT-R48.md 与 docs/reference/aosp-11.0.0_r48/。
  */
 export const MaterialCheckBox: React.FC<{
   checked: boolean;
@@ -51,37 +55,42 @@ export const MaterialCheckBox: React.FC<{
         className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 cursor-pointer disabled:cursor-not-allowed"
       >
         <RippleLayer ripples={ripples} color={checked ? accent : tokens.colors.colorControlNormal} opacity={0.2} />
+        {/* 第 48 轮：按 AOSP 三层 morph 重建（真源 docs/reference/aosp-11.0.0_r48/）
+             ① md-cb-hole  = box_inner_merged：内孔 14×14 → 0.05（166ms）＝边框变粗成实心
+             ② md-cb-fill  = box_outer_merged.fillAlpha：166ms 后 33ms 内 0→1
+             ③ md-cb-arm   = box_outer_merged.pathData：200ms 静止 → 300ms 从折角展开
+            两臂 M 点同为折角 (7.2,12.6)，dashoffset 从折角起描 → 「对勾从折角处生长」。
+            短臂:长臂 = 5.4:11 ≈ 1:2.04，真源 5:10.7 ≈ 1:2.14。 */}
         <span
-          className={`relative z-10 flex items-center justify-center transition-colors duration-150 md-avd-check-box ${animCls}`}
+          className={`relative z-10 flex items-center justify-center md-avd-check-box ${animCls}`}
           style={{
             width: 18,
             height: 18,
-            borderRadius: '2px',
-            backgroundColor: checked
-              ? disabled
-                ? tokens.colors.textColorDisabled
-                : accent
-              : 'transparent',
-            border: checked
-              ? 'none'
-              : `2px solid ${disabled ? tokens.colors.textColorDisabled : tokens.colors.colorControlNormal}`,
             color: checkFg,
-          }}
+            '--md-cb-accent': disabled ? tokens.colors.textColorDisabled : accent,
+            '--md-cb-idle': disabled ? tokens.colors.textColorDisabled : tokens.colors.colorControlNormal,
+            '--md-cb-check-fg': checkFg,
+          } as React.CSSProperties}
         >
-          {/* 二代 AVD：btn_check_material_anim.xml → btn_checkbox_*_animation.xml
-              勾选 500ms：整体挤压回弹 1→.9→1，勾笔画 166ms 描出；
-              取消 499ms：勾 166ms 收回。真源见 docs/reference/aosp-11.0.0_r48/。 */}
+          <span className={`md-cb-hole ${animCls}`} />
+          <span className={`md-cb-fill ${animCls}`} />
           <svg
             data-web-native="avd-check"
             viewBox="0 0 18 18"
             width="18"
             height="18"
             aria-hidden="true"
-            style={{ color: checkFg, display: 'block' }}
+            style={{ display: 'block', position: 'relative', zIndex: 1 }}
           >
             <path
-              className={`md-avd-check ${animCls}`}
-              d={checked ? 'M4 10 L7 13 L14 5' : 'M6 10 L6 10 L6 10'}
+              className={`md-cb-arm md-cb-arm-short ${animCls}`}
+              d="M7.2 12.6 L3.4 9"
+              style={{ '--md-cb-arm-len': '5.4' } as React.CSSProperties}
+            />
+            <path
+              className={`md-cb-arm md-cb-arm-long ${animCls}`}
+              d="M7.2 12.6 L14.6 4.6"
+              style={{ '--md-cb-arm-len': '11' } as React.CSSProperties}
             />
           </svg>
         </span>

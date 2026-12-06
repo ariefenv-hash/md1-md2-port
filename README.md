@@ -155,3 +155,26 @@ Web 用等命令数 `d` 形变 + `stroke-dashoffset` 近似 AOSP 的 pathData mo
 
 **六套合计 258 项 / 0 失败**（126 + 24 + 52 + 17 + 29 + 10），
 dev 与生产子路径各跑一遍全绿。
+
+
+## 第 48 轮：CheckBox 底版实心化 + 对勾从折角生长（2026-12-06）
+
+见 `docs/AUDIT-R48.md`。用户指出第 47 轮仍漏了两层 morph，核对 AOSP 真源后完全属实：
+
+- **底版变粗成实心** = `box_inner_merged` 内孔 `14×14 → 0.05`（166ms），
+  加 `box_outer.fillAlpha` 166ms 后 33ms 内 0→1，两层在 **199ms** 交接。
+- **对勾从折角生长** = `box_outer_merged.pathData` 起点固定
+  `M -2.0,5.00001525879`（勾的折角），200ms 静止后 300ms 向两臂展开；
+  取消时 166ms 收回折角。
+
+真源 6 份 morph + 2 份 vector 与 A8.1 逐字节一致（共 47 份副本）。
+组件改为三层 `md-cb-hole` / `md-cb-fill` / `md-cb-arm`，两臂 M 点同为折角
+(7.2,12.6)，长短臂 5.4:11 ≈ 真源 1:2.14；`box-sizing:border-box` 保证变粗不撑大。
+Web 近似已标注：AOSP 用 fill path 反向子路径挖勾，这里拆层以保留 MDC 的 onPrimary 勾色。
+
+新增 `npm run verify:checkbox`（61 项，含 `getAnimations().currentTime` 精确逐帧）：
+```
+in  border-width  0ms=2px → 100ms=8px → 166ms=9px
+in  勾短臂 offset 0~200ms=5.4（折角静止）→ 350ms=0.715 → 500ms=0
+```
+**七套合计 324 项 / 0 失败**（126 + 24 + 52 + 17 + 34 + 10 + 61）。

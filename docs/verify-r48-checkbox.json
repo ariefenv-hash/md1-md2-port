@@ -1,0 +1,621 @@
+{
+  "url": "http://127.0.0.1:5301/md1-md2-port/",
+  "checks": [
+    {
+      "k": "真源副本齐全 btn_checkbox_to_checked_box_outer_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "A8.1 与 A11 逐字节一致 btn_checkbox_to_checked_box_outer_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源副本齐全 btn_checkbox_to_checked_box_inner_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "A8.1 与 A11 逐字节一致 btn_checkbox_to_checked_box_inner_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源副本齐全 btn_checkbox_to_unchecked_box_inner_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "A8.1 与 A11 逐字节一致 btn_checkbox_to_unchecked_box_inner_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源副本齐全 btn_checkbox_to_unchecked_check_path_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "A8.1 与 A11 逐字节一致 btn_checkbox_to_unchecked_check_path_merged_animation",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源副本齐全 btn_checkbox_unchecked_mtrl",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "A8.1 与 A11 逐字节一致 btn_checkbox_unchecked_mtrl",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源副本齐全 btn_checkbox_checked_mtrl",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "A8.1 与 A11 逐字节一致 btn_checkbox_checked_mtrl",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源折角坐标同时出现在两个 vector",
+      "ok": true,
+      "x": "M -2.0,5.00001525879"
+    },
+    {
+      "k": "真源折角出现在两条勾 morph 动画",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源 unchecked 勾收缩在折角（1.423/0.009/0.023）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源 checked 勾两臂展开（-5 / 7.586 / -9）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源内孔 14×14 → 0.05（变粗成实心）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "真源 勾选 pathData 200+300ms（勾 200ms 静止后展开）",
+      "ok": true,
+      "x": [
+        200,
+        300
+      ]
+    },
+    {
+      "k": "真源 勾选 孔收缩 166ms + 淡出 33ms",
+      "ok": true,
+      "x": [
+        166,
+        166,
+        33
+      ]
+    },
+    {
+      "k": "真源 取消 勾 166ms 收回 + 133/33ms 淡出",
+      "ok": true,
+      "x": [
+        166,
+        133,
+        33
+      ]
+    },
+    {
+      "k": "真源 取消 孔 166ms 静止 + 333ms 展开",
+      "ok": true,
+      "x": [
+        166,
+        333,
+        133,
+        33
+      ]
+    },
+    {
+      "k": "真源插值器 c .33333,0 0,1 1,1",
+      "ok": true,
+      "x": "android:pathData=\"M 0.0,0.0 c 0.33333333,0.0 0.0,1.0 1.0,1.0\""
+    },
+    {
+      "k": "CSS 实心层 166ms 静止 / 199ms 完成",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 实心层 133ms 静止 / 166ms 淡出",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 空心层 border 2px→9px（变粗）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 取消时 border 9px→2px（孔展开）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 勾 40% 静止（200ms）后展开",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 勾 33.27% 收回折角（166ms）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 使用真源插值 cubic-bezier(.3333,0,0,1)",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 实心层时长 500ms / 取消 499ms",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS box-sizing:border-box（变粗不撑大）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS reduced-motion 显式落终态",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "每个复选框两条勾臂",
+      "ok": true,
+      "x": {
+        "d": [
+          "M7.2 12.6 L3.4 9",
+          "M7.2 12.6 L14.6 4.6"
+        ],
+        "m": [
+          [
+            7.2,
+            12.6
+          ],
+          [
+            7.2,
+            12.6
+          ]
+        ],
+        "len": [
+          "5.4",
+          "11"
+        ],
+        "count": 2
+      }
+    },
+    {
+      "k": "两臂 M 点同为折角 (7.2,12.6)",
+      "ok": true,
+      "x": [
+        [
+          7.2,
+          12.6
+        ],
+        [
+          7.2,
+          12.6
+        ]
+      ]
+    },
+    {
+      "k": "短臂:长臂 ≈ 真源 1:2.14（容差 ±15%）",
+      "ok": true,
+      "x": {
+        "ratio": 2.037,
+        "lens": [
+          "5.4",
+          "11"
+        ]
+      }
+    },
+    {
+      "k": "初渲染静态不播动画",
+      "ok": true,
+      "x": {
+        "checked": "true",
+        "state": "idle",
+        "hole": {
+          "anim": "none",
+          "op": "0",
+          "bw": "9px",
+          "off": "0px"
+        },
+        "fill": {
+          "anim": "none",
+          "op": "1",
+          "bw": "0px",
+          "off": "0px"
+        },
+        "arm": {
+          "anim": "none",
+          "op": "1",
+          "bw": "0px",
+          "off": "0px"
+        }
+      }
+    },
+    {
+      "k": "初渲染勾选态：实心 / 勾完整 / 空心层隐藏",
+      "ok": true,
+      "x": {
+        "checked": "true",
+        "state": "idle",
+        "hole": {
+          "anim": "none",
+          "op": "0",
+          "bw": "9px",
+          "off": "0px"
+        },
+        "fill": {
+          "anim": "none",
+          "op": "1",
+          "bw": "0px",
+          "off": "0px"
+        },
+        "arm": {
+          "anim": "none",
+          "op": "1",
+          "bw": "0px",
+          "off": "0px"
+        }
+      }
+    },
+    {
+      "k": "已驱动到未选中态",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "t=0 空心细框 / 实心隐藏 / 勾在折角",
+      "ok": true,
+      "x": {
+        "holeBw": 2,
+        "holeOp": 1,
+        "fillOp": 0,
+        "shortOff": 5.4,
+        "longOff": 11,
+        "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    },
+    {
+      "k": "t=100 底版正在变粗（2<border<9）",
+      "ok": true,
+      "x": {
+        "bw": 8
+      }
+    },
+    {
+      "k": "t=166 底版已填满 9px",
+      "ok": true,
+      "x": {
+        "bw": 9
+      }
+    },
+    {
+      "k": "t=166 实心层尚未淡入",
+      "ok": true,
+      "x": {
+        "op": 0
+      }
+    },
+    {
+      "k": "t=199 实心层淡入完成 / 空心层交接",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 0,
+        "fillOp": 1,
+        "shortOff": 5.4,
+        "longOff": 11,
+        "boxT": "matrix(0.900001, 0, 0, 0.900001, 0, 0)"
+      }
+    },
+    {
+      "k": "t=199 勾仍在折角（200ms 静止）",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 0,
+        "fillOp": 1,
+        "shortOff": 5.4,
+        "longOff": 11,
+        "boxT": "matrix(0.900001, 0, 0, 0.900001, 0, 0)"
+      }
+    },
+    {
+      "k": "t=350 勾正从折角展开",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 0,
+        "fillOp": 1,
+        "shortOff": 0.715007,
+        "longOff": 1.4565,
+        "boxT": "matrix(0.986759, 0, 0, 0.986759, 0, 0)"
+      }
+    },
+    {
+      "k": "t=500 勾完全展开",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 0,
+        "fillOp": 1,
+        "shortOff": 0,
+        "longOff": 0,
+        "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    },
+    {
+      "k": "整体挤压回弹在 t=200 附近达到 .9",
+      "ok": true,
+      "x": {
+        "t": "matrix(0.9, 0, 0, 0.9, 0, 0)"
+      }
+    },
+    {
+      "k": "t=0 取消起点：实心 / 勾完整",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 0,
+        "fillOp": 1,
+        "shortOff": 0,
+        "longOff": 0,
+        "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    },
+    {
+      "k": "t=80 勾正收回折角",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 0,
+        "fillOp": 1,
+        "shortOff": 4.61257,
+        "longOff": 9.39597,
+        "boxT": "matrix(0.914582, 0, 0, 0.914582, 0, 0)"
+      }
+    },
+    {
+      "k": "t=166 勾已收回 / 实心层已淡出",
+      "ok": true,
+      "x": {
+        "holeBw": 9,
+        "holeOp": 1,
+        "fillOp": 1.46322e-7,
+        "shortOff": 5.4,
+        "longOff": 11,
+        "boxT": "matrix(0.9, 0, 0, 0.9, 0, 0)"
+      }
+    },
+    {
+      "k": "t=499 孔展开回细框",
+      "ok": true,
+      "x": {
+        "bw": 2
+      }
+    },
+    {
+      "k": "reduced-motion 三层动画全收敛",
+      "ok": true,
+      "x": {
+        "hole": "none",
+        "fill": "none",
+        "arm": "none"
+      }
+    },
+    {
+      "k": "展示页复选框数量 ≥ 3",
+      "ok": true,
+      "x": 4
+    },
+    {
+      "k": "disabled 复选框存在且保持静态",
+      "ok": true,
+      "x": {
+        "state": "idle",
+        "hole": {
+          "anim": "none",
+          "op": "0",
+          "bw": "9px"
+        },
+        "fill": {
+          "anim": "none",
+          "op": "1",
+          "bw": "0px"
+        },
+        "arm": {
+          "anim": "none",
+          "op": "1",
+          "bw": "0px"
+        }
+      }
+    },
+    {
+      "k": "md1/light 勾选态勾色可见",
+      "ok": true,
+      "x": {
+        "stroke": "rgb(255, 255, 255)",
+        "fillBg": "rgba(0, 0, 0, 0.26)",
+        "fillOp": "1",
+        "armOff": "0px"
+      }
+    },
+    {
+      "k": "md1/dark 勾选态勾色可见",
+      "ok": true,
+      "x": {
+        "stroke": "rgb(0, 0, 0)",
+        "fillBg": "rgba(255, 255, 255, 0.3)",
+        "fillOp": "1",
+        "armOff": "0px"
+      }
+    },
+    {
+      "k": "md2/light 勾选态勾色可见",
+      "ok": true,
+      "x": {
+        "stroke": "rgb(255, 255, 255)",
+        "fillBg": "rgba(0, 0, 0, 0.38)",
+        "fillOp": "1",
+        "armOff": "0px"
+      }
+    },
+    {
+      "k": "md2/dark 勾选态勾色可见",
+      "ok": true,
+      "x": {
+        "stroke": "rgb(0, 0, 0)",
+        "fillBg": "rgba(255, 255, 255, 0.38)",
+        "fillOp": "1",
+        "armOff": "0px"
+      }
+    },
+    {
+      "k": "连点 4 次后状态自洽",
+      "ok": true,
+      "x": {
+        "aria": "false",
+        "avd": "off",
+        "fillOp": "0",
+        "armOff": "5.4px",
+        "holeBw": "2px"
+      }
+    },
+    {
+      "k": "无 CSS d-morph 能力时三层动画仍完整",
+      "ok": true,
+      "x": {
+        "hole": "md-cb-hole-in",
+        "fill": "md-cb-fill-in",
+        "arm": "md-cb-arm-in"
+      }
+    },
+    {
+      "k": "zero-pageerrors",
+      "ok": true,
+      "x": []
+    }
+  ],
+  "frames": [
+    {
+      "label": "in",
+      "frames": {
+        "0": {
+          "holeBw": 2,
+          "holeOp": 1,
+          "fillOp": 0,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+        },
+        "100": {
+          "holeBw": 8,
+          "holeOp": 1,
+          "fillOp": 0,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(0.913241, 0, 0, 0.913241, 0, 0)"
+        },
+        "166": {
+          "holeBw": 9,
+          "holeOp": 1,
+          "fillOp": 0,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(0.90109, 0, 0, 0.90109, 0, 0)"
+        },
+        "199": {
+          "holeBw": 9,
+          "holeOp": 0,
+          "fillOp": 1,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(0.900001, 0, 0, 0.900001, 0, 0)"
+        },
+        "200": {
+          "holeBw": 9,
+          "holeOp": 0,
+          "fillOp": 1,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(0.9, 0, 0, 0.9, 0, 0)"
+        },
+        "350": {
+          "holeBw": 9,
+          "holeOp": 0,
+          "fillOp": 1,
+          "shortOff": 0.715007,
+          "longOff": 1.4565,
+          "boxT": "matrix(0.986759, 0, 0, 0.986759, 0, 0)"
+        },
+        "500": {
+          "holeBw": 9,
+          "holeOp": 0,
+          "fillOp": 1,
+          "shortOff": 0,
+          "longOff": 0,
+          "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+        }
+      }
+    },
+    {
+      "label": "out",
+      "frames": {
+        "0": {
+          "holeBw": 9,
+          "holeOp": 0,
+          "fillOp": 1,
+          "shortOff": 0,
+          "longOff": 0,
+          "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+        },
+        "80": {
+          "holeBw": 9,
+          "holeOp": 0,
+          "fillOp": 1,
+          "shortOff": 4.61257,
+          "longOff": 9.39597,
+          "boxT": "matrix(0.914582, 0, 0, 0.914582, 0, 0)"
+        },
+        "166": {
+          "holeBw": 9,
+          "holeOp": 1,
+          "fillOp": 1.46322e-7,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(0.9, 0, 0, 0.9, 0, 0)"
+        },
+        "499": {
+          "holeBw": 2,
+          "holeOp": 1,
+          "fillOp": 0,
+          "shortOff": 5.4,
+          "longOff": 11,
+          "boxT": "matrix(1, 0, 0, 1, 0, 0)"
+        }
+      }
+    }
+  ],
+  "errors": []
+}

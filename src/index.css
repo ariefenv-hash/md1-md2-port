@@ -217,31 +217,109 @@
   33.27% { transform: scale(.9); animation-timing-function: cubic-bezier(.3333,0,0,1); }
   100% { transform: scale(1); }
 }
-/* ---- CheckBox：勾笔画 166ms 描出 / 收回 ---- */
-@keyframes md-avd-check-in {
-  0%     { d: path('M6 10 L6 10 L6 10'); stroke-dashoffset: 20; opacity: 0; }
-  33.2%  { d: path('M4 10 L7 13 L14 5'); stroke-dashoffset: 0;  opacity: 1; }
-  100%   { d: path('M4 10 L7 13 L14 5'); stroke-dashoffset: 0;  opacity: 1; }
+
+/* ── 第 48 轮 · CheckBox「底版变粗成实心 + 对勾从折角生长」（真源逐值） ──────
+   真源：AOSP android-11.0.0_r48 / android-8.1.0_r1（6 份 morph 逐字节一致）
+     drawable/btn_checkbox_{unchecked,checked}_mtrl.xml
+     anim/btn_checkbox_to_checked_{box_outer_merged,box_inner_merged}_animation.xml
+     anim/btn_checkbox_to_unchecked_{box_inner_merged,check_path_merged}_animation.xml
+
+   unchecked → checked（总 500ms）
+     box_inner_merged  pathData 166ms：内孔 14×14 → 0.05 圆点  ←「边框向内变粗」
+                       fillAlpha 166ms 保持 1 → 33ms 1→0
+     box_outer_merged  fillAlpha 166ms 保持 0 → 33ms 0→1       ←「变成实心」
+                       pathData 200ms linear 静止（勾仅折角处一个小点）
+                                300ms 展开成完整对勾（interpolator_1）
+     icon_null         scale .2→.18 (200ms) →.2 (300ms)
+   checked → unchecked（总 499ms）
+     check_path_merged pathData 166ms：完整勾 → 折角处小点   ←「收回折角」
+                       fillAlpha 133ms 保持 1 → 33ms 1→0
+     box_inner_merged  pathData 166ms linear 静止 → 333ms 孔展开回 14×14
+                       fillAlpha 133ms 保持 0 → 33ms 0→1
+     icon_null         scale 166ms + 333ms
+
+   勾的折角在真源 pathData 的 `M -2.0,5.00001525879`：
+     unchecked 态两臂长度仅 1.42 / 0.009 / 0.023（几乎全在折角），
+     checked 态短臂 -5,-5、长臂 7.586,-7.586 → 从折角向两侧生长。
+   自定义插值器 interpolator_1 = pathData "M 0,0 c .33333,0 0,1 1,1"
+     → cubic-bezier(.3333, 0, 0, 1)；interpolator_0 为线性。
+
+   Web 近似（如实标注）：AOSP 用单一 fill path 的反向子路径挖出勾形
+   （勾露出的是卡片底色）。这里拆成「实心层 + 勾 stroke 层」，以保留 MDC
+   1.4.0 的 onPrimary 勾色语义；几何比例（短臂:长臂 ≈ 1:2.08，真源 5:10.7）
+   与全部时序逐值对齐，不是逐像素的 pathData 插值。
+   ─────────────────────────────────────────────────────────────────────── */
+
+/* 实心层：对应 box_outer_merged 的 fillAlpha 0→1 / 1→0 */
+@keyframes md-cb-fill-in {
+  0%, 33.2%   { opacity: 0; }                     /* 166ms 保持 0 */
+  39.8%, 100% { opacity: 1; }                     /* 33ms 线性升到 1 */
 }
-@keyframes md-avd-check-out {
-  0%     { d: path('M4 10 L7 13 L14 5'); stroke-dashoffset: 0;  opacity: 1; }
-  33.27% { d: path('M6 10 L6 10 L6 10'); stroke-dashoffset: 20; opacity: 0; }
-  100%   { d: path('M6 10 L6 10 L6 10'); stroke-dashoffset: 20; opacity: 0; }
+@keyframes md-cb-fill-out {
+  0%, 26.65%  { opacity: 1; }                     /* 133ms 保持 1 */
+  33.27%,100% { opacity: 0; }                     /* 33ms 降到 0 */
 }
-.md-avd-check {
-  fill: none; stroke: currentColor; stroke-width: 2.4;
-  stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20;
+
+/* 空心层：内孔 14×14 → 0.05 = border-width 2 → 9（18px 方框填满一半） */
+@keyframes md-cb-hole-in {
+  0%          { border-width: 2px; border-color: var(--md-cb-idle); opacity: 1; }
+  33.2%       { border-width: 9px; border-color: var(--md-cb-accent); opacity: 1; }
+  39.8%, 100% { border-width: 9px; border-color: var(--md-cb-accent); opacity: 0; }
 }
-.md-avd-check.is-on  { animation: md-avd-check-in  500ms both; }
-.md-avd-check.is-off { animation: md-avd-check-out 499ms both; }
+@keyframes md-cb-hole-out {
+  0%, 26.65%  { border-width: 9px; border-color: var(--md-cb-accent); opacity: 0; }
+  33.27%      { border-width: 9px; border-color: var(--md-cb-accent); opacity: 1;
+                animation-timing-function: linear; }
+  66.53%      { border-width: 9px; border-color: var(--md-cb-accent); opacity: 1;
+                animation-timing-function: cubic-bezier(.3333,0,0,1); }  /* 166ms 静止 */
+  100%        { border-width: 2px; border-color: var(--md-cb-idle); opacity: 1; } /* 333ms 孔展开 */
+}
+
+/* 勾两臂：M 点都在折角 (7.2,12.6)，dashoffset 从折角开始描出 → 「从折角生长」 */
+@keyframes md-cb-arm-in {
+  0%, 40% { stroke-dashoffset: var(--md-cb-arm-len);
+            animation-timing-function: cubic-bezier(.3333,0,0,1); }  /* 200ms 静止 */
+  100%    { stroke-dashoffset: 0; }                                   /* 300ms 展开 */
+}
+@keyframes md-cb-arm-out {
+  0%          { stroke-dashoffset: 0;
+                animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  33.27%,100% { stroke-dashoffset: var(--md-cb-arm-len); }           /* 166ms 收回折角 */
+}
 
 .md-avd-check-box { transform-box: fill-box; transform-origin: center; }
 .md-avd-check-box.is-on  { animation: md-avd-check-breathe-in  500ms both; }
 .md-avd-check-box.is-off { animation: md-avd-check-breathe-out 499ms both; }
 
-/* 初次渲染不播动画（Android 初始态是静态的）；交互后才挂 is-on / is-off */
-.is-init-on.md-avd-radio-dot, .is-init-on.md-avd-check { opacity: 1; }
-.is-init-off.md-avd-radio-dot, .is-init-off.md-avd-check { opacity: 0; }
+.md-cb-hole, .md-cb-fill {
+  position: absolute; inset: 0; border-radius: 2px;
+  box-sizing: border-box;                 /* 关键：border 变粗不撑大元素 */
+}
+.md-cb-hole { border-style: solid; background: transparent; }
+.md-cb-fill { background-color: var(--md-cb-accent); }
+
+.md-cb-arm {
+  fill: none; stroke: var(--md-cb-check-fg); stroke-width: 2.2;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+
+.md-cb-fill.is-on  { animation: md-cb-fill-in  500ms both; }
+.md-cb-fill.is-off { animation: md-cb-fill-out 499ms both; }
+.md-cb-hole.is-on  { animation: md-cb-hole-in  500ms both; }
+.md-cb-hole.is-off { animation: md-cb-hole-out 499ms both; }
+.md-cb-arm.is-on   { animation: md-cb-arm-in   500ms both; }
+.md-cb-arm.is-off  { animation: md-cb-arm-out  499ms both; }
+
+/* 初渲染静态（Android 初始态不播动画） */
+.is-init-on.md-cb-fill  { opacity: 1; }
+.is-init-off.md-cb-fill { opacity: 0; }
+.is-init-on.md-cb-hole  { opacity: 0; border-width: 9px; border-color: var(--md-cb-accent); }
+.is-init-off.md-cb-hole { opacity: 1; border-width: 2px; border-color: var(--md-cb-idle); }
+.is-init-on.md-cb-arm   { stroke-dashoffset: 0; }
+.is-init-off.md-cb-arm  { stroke-dashoffset: var(--md-cb-arm-len); }
+
+.is-init-on.md-avd-radio-dot { opacity: 1; }
+.is-init-off.md-avd-radio-dot { opacity: 0; }
 .is-init-on.md-avd-radio-dot { transform: scale(1); }
 .is-init-off.md-avd-radio-dot { transform: scale(0); }
 
@@ -296,10 +374,18 @@
 
 /* reduced-motion：动画收敛，语义与状态不丢 */
 @media (prefers-reduced-motion: reduce) {
-  .md-avd-check, .md-avd-radio-dot, .md-avd-radio-ring, .md-avd-radio-stroke,
-  .md-avd-check-box, .md-avd-track { animation: none !important; }
-  .md-avd-check.is-off, .md-avd-radio-dot.is-off { opacity: 0 !important; }
-  .md-avd-check.is-on,  .md-avd-radio-dot.is-on  { opacity: 1 !important; }
+  .md-avd-radio-dot, .md-avd-radio-ring, .md-avd-radio-stroke,
+  .md-avd-check-box, .md-cb-fill, .md-cb-hole, .md-cb-arm,
+  .md-avd-track { animation: none !important; }
+  /* 动画关掉后显式落终态，避免回到默认样式出现「半新半旧」 */
+  .md-cb-fill.is-on,  .md-cb-fill.is-init-on  { opacity: 1 !important; }
+  .md-cb-fill.is-off, .md-cb-fill.is-init-off { opacity: 0 !important; }
+  .md-cb-hole.is-on,  .md-cb-hole.is-init-on  { opacity: 0 !important; border-width: 9px !important; }
+  .md-cb-hole.is-off, .md-cb-hole.is-init-off { opacity: 1 !important; border-width: 2px !important; }
+  .md-cb-arm.is-on,  .md-cb-arm.is-init-on  { stroke-dashoffset: 0 !important; }
+  .md-cb-arm.is-off, .md-cb-arm.is-init-off { stroke-dashoffset: var(--md-cb-arm-len) !important; }
+  .md-avd-radio-dot.is-off { opacity: 0 !important; transform: scale(0) !important; }
+  .md-avd-radio-dot.is-on  { opacity: 1 !important; transform: scale(1) !important; }
   .md-avd-radio-stroke { stroke-width: 2 !important; }
 }
 
@@ -446,12 +532,12 @@
 
 /* ⑦ 能力回退：CSS `d` 形变不可用时关掉 CSS 动画，交给组件里的 SMIL <animate>。 */
 [data-css-d-morph="false"] .md-avd-track,
-[data-css-d-morph="false"] .md-avd-check,
 [data-css-d-morph="false"] .md-avd-radio-dot,
-[data-css-d-morph="false"] .md-avd-radio-ring,
-[data-css-d-morph="false"] .md-avd-check-box {
+[data-css-d-morph="false"] .md-avd-radio-ring {
   animation: none !important;
 }
+/* CheckBox 第 48 轮起不再依赖 CSS d morph（勾用 stroke-dashoffset），
+   无 d-morph 能力的浏览器仍可完整播放实心化与折角生长动画。 */
 
 /* ⑧ 排版与系统偏好收敛：全部交给浏览器，不写 JS 分支。 */
 h1, h2, h3 { text-wrap: balance; }
