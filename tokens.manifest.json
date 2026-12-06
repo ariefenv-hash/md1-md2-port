@@ -1,7 +1,7 @@
 {
-  "source": "src/aosp/tokens.ts",
+  "source": "drop-in/aosp/tokens.ts",
   "sourceSha256Prefix": "25cfbae5243e2015",
-  "generatedAt": "2026-12-06T03:12:14.828Z",
+  "generatedAt": "2026-12-06T06:22:00.547Z",
   "themes": [
     [
       "md1",
@@ -23,6 +23,7 @@
   "cssVariableDeclarations": 625,
   "outputs": [
     "src/aosp/tokens.generated.css",
+    "drop-in/aosp/tokens.generated.css",
     "public/tokens.css",
     "public/tokens.json"
   ]
