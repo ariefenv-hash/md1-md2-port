@@ -14,7 +14,8 @@
     "verify:tokens": "node scripts/verify-tokens.cjs",
     "verify:web": "node scripts/verify-web-limits.cjs",
     "probe:caps": "node scripts/probe-caps.cjs",
-    "archive": "node scripts/build-archive.mjs"
+    "archive": "node scripts/build-archive.mjs",
+    "verify:switch": "node scripts/verify-switch-geometry.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

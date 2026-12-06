@@ -111,3 +111,16 @@ Tooltip CSS Anchor Positioning；Container Queries；`color-mix()` 状态层；
 - 验证脚本：`npm run verify:responsive` / `verify:tokens` / `verify:web` / `probe:caps`。
 
 新增能力仍全部渐进增强：不支持的浏览器功能不减少，只少动画/定位增强。
+
+
+## 第 46 轮：MD2 Switch 打开态贴右缘（2026-12-06）
+
+见 `docs/AUDIT-R46.md`。以 Android 11 (`android-11.0.0_r48`) 真源为准核对：
+A11 与 AOSP 8.1 的开关几何/资源逐字节一致，**没有版本微调**；
+`Switch.getThumbScrollRange()` 要求 checked 时 thumb 右缘与轨道右缘对齐。
+旧实现把行程写死 `12px`（只对 44dp MD1 成立），MD2 48dp 少 4px。
+现按 `controlW - inset - thumb - haloPadding` 推导，MD2 得 16px、MD1 仍 12px。
+
+新增 `npm run verify:switch`（真浏览器量像素，17 项）。
+四套合计 **219 项 / 0 失败**（126 回归 + 24 令牌 + 52 Web 极限 + 17 开关几何）。
+真源副本在 `docs/reference/aosp-11.0.0_r48/`。

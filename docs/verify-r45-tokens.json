@@ -64,7 +64,7 @@
         "primary": "#212121",
         "shape": "2px",
         "stateHover": "color-mix(in srgb, #212121 calc(.08 * 100%), transparent)",
-        "bodyBg": "rgb(51, 51, 51)",
+        "bodyBg": "rgb(64, 64, 64)",
         "vars": {
           "primary": "#212121",
           "on-primary": "#fff",

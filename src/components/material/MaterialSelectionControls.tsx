@@ -290,13 +290,32 @@ export const MaterialSwitch: React.FC<{
             </svg>
           </span>
         )}
-        {/* 20dp thumb + 36dp ripple halo */}
+        {/* 20dp thumb + 36dp ripple halo。
+            行程以 Android 11 真源为准（docs/reference/aosp-11.0.0_r48/）：
+              Switch.java:1425-1442 getThumbScrollRange()
+                = switchWidth - thumbWidth - trackPadding.L - trackPadding.R
+              Switch.java:1415-1423 getThumbOffset() = thumbPosition(0..1) × range
+              Switch.java:1270-1303 draw()：thumbInitialLeft += trackPadding.left
+                ⇒ checked(1) 时 thumb drawable 右缘 == track 可见右缘
+                （range 扣掉的 8dp 在 draw() 里补回 4dp，净扣 4dp = track 的 end inset）
+              switch_track_material.xml:19-25 → start/end 4dp、height 14dp、radius 7dp
+            映射到 Web：track 可见 x = 4 .. controlW-4；halo 内边距 (36-20)/2 = 8
+              关闭 halo = 4-8 = -4                     → thumb 左缘贴轨道左缘
+              打开 halo = controlW-4-20-8 = controlW-32 → thumb 右缘贴轨道右缘
+            旧实现两代共用写死的 12：该值只对 44dp 的 MD1 成立，MD2 是 48dp，
+            打开态右缘少 4px —— 即「打开没到最右侧」。
+            AOSP 8.1 与 11 的 track XML / 色表 / thumb AVD / 行程公式逐字节一致，
+            所以这不是版本差异，是移植时把行程写死所致。 */}
         <span
+          data-thumb-halo="true"
+          data-thumb-travel={checked ? 'end' : 'start'}
           className="relative z-10 flex items-center justify-center rounded-full overflow-hidden transition-transform duration-150"
           style={{
             width: 36,
             height: 36,
-            transform: checked ? 'translateX(12px)' : 'translateX(-4px)',
+            transform: checked
+              ? `translateX(${controlW - 4 - tokens.dimens.switchThumbDiameterDp - 8}px)`
+              : `translateX(${4 - (36 - tokens.dimens.switchThumbDiameterDp) / 2}px)`,
           }}
         >
           <RippleLayer ripples={ripples} color={checked ? accent : tokens.colors.colorControlNormal} opacity={0.22} />

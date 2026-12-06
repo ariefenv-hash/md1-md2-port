@@ -169,3 +169,12 @@ npm run verify:web         # Web 极限专项（阴影 / 折叠 / starting-style
 
 **取舍提醒**：View Transitions 规则已就位，但主题切换为保证状态即时性不把
 `setState` 放进 VT 回调，详见 `docs/AUDIT-R45.md` §四。
+
+
+## 第 46 轮补充
+
+`npm run verify:switch` 量 Switch thumb 与 track 的真实像素贴合（两代 × 开/关/往返）。
+迁移时若改了控件宽度或 thumb 尺寸，**不要**再写死 `translateX(12px)`：
+行程按 `controlW - trackInset - thumbDiameter - haloPadding` 推导，
+与 AOSP `Switch.getThumbScrollRange()` 同源。真源见
+`docs/reference/aosp-11.0.0_r48/Switch.java` 与 `docs/AUDIT-R46.md`。

@@ -340,3 +340,17 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
   （实测把 setState 塞进 VT 回调会让状态滞后一拍，回归 20 项失败）。理由见 R45 §四。
 - §五「唯一真边界（场景级 RenderThread 管线）」**不撤**；§9.6 的「换档 /
   无连续插值」与 §七的「Google Fonts 外链」两条已消除。
+
+
+---
+
+## 第 46 轮（2026-12-06）· MD2 Switch 打开态贴右缘
+
+完整报告 `docs/AUDIT-R46.md`，证据 `docs/verify-r46-switch.json`（合计 219 项 / 0 失败）。
+
+- 用户给的紫色当前状态图与 Android 11 系统图做像素比对：项目 Active thumb 右缘比轨道右缘少 30px（≈4dp），系统图差 2px（阴影/抗锯齿）。
+- 拉 `android-11.0.0_r48` 与 `android-8.1.0_r1` 真源逐字节对比：track XML / 色表 / thumb AVD / 样式 / `getThumbScrollRange()` / `draw()` **全部一致**，11 相对 8.1 **无几何微调**；差异只在 BlendMode / 无障碍 / 内建属性。真源落 `docs/reference/aosp-11.0.0_r48/`。
+- 源码 `Switch.java:1425-1442 / 1415-1423 / 1270-1303` + `switch_track_material.xml` 的 4dp inset 给出：checked 时 thumb 右缘 == track 可见右缘。
+- 根因：行程被写死 `12px`（只对 44dp 的 MD1 成立），MD2 48dp 应为 `16`。改为按 `controlW - 4 - thumbDiameter - haloPad` 推导；MD1 结果不变，无回归。
+- 新增 `scripts/verify-switch-geometry.cjs`：真浏览器量 `getBoundingClientRect`，两代 × 开/关/往返 17 项，MD2 打开态 `track.r - thumb.r = 0.00`。
+- §五「唯一真边界」不撤；第 45 轮 202 项 + 本轮 17 项全绿。
