@@ -389,3 +389,21 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
   清掉死选择器 `.is-init-*.md-avd-check`。
 - 按纪律对被改动板块全量核查：真源 / CSS / 逐帧 / 四主题 / disabled /
   连点 / 能力回退共 61 项。§五「唯一真边界」不撤。
+
+
+---
+
+## 第 49 轮（2026-12-06）· 视觉逐像素对齐
+
+完整报告 `docs/AUDIT-R49.md`，证据 `docs/verify-r49-visual.json`，
+八套合计 **398 项 / 0 失败**。
+
+- 用户允许实现方案绕道、要求视觉尽可能一致 → 撤掉全部「Web 近似」。
+- AOSP 四条 morph 的 from/to 命令串一致，故把**原始 pathData** 直接放进
+  CSS `d: path()` 逐像素插值；group transform 在构建期烘焙进坐标。
+- 勾改为真源 fill path 的反向子路径挖空（露出表面色）；
+  尺寸按 32dp drawable 修正为 18×18px；RadioButton stroke 18 的裁切与 AOSP 一致。
+- 多属性拆独立 animation 以对齐真源毫秒级时序；`d` morph 缺失时形状落终态，
+  其余三段动画照常。
+- `scripts/gen-avd-paths.py --check` 保证 TS/CSS 常量不漂移；
+  新增像素级视觉对齐专项 45 项。§五「唯一真边界」不撤。

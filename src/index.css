@@ -128,200 +128,174 @@
 /* ① AVD 路径形变 —— AOSP 8.1 btn_check_material_anim.xml 的
    animated-vector：勾从中心展开（trimPathEnd 0→1 + pathData morph）。
    两条 path 命令数与类型完全一致（M + 3×L），CSS d 可逐帧插值。 */
-/* ── 第 47 轮 · 二代 CheckBox / RadioButton「弹性 AVD」动画（真源逐值） ──────
-   真源：AOSP android-11.0.0_r48，与 android-8.1.0_r1 逐字节一致
-     res/drawable/btn_check_material_anim.xml / btn_radio_material_anim.xml
-     res/anim/btn_radio_to_on_mtrl_{dot_group,ring_outer,ring_outer_path}_animation.xml
-     res/anim/btn_radio_to_off_mtrl_*_animation.xml
-     res/anim/btn_checkbox_to_checked_{icon_null,box_outer_merged,box_inner_merged}_animation.xml
-     res/interpolator/btn_checkbox_*_interpolator_1.xml
-       pathData "M 0,0 c 0.33333333,0 0,1 1,1" → cubic-bezier(.3333, 0, 0, 1)
-     @android:interpolator/fast_out_slow_in → cubic-bezier(.4, 0, .2, 1)
+/* ══ 第 49 轮 · 视觉逐像素对齐（实现方案绕道，形状不再近似）══════════════
+   前几轮标注的「Web 近似」全部撤掉：不再用 stroke 描边近似勾、不再用
+   border-width 近似内孔、不再用拆分图层模拟 fillAlpha。
 
-   RadioButton off→on（498ms）
-     dot   scale 0 (166ms 静止) → 1.5 (16ms) → 1.0 (316ms)   ← 1.5 倍过冲
-     ring  scale 1 → 0.5 (166ms) → 0.9 (16ms) → 1.0 (316ms) ← 外环反向收缩
-     strokeWidth 2 → 18 (166ms) → 2 (16ms) → 2 (316ms)       ← 笔画脉冲
-   RadioButton on→off（499ms）
-     dot   1 → 1.4 (183ms) → 0 (16ms) → 0 (300ms)
-     ring  1 → 0.9 → 0.5 → 1.0；strokeWidth 2 → 18 → 2
-   CheckBox 勾选（500ms）
-     icon_null scale .2 → .18 (200ms) → .2 (300ms)，归一化 1 → .9 → 1「挤压回弹」
-     勾笔画 166ms 描出；方框填充 166ms 后 33ms 消退
-   CheckBox 取消（499ms）：呼吸 166+333ms；勾 166ms 收回
+   绕道方案：把 AOSP vector 的 **原始 pathData** 直接搬进 Web SVG，
+   用 CSS `d: path()` 做 morph —— AOSP 的 from/to 命令串本来就是为
+   pathData 插值设计的（已逐条校验一致），所以可逐像素插值。
+   group transform（icon_null translate(24,24) scale(.2) × check scale(7.5)
+   → 净 ×1.5 +24）在构建期烘焙进 pathData：仿射变换保持形状，
+   SVG 里不再需要嵌套 g，也绕开了 CSS transform-origin 的坐标系歧义。
 
-   Web 近似（如实标注）：AOSP 用 pathData morph 让勾从方框里长出来，
-   这里用等命令数 d 形变 + stroke-dashoffset 描出；视觉节奏一致，
-   不是逐像素的 path 插值。
-   ─────────────────────────────────────────────────────────────────────── */
+   真源：docs/reference/aosp-11.0.0_r48/（A8.1 逐字节一致）
+     drawable/btn_checkbox_{unchecked,checked}_mtrl.xml
+     drawable/btn_radio_{on,off}_mtrl.xml
+     anim/btn_checkbox_to_{checked,unchecked}_*_animation.xml
+     anim/btn_radio_to_{on,off}_mtrl_*_animation.xml
+     interpolator/btn_checkbox_*_interpolator_{0,1}.xml
 
-/* ---- RadioButton：内点 ---- */
-@keyframes md-avd-radio-in {
+   ── 真源时序（毫秒 → CSS 百分比）──────────────────────────────────
+   CheckBox 勾选 500ms
+     shape d : 200ms linear 静止(from==to) + 300ms interpolator_1 展开
+                → 0%/40% 静止，40%→100% 展开
+     shape α : 166ms 保持 0 + 33ms 线性 0→1 → 33.2%/39.8%
+     hole  d : 166ms interpolator_1 孔 14×14→0.05 → 33.2%
+     hole  α : 166ms 保持 1 + 33ms 1→0     → 33.2%/39.8%
+     breathe : 200ms .2→.18 + 300ms .18→.2 → 40%/100%（归一 1→.9→1）
+   CheckBox 取消 499ms
+     shape d : 166ms interpolator_1 收回 → 33.27%
+     shape α : 133ms 保持 1 + 33ms 1→0   → 26.65%/33.27%
+     hole  d : 166ms linear 静止 + 333ms interpolator_1 展开 → 33.27%/100%
+     hole  α : 133ms 保持 0 + 33ms 0→1   → 26.65%/33.27%
+     breathe : 166ms + 333ms              → 33.27%/100%
+   RadioButton off→on 498ms：dot 0→1.5→1、ring 1→.5→.9→1、stroke 2→18→2
+                on→off 499ms：dot 1→1.4→0、ring 1→.9→.5→1、stroke 2→18→2
+
+   interpolator_1 = pathData "M 0,0 c .33333333,0 0,1 1,1"
+                  → cubic-bezier(.3333, 0, 0, 1)
+   interpolator_0 = 线性；fast_out_slow_in = cubic-bezier(.4, 0, .2, 1)
+
+   多属性分别用**独立 animation**：CSS 单个 @keyframes 的
+   animation-timing-function 是逐段生效的，若把 d 与 opacity 写在同一个
+   keyframes，d 的插值会被 opacity 的中间帧切成多段、缓动失真。
+   拆开后每条属性各自拥有完整的插值区间，时序与真源严格一致。
+
+   Web 能力回退：CSS `d` morph 缺失时（Firefox/Safari 部分版本）不播 d
+   动画，形状直接落终态；opacity / transform / stroke-width 三段仍完整，
+   「功能不减少，只少形状渐变」——沿用项目一贯的渐进增强口径。
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ─────────────── RadioButton ─────────────── */
+@keyframes md-rb-dot-in {
   0%     { transform: scale(0);   opacity: 0; animation-timing-function: cubic-bezier(.4,0,.2,1); }
   33.33% { transform: scale(0);   opacity: 0; animation-timing-function: cubic-bezier(.4,0,.2,1); }
   36.55% { transform: scale(1.5); opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); }
   100%   { transform: scale(1);   opacity: 1; }
 }
-@keyframes md-avd-radio-out {
+@keyframes md-rb-dot-out {
   0%     { transform: scale(1);   opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); }
   36.67% { transform: scale(1.4); opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); }
   39.88% { transform: scale(0);   opacity: 0; }
   100%   { transform: scale(0);   opacity: 0; }
 }
-/* ---- RadioButton：外环缩放 ---- */
-@keyframes md-avd-radio-ring-in {
-  0%     { transform: scale(1);  animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  33.33% { transform: scale(.5); animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  36.55% { transform: scale(.9); animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  100%   { transform: scale(1); }
+@keyframes md-rb-ring-in {
+  0%     { transform: scale(1);  stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  33.33% { transform: scale(.5); stroke-width: 18; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.55% { transform: scale(.9); stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100%   { transform: scale(1);  stroke-width: 2; }
 }
-@keyframes md-avd-radio-ring-out {
-  0%     { transform: scale(1);  animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  36.67% { transform: scale(.9); animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  39.88% { transform: scale(.5); animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  100%   { transform: scale(1); }
+@keyframes md-rb-ring-out {
+  0%     { transform: scale(1);  stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.67% { transform: scale(.9); stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  39.88% { transform: scale(.5); stroke-width: 18; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100%   { transform: scale(1);  stroke-width: 2; }
 }
-/* ---- RadioButton：外环笔画粗细脉冲 ---- */
-@keyframes md-avd-radio-stroke-in {
-  0%     { stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  33.33% { stroke-width: 18; animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  36.55% { stroke-width: 2; }
-  100%   { stroke-width: 2; }
+.md-rb-ring, .md-rb-dot { transform-box: fill-box; transform-origin: center; }
+.md-rb-ring { fill: none; stroke: var(--md-rb-tint); }
+.md-rb-dot  { fill: var(--md-rb-tint); }
+.md-rb-ring.is-on  { animation: md-rb-ring-in  498ms both; }
+.md-rb-ring.is-off { animation: md-rb-ring-out 499ms both; }
+.md-rb-dot.is-on   { animation: md-rb-dot-in   498ms both; }
+.md-rb-dot.is-off  { animation: md-rb-dot-out  499ms both; }
+
+/* ─────────────── CheckBox · shape（check group） ─────────────── */
+@keyframes md-cb-shape-d-in {
+  0%   { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z"); animation-timing-function: linear; }      /* 200ms 静止 */
+  40%  { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z"); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  100% { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -7.5 -7.50002289 -7.5 -7.50002289 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 5.37886047 5.37902069 5.37886047 5.37902069 c 0 0 11.3788605 -11.3790207 11.3788605 -11.3790207 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -13.5 13.5000229 -13.5 13.5000229 Z"); }                                          /* 300ms 从折角展开 */
 }
-@keyframes md-avd-radio-stroke-out {
-  0%     { stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  36.67% { stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  39.88% { stroke-width: 18; animation-timing-function: cubic-bezier(.4,0,.2,1); }
-  100%   { stroke-width: 2; }
+@keyframes md-cb-shape-d-out {
+  0%     { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -7.5 -7.50002289 -7.5 -7.50002289 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 5.37886047 5.37902069 5.37886047 5.37902069 c 0 0 11.3788605 -11.3790207 11.3788605 -11.3790207 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -13.5 13.5000229 -13.5 13.5000229 Z"); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  33.27% { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 24 26.1375046 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z"); }                                        /* 166ms 收回 */
+  100%   { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 24 26.1375046 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z"); }
+}
+@keyframes md-cb-shape-op-in {
+  0%, 33.2%   { opacity: 0; animation-timing-function: linear; }
+  39.8%, 100% { opacity: 1; }
+}
+@keyframes md-cb-shape-op-out {
+  0%, 26.65%   { opacity: 1; animation-timing-function: linear; }
+  33.27%, 100% { opacity: 0; }
 }
 
-.md-avd-radio-dot { transform-box: fill-box; transform-origin: center; }
-/* <g> 用 view-box 坐标，避免 fill-box 在分组元素上的浏览器差异 */
-.md-avd-radio-ring { transform-box: view-box; transform-origin: 10px 10px; fill: none; }
+/* ─────────────── CheckBox · hole（box_dilate group） ─────────────── */
+@keyframes md-cb-hole-d-in {
+  0%     { d: path("M 13.5 13.5 l 21 0 c 0 0 0 0 0 0 l 0 21 c 0 0 0 0 0 0 l -21 0 c 0 0 0 0 0 0 l 0 -21 c 0 0 0 0 0 0 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  33.2%  { d: path("M 24 23.925 l 0 0 c 0.0414213562 0 0.075 0.0335786438 0.075 0.075 l 0 0 c 0 0.0414213562 -0.0335786438 0.075 -0.075 0.075 l 0 0 c -0.0414213562 0 -0.075 -0.0335786438 -0.075 -0.075 l 0 0 c 0 -0.0414213562 0.0335786438 -0.075 0.075 -0.075 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); }                                         /* 166ms 孔 14×14→0.05 */
+  100%   { d: path("M 24 23.925 l 0 0 c 0.0414213562 0 0.075 0.0335786438 0.075 0.075 l 0 0 c 0 0.0414213562 -0.0335786438 0.075 -0.075 0.075 l 0 0 c -0.0414213562 0 -0.075 -0.0335786438 -0.075 -0.075 l 0 0 c 0 -0.0414213562 0.0335786438 -0.075 0.075 -0.075 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); }
+}
+@keyframes md-cb-hole-d-out {
+  0%     { d: path("M 24 22.5 l 0 0 c 0.828427125 0 1.5 0.671572875 1.5 1.5 l 0 0 c 0 0.828427125 -0.671572875 1.5 -1.5 1.5 l 0 0 c -0.828427125 0 -1.5 -0.671572875 -1.5 -1.5 l 0 0 c 0 -0.828427125 0.671572875 -1.5 1.5 -1.5 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); animation-timing-function: linear; }
+  33.27% { d: path("M 24 22.5 l 0 0 c 0.828427125 0 1.5 0.671572875 1.5 1.5 l 0 0 c 0 0.828427125 -0.671572875 1.5 -1.5 1.5 l 0 0 c -0.828427125 0 -1.5 -0.671572875 -1.5 -1.5 l 0 0 c 0 -0.828427125 0.671572875 -1.5 1.5 -1.5 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); animation-timing-function: cubic-bezier(.3333,0,0,1); } /* 166ms 静止 */
+  100%   { d: path("M 13.5 13.5 l 21 0 c 0 0 0 0 0 0 l 0 21 c 0 0 0 0 0 0 l -21 0 c 0 0 0 0 0 0 l 0 -21 c 0 0 0 0 0 0 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); }                                        /* 333ms 孔展开 */
+}
+@keyframes md-cb-hole-op-in {
+  0%, 33.2%   { opacity: 1; animation-timing-function: linear; }
+  39.8%, 100% { opacity: 0; }
+}
+@keyframes md-cb-hole-op-out {
+  0%, 26.65%   { opacity: 0; animation-timing-function: linear; }
+  33.27%, 100% { opacity: 1; }
+}
 
-.md-avd-radio-dot.is-on   { animation: md-avd-radio-in       498ms both; }
-.md-avd-radio-dot.is-off  { animation: md-avd-radio-out      499ms both; }
-.md-avd-radio-ring.is-on  { animation: md-avd-radio-ring-in  498ms both; }
-.md-avd-radio-ring.is-off { animation: md-avd-radio-ring-out 499ms both; }
-.md-avd-radio-stroke.is-on  { animation: md-avd-radio-stroke-in  498ms both; }
-.md-avd-radio-stroke.is-off { animation: md-avd-radio-stroke-out 499ms both; }
-
-/* ---- CheckBox：整体挤压回弹（icon_null 0.2→0.18→0.2 归一化） ---- */
-@keyframes md-avd-check-breathe-in {
+/* ─────────────── CheckBox · 整体挤压回弹（icon_null .2→.18→.2） ─────────────── */
+@keyframes md-cb-breathe-in {
   0%   { transform: scale(1); animation-timing-function: cubic-bezier(.3333,0,0,1); }
   40%  { transform: scale(.9); animation-timing-function: cubic-bezier(.3333,0,0,1); }
   100% { transform: scale(1); }
 }
-@keyframes md-avd-check-breathe-out {
-  0%   { transform: scale(1); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+@keyframes md-cb-breathe-out {
+  0%     { transform: scale(1); animation-timing-function: cubic-bezier(.3333,0,0,1); }
   33.27% { transform: scale(.9); animation-timing-function: cubic-bezier(.3333,0,0,1); }
-  100% { transform: scale(1); }
+  100%   { transform: scale(1); }
 }
 
-/* ── 第 48 轮 · CheckBox「底版变粗成实心 + 对勾从折角生长」（真源逐值） ──────
-   真源：AOSP android-11.0.0_r48 / android-8.1.0_r1（6 份 morph 逐字节一致）
-     drawable/btn_checkbox_{unchecked,checked}_mtrl.xml
-     anim/btn_checkbox_to_checked_{box_outer_merged,box_inner_merged}_animation.xml
-     anim/btn_checkbox_to_unchecked_{box_inner_merged,check_path_merged}_animation.xml
+/* 两条 path 的 fill 同色：AOSP 整个 vector 套 @color/control_checkable_material，
+   state_checked 时 tint 立刻切到 colorControlActivated（动画全程是目标态颜色）。
+   勾是 **反向子路径挖空**，露出控件后面的表面色 —— 不是 onPrimary 白勾。 */
+.md-cb-shape, .md-cb-hole { fill: var(--md-cb-tint); }
+.md-cb-breathe { transform-box: view-box; transform-origin: 24px 24px; }
 
-   unchecked → checked（总 500ms）
-     box_inner_merged  pathData 166ms：内孔 14×14 → 0.05 圆点  ←「边框向内变粗」
-                       fillAlpha 166ms 保持 1 → 33ms 1→0
-     box_outer_merged  fillAlpha 166ms 保持 0 → 33ms 0→1       ←「变成实心」
-                       pathData 200ms linear 静止（勾仅折角处一个小点）
-                                300ms 展开成完整对勾（interpolator_1）
-     icon_null         scale .2→.18 (200ms) →.2 (300ms)
-   checked → unchecked（总 499ms）
-     check_path_merged pathData 166ms：完整勾 → 折角处小点   ←「收回折角」
-                       fillAlpha 133ms 保持 1 → 33ms 1→0
-     box_inner_merged  pathData 166ms linear 静止 → 333ms 孔展开回 14×14
-                       fillAlpha 133ms 保持 0 → 33ms 0→1
-     icon_null         scale 166ms + 333ms
-
-   勾的折角在真源 pathData 的 `M -2.0,5.00001525879`：
-     unchecked 态两臂长度仅 1.42 / 0.009 / 0.023（几乎全在折角），
-     checked 态短臂 -5,-5、长臂 7.586,-7.586 → 从折角向两侧生长。
-   自定义插值器 interpolator_1 = pathData "M 0,0 c .33333,0 0,1 1,1"
-     → cubic-bezier(.3333, 0, 0, 1)；interpolator_0 为线性。
-
-   Web 近似（如实标注）：AOSP 用单一 fill path 的反向子路径挖出勾形
-   （勾露出的是卡片底色）。这里拆成「实心层 + 勾 stroke 层」，以保留 MDC
-   1.4.0 的 onPrimary 勾色语义；几何比例（短臂:长臂 ≈ 1:2.08，真源 5:10.7）
-   与全部时序逐值对齐，不是逐像素的 pathData 插值。
-   ─────────────────────────────────────────────────────────────────────── */
-
-/* 实心层：对应 box_outer_merged 的 fillAlpha 0→1 / 1→0 */
-@keyframes md-cb-fill-in {
-  0%, 33.2%   { opacity: 0; }                     /* 166ms 保持 0 */
-  39.8%, 100% { opacity: 1; }                     /* 33ms 线性升到 1 */
+.md-cb-shape.is-on {
+  animation: md-cb-shape-d-in 500ms both, md-cb-shape-op-in 500ms both;
 }
-@keyframes md-cb-fill-out {
-  0%, 26.65%  { opacity: 1; }                     /* 133ms 保持 1 */
-  33.27%,100% { opacity: 0; }                     /* 33ms 降到 0 */
+.md-cb-shape.is-off {
+  animation: md-cb-shape-d-out 499ms both, md-cb-shape-op-out 499ms both;
 }
-
-/* 空心层：内孔 14×14 → 0.05 = border-width 2 → 9（18px 方框填满一半） */
-@keyframes md-cb-hole-in {
-  0%          { border-width: 2px; border-color: var(--md-cb-idle); opacity: 1; }
-  33.2%       { border-width: 9px; border-color: var(--md-cb-accent); opacity: 1; }
-  39.8%, 100% { border-width: 9px; border-color: var(--md-cb-accent); opacity: 0; }
+.md-cb-hole.is-on {
+  animation: md-cb-hole-d-in 500ms both, md-cb-hole-op-in 500ms both;
 }
-@keyframes md-cb-hole-out {
-  0%, 26.65%  { border-width: 9px; border-color: var(--md-cb-accent); opacity: 0; }
-  33.27%      { border-width: 9px; border-color: var(--md-cb-accent); opacity: 1;
-                animation-timing-function: linear; }
-  66.53%      { border-width: 9px; border-color: var(--md-cb-accent); opacity: 1;
-                animation-timing-function: cubic-bezier(.3333,0,0,1); }  /* 166ms 静止 */
-  100%        { border-width: 2px; border-color: var(--md-cb-idle); opacity: 1; } /* 333ms 孔展开 */
+.md-cb-hole.is-off {
+  animation: md-cb-hole-d-out 499ms both, md-cb-hole-op-out 499ms both;
 }
+.md-cb-breathe.is-on  { animation: md-cb-breathe-in  500ms both; }
+.md-cb-breathe.is-off { animation: md-cb-breathe-out 499ms both; }
 
-/* 勾两臂：M 点都在折角 (7.2,12.6)，dashoffset 从折角开始描出 → 「从折角生长」 */
-@keyframes md-cb-arm-in {
-  0%, 40% { stroke-dashoffset: var(--md-cb-arm-len);
-            animation-timing-function: cubic-bezier(.3333,0,0,1); }  /* 200ms 静止 */
-  100%    { stroke-dashoffset: 0; }                                   /* 300ms 展开 */
-}
-@keyframes md-cb-arm-out {
-  0%          { stroke-dashoffset: 0;
-                animation-timing-function: cubic-bezier(.3333,0,0,1); }
-  33.27%,100% { stroke-dashoffset: var(--md-cb-arm-len); }           /* 166ms 收回折角 */
-}
+/* 初渲染静态（Android 初始态不播动画）：d / opacity 直接落终态 */
+.is-init-on.md-cb-shape  { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -7.5 -7.50002289 -7.5 -7.50002289 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 5.37886047 5.37902069 5.37886047 5.37902069 c 0 0 11.3788605 -11.3790207 11.3788605 -11.3790207 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -13.5 13.5000229 -13.5 13.5000229 Z");    opacity: 1; }
+.is-init-off.md-cb-shape { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 24 26.1375046 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z");   opacity: 0; }
+.is-init-on.md-cb-hole   { d: path("M 24 23.925 l 0 0 c 0.0414213562 0 0.075 0.0335786438 0.075 0.075 l 0 0 c 0 0.0414213562 -0.0335786438 0.075 -0.075 0.075 l 0 0 c -0.0414213562 0 -0.075 -0.0335786438 -0.075 -0.075 l 0 0 c 0 -0.0414213562 0.0335786438 -0.075 0.075 -0.075 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z");     opacity: 0; }
+.is-init-off.md-cb-hole  { d: path("M 13.5 13.5 l 21 0 c 0 0 0 0 0 0 l 0 21 c 0 0 0 0 0 0 l -21 0 c 0 0 0 0 0 0 l 0 -21 c 0 0 0 0 0 0 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z");    opacity: 1; }
+.is-init-on.md-rb-dot    { transform: scale(1); opacity: 1; }
+.is-init-off.md-rb-dot   { transform: scale(0); opacity: 0; }
 
-.md-avd-check-box { transform-box: fill-box; transform-origin: center; }
-.md-avd-check-box.is-on  { animation: md-avd-check-breathe-in  500ms both; }
-.md-avd-check-box.is-off { animation: md-avd-check-breathe-out 499ms both; }
-
-.md-cb-hole, .md-cb-fill {
-  position: absolute; inset: 0; border-radius: 2px;
-  box-sizing: border-box;                 /* 关键：border 变粗不撑大元素 */
-}
-.md-cb-hole { border-style: solid; background: transparent; }
-.md-cb-fill { background-color: var(--md-cb-accent); }
-
-.md-cb-arm {
-  fill: none; stroke: var(--md-cb-check-fg); stroke-width: 2.2;
-  stroke-linecap: round; stroke-linejoin: round;
-}
-
-.md-cb-fill.is-on  { animation: md-cb-fill-in  500ms both; }
-.md-cb-fill.is-off { animation: md-cb-fill-out 499ms both; }
-.md-cb-hole.is-on  { animation: md-cb-hole-in  500ms both; }
-.md-cb-hole.is-off { animation: md-cb-hole-out 499ms both; }
-.md-cb-arm.is-on   { animation: md-cb-arm-in   500ms both; }
-.md-cb-arm.is-off  { animation: md-cb-arm-out  499ms both; }
-
-/* 初渲染静态（Android 初始态不播动画） */
-.is-init-on.md-cb-fill  { opacity: 1; }
-.is-init-off.md-cb-fill { opacity: 0; }
-.is-init-on.md-cb-hole  { opacity: 0; border-width: 9px; border-color: var(--md-cb-accent); }
-.is-init-off.md-cb-hole { opacity: 1; border-width: 2px; border-color: var(--md-cb-idle); }
-.is-init-on.md-cb-arm   { stroke-dashoffset: 0; }
-.is-init-off.md-cb-arm  { stroke-dashoffset: var(--md-cb-arm-len); }
-
-.is-init-on.md-avd-radio-dot { opacity: 1; }
-.is-init-off.md-avd-radio-dot { opacity: 0; }
-.is-init-on.md-avd-radio-dot { transform: scale(1); }
-.is-init-off.md-avd-radio-dot { transform: scale(0); }
+/* CSS `d` morph 能力缺失：形状直接落终态，其余三段动画照常 */
+[data-css-d-morph="false"] .md-cb-shape.is-on  { animation: md-cb-shape-op-in  500ms both; d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -7.5 -7.50002289 -7.5 -7.50002289 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 5.37886047 5.37902069 5.37886047 5.37902069 c 0 0 11.3788605 -11.3790207 11.3788605 -11.3790207 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -13.5 13.5000229 -13.5 13.5000229 Z"); }
+[data-css-d-morph="false"] .md-cb-shape.is-off { animation: md-cb-shape-op-out 499ms both; d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 24 26.1375046 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z"); }
+[data-css-d-morph="false"] .md-cb-hole.is-on   { animation: md-cb-hole-op-in   500ms both; d: path("M 24 23.925 l 0 0 c 0.0414213562 0 0.075 0.0335786438 0.075 0.075 l 0 0 c 0 0.0414213562 -0.0335786438 0.075 -0.075 0.075 l 0 0 c -0.0414213562 0 -0.075 -0.0335786438 -0.075 -0.075 l 0 0 c 0 -0.0414213562 0.0335786438 -0.075 0.075 -0.075 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); }
+[data-css-d-morph="false"] .md-cb-hole.is-off  { animation: md-cb-hole-op-out  499ms both; d: path("M 13.5 13.5 l 21 0 c 0 0 0 0 0 0 l 0 21 c 0 0 0 0 0 0 l -21 0 c 0 0 0 0 0 0 l 0 -21 c 0 0 0 0 0 0 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z"); }
 
 /* Switch 轨道 —— AOSP switch_track_material 的 shape 形变（方角→胶囊）。 */
 @keyframes md-avd-track-in {
@@ -374,19 +348,16 @@
 
 /* reduced-motion：动画收敛，语义与状态不丢 */
 @media (prefers-reduced-motion: reduce) {
-  .md-avd-radio-dot, .md-avd-radio-ring, .md-avd-radio-stroke,
-  .md-avd-check-box, .md-cb-fill, .md-cb-hole, .md-cb-arm,
-  .md-avd-track { animation: none !important; }
-  /* 动画关掉后显式落终态，避免回到默认样式出现「半新半旧」 */
-  .md-cb-fill.is-on,  .md-cb-fill.is-init-on  { opacity: 1 !important; }
-  .md-cb-fill.is-off, .md-cb-fill.is-init-off { opacity: 0 !important; }
-  .md-cb-hole.is-on,  .md-cb-hole.is-init-on  { opacity: 0 !important; border-width: 9px !important; }
-  .md-cb-hole.is-off, .md-cb-hole.is-init-off { opacity: 1 !important; border-width: 2px !important; }
-  .md-cb-arm.is-on,  .md-cb-arm.is-init-on  { stroke-dashoffset: 0 !important; }
-  .md-cb-arm.is-off, .md-cb-arm.is-init-off { stroke-dashoffset: var(--md-cb-arm-len) !important; }
-  .md-avd-radio-dot.is-off { opacity: 0 !important; transform: scale(0) !important; }
-  .md-avd-radio-dot.is-on  { opacity: 1 !important; transform: scale(1) !important; }
-  .md-avd-radio-stroke { stroke-width: 2 !important; }
+  .md-cb-shape, .md-cb-hole, .md-cb-breathe,
+  .md-rb-dot, .md-rb-ring, .md-avd-track { animation: none !important; }
+  /* 动画关掉后必须显式落终态（含 d），否则会回到组件 attribute 的初态 */
+  .md-cb-shape.is-on,  .md-cb-shape.is-init-on  { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 21 31.5000229 c 0 0 -7.5 -7.50002289 -7.5 -7.50002289 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 5.37886047 5.37902069 5.37886047 5.37902069 c 0 0 11.3788605 -11.3790207 11.3788605 -11.3790207 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -13.5 13.5000229 -13.5 13.5000229 Z") !important;  opacity: 1 !important; }
+  .md-cb-shape.is-off, .md-cb-shape.is-init-off { d: path("M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z M 24 26.1375046 c 0 0 -2.13512421 -2.1023941 -2.13512421 -2.1023941 c 0 0 2.12113953 -2.12113953 2.12113953 -2.12113953 c 0 0 0.0139846802 -0.0186080933 0.0139846802 -0.0186080933 c 0 0 0.0351104736 -0.0352706909 0.0351104736 -0.0352706909 c 0 0 2.12113953 2.12113953 2.12113953 2.12113953 c 0 0 -2.15625 2.15627289 -2.15625 2.15627289 Z") !important;  opacity: 0 !important; }
+  .md-cb-hole.is-on,   .md-cb-hole.is-init-on   { d: path("M 24 23.925 l 0 0 c 0.0414213562 0 0.075 0.0335786438 0.075 0.075 l 0 0 c 0 0.0414213562 -0.0335786438 0.075 -0.075 0.075 l 0 0 c -0.0414213562 0 -0.075 -0.0335786438 -0.075 -0.075 l 0 0 c 0 -0.0414213562 0.0335786438 -0.075 0.075 -0.075 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z") !important;  opacity: 0 !important; }
+  .md-cb-hole.is-off,  .md-cb-hole.is-init-off  { d: path("M 13.5 13.5 l 21 0 c 0 0 0 0 0 0 l 0 21 c 0 0 0 0 0 0 l -21 0 c 0 0 0 0 0 0 l 0 -21 c 0 0 0 0 0 0 Z M 34.5 10.5 c 0 0 -21 0 -21 0 c -1.65673828 0 -3 1.34326172 -3 3 c 0 0 0 21 0 21 c 0 1.65673828 1.34326172 3 3 3 c 0 0 21 0 21 0 c 1.65673828 0 3 -1.34326172 3 -3 c 0 0 0 -21 0 -21 c 0 -1.65673828 -1.34326172 -3 -3 -3 c 0 0 0 0 0 0 Z") !important;  opacity: 1 !important; }
+  .md-rb-dot.is-off, .md-rb-dot.is-init-off { opacity: 0 !important; transform: scale(0) !important; }
+  .md-rb-dot.is-on,  .md-rb-dot.is-init-on  { opacity: 1 !important; transform: scale(1) !important; }
+  .md-rb-ring { stroke-width: 2 !important; transform: scale(1) !important; }
 }
 
 
@@ -531,13 +502,10 @@
 }
 
 /* ⑦ 能力回退：CSS `d` 形变不可用时关掉 CSS 动画，交给组件里的 SMIL <animate>。 */
-[data-css-d-morph="false"] .md-avd-track,
-[data-css-d-morph="false"] .md-avd-radio-dot,
-[data-css-d-morph="false"] .md-avd-radio-ring {
-  animation: none !important;
-}
-/* CheckBox 第 48 轮起不再依赖 CSS d morph（勾用 stroke-dashoffset），
-   无 d-morph 能力的浏览器仍可完整播放实心化与折角生长动画。 */
+/* 第 49 轮：CSS `d` morph 只影响 CheckBox 两条 shape 的形状渐变，
+   opacity / transform / stroke-width 三段不依赖它。Switch 轨道的 d morph
+   仍按原口径在这里收敛；RadioButton 完全不用 d，不受影响。 */
+[data-css-d-morph="false"] .md-avd-track { animation: none !important; }
 
 /* ⑧ 排版与系统偏好收敛：全部交给浏览器，不写 JS 分支。 */
 h1, h2, h3 { text-wrap: balance; }

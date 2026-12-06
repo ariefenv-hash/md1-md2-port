@@ -1,0 +1,949 @@
+{
+  "url": "http://127.0.0.1:5301/md1-md2-port/",
+  "checks": [
+    {
+      "k": "md1/light 有可用勾选/未勾选样本",
+      "ok": true,
+      "x": {
+        "onIdx": 0,
+        "offIdx": 1
+      }
+    },
+    {
+      "k": "md1/light 勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md1/light 未勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md1/light 勾选态为实心（内部前景 > 45%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.878,
+        "innerFg": 172,
+        "innerBg": 24
+      }
+    },
+    {
+      "k": "md1/light 未勾选态为空心（内部背景 > 60%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.071,
+        "innerFg": 14,
+        "innerBg": 182
+      }
+    },
+    {
+      "k": "md1/light 勾挖空露出表面色（内部有背景像素）",
+      "ok": true,
+      "x": {
+        "innerBg": 24,
+        "bg": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md1/light 前景色与 vector tint 一致",
+      "ok": true,
+      "x": {
+        "tint": "rgb(0, 150, 136)",
+        "rgb": [
+          0,
+          150,
+          136
+        ],
+        "fgPx": [
+          0,
+          150,
+          136,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md1/light 选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md1/light 选中态内点可见",
+      "ok": true,
+      "x": {
+        "center": [
+          0,
+          150,
+          136,
+          255
+        ],
+        "bg": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md1/light 未选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md1/light 未选中态中心为空（内点 scale 0）",
+      "ok": true,
+      "x": {
+        "center": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "bg": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md1/dark 有可用勾选/未勾选样本",
+      "ok": true,
+      "x": {
+        "onIdx": 0,
+        "offIdx": 1
+      }
+    },
+    {
+      "k": "md1/dark 勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md1/dark 未勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md1/dark 勾选态为实心（内部前景 > 45%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.878,
+        "innerFg": 172,
+        "innerBg": 24
+      }
+    },
+    {
+      "k": "md1/dark 未勾选态为空心（内部背景 > 60%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.071,
+        "innerFg": 14,
+        "innerBg": 182
+      }
+    },
+    {
+      "k": "md1/dark 勾挖空露出表面色（内部有背景像素）",
+      "ok": true,
+      "x": {
+        "innerBg": 24,
+        "bg": [
+          66,
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "k": "md1/dark 前景色与 vector tint 一致",
+      "ok": true,
+      "x": {
+        "tint": "rgb(128, 203, 196)",
+        "rgb": [
+          128,
+          203,
+          196
+        ],
+        "fgPx": [
+          128,
+          203,
+          196,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md1/dark 选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md1/dark 选中态内点可见",
+      "ok": true,
+      "x": {
+        "center": [
+          128,
+          203,
+          196,
+          255
+        ],
+        "bg": [
+          66,
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "k": "md1/dark 未选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md1/dark 未选中态中心为空（内点 scale 0）",
+      "ok": true,
+      "x": {
+        "center": [
+          66,
+          66,
+          66,
+          255
+        ],
+        "bg": [
+          66,
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "k": "md2/light 有可用勾选/未勾选样本",
+      "ok": true,
+      "x": {
+        "onIdx": 0,
+        "offIdx": 1
+      }
+    },
+    {
+      "k": "md2/light 勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md2/light 未勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md2/light 勾选态为实心（内部前景 > 45%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.878,
+        "innerFg": 172,
+        "innerBg": 24
+      }
+    },
+    {
+      "k": "md2/light 未勾选态为空心（内部背景 > 60%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.071,
+        "innerFg": 14,
+        "innerBg": 182
+      }
+    },
+    {
+      "k": "md2/light 勾挖空露出表面色（内部有背景像素）",
+      "ok": true,
+      "x": {
+        "innerBg": 24,
+        "bg": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md2/light 前景色与 vector tint 一致",
+      "ok": true,
+      "x": {
+        "tint": "rgb(98, 0, 238)",
+        "rgb": [
+          98,
+          0,
+          238
+        ],
+        "fgPx": [
+          98,
+          0,
+          238,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md2/light 选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md2/light 选中态内点可见",
+      "ok": true,
+      "x": {
+        "center": [
+          98,
+          0,
+          238,
+          255
+        ],
+        "bg": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md2/light 未选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md2/light 未选中态中心为空（内点 scale 0）",
+      "ok": true,
+      "x": {
+        "center": [
+          255,
+          255,
+          255,
+          255
+        ],
+        "bg": [
+          255,
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md2/dark 有可用勾选/未勾选样本",
+      "ok": true,
+      "x": {
+        "onIdx": 0,
+        "offIdx": 1
+      }
+    },
+    {
+      "k": "md2/dark 勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md2/dark 未勾选态方框 bbox ≈ 18px",
+      "ok": true,
+      "x": {
+        "bw": 18,
+        "bh": 18
+      }
+    },
+    {
+      "k": "md2/dark 勾选态为实心（内部前景 > 45%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.878,
+        "innerFg": 172,
+        "innerBg": 24
+      }
+    },
+    {
+      "k": "md2/dark 未勾选态为空心（内部背景 > 60%）",
+      "ok": true,
+      "x": {
+        "ratio": 0.071,
+        "innerFg": 14,
+        "innerBg": 182
+      }
+    },
+    {
+      "k": "md2/dark 勾挖空露出表面色（内部有背景像素）",
+      "ok": true,
+      "x": {
+        "innerBg": 24,
+        "bg": [
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "k": "md2/dark 前景色与 vector tint 一致",
+      "ok": true,
+      "x": {
+        "tint": "rgb(186, 134, 252)",
+        "rgb": [
+          186,
+          134,
+          252
+        ],
+        "fgPx": [
+          186,
+          134,
+          252,
+          255
+        ]
+      }
+    },
+    {
+      "k": "md2/dark 选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md2/dark 选中态内点可见",
+      "ok": true,
+      "x": {
+        "center": [
+          186,
+          134,
+          252,
+          255
+        ],
+        "bg": [
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "k": "md2/dark 未选中态环外径 ≈ 20px",
+      "ok": true,
+      "x": {
+        "bw": 20,
+        "bh": 20
+      }
+    },
+    {
+      "k": "md2/dark 未选中态中心为空（内点 scale 0）",
+      "ok": true,
+      "x": {
+        "center": [
+          30,
+          30,
+          30,
+          255
+        ],
+        "bg": [
+          30,
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "k": "zero-pageerrors",
+      "ok": true,
+      "x": []
+    }
+  ],
+  "samples": [
+    {
+      "label": "md1/light/checkbox-on",
+      "w": 40,
+      "h": 41,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 300,
+      "bbox": [
+        11,
+        12,
+        28,
+        29
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 172,
+      "innerBg": 24,
+      "innerRatio": 0.878,
+      "center": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "label": "md1/light/checkbox-off",
+      "w": 40,
+      "h": 41,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 128,
+      "bbox": [
+        11,
+        12,
+        28,
+        29
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 14,
+      "innerBg": 182,
+      "innerRatio": 0.071,
+      "center": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "label": "md1/light/radio-on",
+      "w": 41,
+      "h": 41,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 230,
+      "bbox": [
+        11,
+        11,
+        30,
+        30
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 112,
+      "innerBg": 84,
+      "innerRatio": 0.571,
+      "center": [
+        0,
+        150,
+        136,
+        255
+      ]
+    },
+    {
+      "label": "md1/light/radio-off",
+      "w": 41,
+      "h": 41,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 136,
+      "bbox": [
+        11,
+        11,
+        30,
+        30
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 20,
+      "innerBg": 176,
+      "innerRatio": 0.102,
+      "center": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "label": "md1/dark/checkbox-on",
+      "w": 40,
+      "h": 41,
+      "bg": [
+        66,
+        66,
+        66
+      ],
+      "fg": 300,
+      "bbox": [
+        11,
+        12,
+        28,
+        29
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 172,
+      "innerBg": 24,
+      "innerRatio": 0.878,
+      "center": [
+        66,
+        66,
+        66,
+        255
+      ]
+    },
+    {
+      "label": "md1/dark/checkbox-off",
+      "w": 40,
+      "h": 41,
+      "bg": [
+        66,
+        66,
+        66
+      ],
+      "fg": 128,
+      "bbox": [
+        11,
+        12,
+        28,
+        29
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 14,
+      "innerBg": 182,
+      "innerRatio": 0.071,
+      "center": [
+        66,
+        66,
+        66,
+        255
+      ]
+    },
+    {
+      "label": "md1/dark/radio-on",
+      "w": 41,
+      "h": 41,
+      "bg": [
+        66,
+        66,
+        66
+      ],
+      "fg": 218,
+      "bbox": [
+        11,
+        11,
+        30,
+        30
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 108,
+      "innerBg": 88,
+      "innerRatio": 0.551,
+      "center": [
+        128,
+        203,
+        196,
+        255
+      ]
+    },
+    {
+      "label": "md1/dark/radio-off",
+      "w": 41,
+      "h": 41,
+      "bg": [
+        66,
+        66,
+        66
+      ],
+      "fg": 135,
+      "bbox": [
+        11,
+        11,
+        30,
+        30
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 20,
+      "innerBg": 176,
+      "innerRatio": 0.102,
+      "center": [
+        66,
+        66,
+        66,
+        255
+      ]
+    },
+    {
+      "label": "md2/light/checkbox-on",
+      "w": 48,
+      "h": 49,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 300,
+      "bbox": [
+        15,
+        16,
+        32,
+        33
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 172,
+      "innerBg": 24,
+      "innerRatio": 0.878,
+      "center": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "label": "md2/light/checkbox-off",
+      "w": 48,
+      "h": 49,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 128,
+      "bbox": [
+        15,
+        16,
+        32,
+        33
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 14,
+      "innerBg": 182,
+      "innerRatio": 0.071,
+      "center": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "label": "md2/light/radio-on",
+      "w": 49,
+      "h": 49,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 227,
+      "bbox": [
+        15,
+        15,
+        34,
+        34
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 109,
+      "innerBg": 87,
+      "innerRatio": 0.556,
+      "center": [
+        98,
+        0,
+        238,
+        255
+      ]
+    },
+    {
+      "label": "md2/light/radio-off",
+      "w": 49,
+      "h": 49,
+      "bg": [
+        255,
+        255,
+        255
+      ],
+      "fg": 142,
+      "bbox": [
+        15,
+        15,
+        34,
+        34
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 24,
+      "innerBg": 172,
+      "innerRatio": 0.122,
+      "center": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "label": "md2/dark/checkbox-on",
+      "w": 48,
+      "h": 49,
+      "bg": [
+        30,
+        30,
+        30
+      ],
+      "fg": 300,
+      "bbox": [
+        15,
+        16,
+        32,
+        33
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 172,
+      "innerBg": 24,
+      "innerRatio": 0.878,
+      "center": [
+        30,
+        30,
+        30,
+        255
+      ]
+    },
+    {
+      "label": "md2/dark/checkbox-off",
+      "w": 48,
+      "h": 49,
+      "bg": [
+        30,
+        30,
+        30
+      ],
+      "fg": 128,
+      "bbox": [
+        15,
+        16,
+        32,
+        33
+      ],
+      "bw": 18,
+      "bh": 18,
+      "innerFg": 14,
+      "innerBg": 182,
+      "innerRatio": 0.071,
+      "center": [
+        30,
+        30,
+        30,
+        255
+      ]
+    },
+    {
+      "label": "md2/dark/radio-on",
+      "w": 49,
+      "h": 49,
+      "bg": [
+        30,
+        30,
+        30
+      ],
+      "fg": 230,
+      "bbox": [
+        15,
+        15,
+        34,
+        34
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 112,
+      "innerBg": 84,
+      "innerRatio": 0.571,
+      "center": [
+        186,
+        134,
+        252,
+        255
+      ]
+    },
+    {
+      "label": "md2/dark/radio-off",
+      "w": 49,
+      "h": 49,
+      "bg": [
+        30,
+        30,
+        30
+      ],
+      "fg": 135,
+      "bbox": [
+        15,
+        15,
+        34,
+        34
+      ],
+      "bw": 20,
+      "bh": 20,
+      "innerFg": 20,
+      "innerBg": 176,
+      "innerRatio": 0.102,
+      "center": [
+        30,
+        30,
+        30,
+        255
+      ]
+    }
+  ],
+  "errors": []
+}

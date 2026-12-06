@@ -5,15 +5,15 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 import { resolveElevatedSurfaceColor } from '../../aosp/tokens';
 import { CSS_D_MORPH_SUPPORTED, SMIL_SUPPORTED } from '../../aosp/webCaps';
 import { RippleLayer, useMaterialRipple } from './Ripple';
+import { AVD_PATHS } from '../../aosp/avdPaths';
 
 /**
  * CheckBox（第 47 / 48 轮）：
  * - MD1: Widget.Material.CompoundButton.CheckBox (40dp ripple halo, 2dp corner)
  * - MD2: Widget.MaterialComponents.CompoundButton.CheckBox (48dp touch target, colorPrimary)
- * - 动画真源 AOSP btn_check_material_anim.xml（A8.1 与 A11 逐字节一致）：
- *     底版内孔收缩变粗 → 实心化（166+33ms），对勾从折角生长（200+300ms），
- *     整体挤压回弹 1→.9→1（200+300ms）；取消为 499ms 反向。
- *   详见 docs/AUDIT-R48.md 与 docs/reference/aosp-11.0.0_r48/。
+ * - 第 49 轮：原样渲染 AOSP vector 的 pathData + CSS `d` morph，
+ *     形状逐像素一致（不再用 stroke / border 近似）；勾是反向子路径挖空，
+ *     露出表面色。详见 docs/AUDIT-R49.md。
  */
 export const MaterialCheckBox: React.FC<{
   checked: boolean;
@@ -24,15 +24,20 @@ export const MaterialCheckBox: React.FC<{
   const { generation, tokens } = useMaterialTheme();
   const { ripples, triggerRipple } = useMaterialRipple(disabled);
   const accent = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
-  const checkFg = generation === 'md1' ? tokens.colors.colorOnSecondary : tokens.colors.colorOnPrimary;
   const haloSize = generation === 'md1' ? 40 : 48;
 
-  // 第 47 轮：接入 AOSP animated-selector 的真版 AVD 动画。
   // 初渲染保持静态（Android 初始态不播动画），交互后才挂 is-on / is-off。
   const [interacted, setInteracted] = useState(false);
   const animCls = interacted
     ? checked ? 'is-on' : 'is-off'
     : checked ? 'is-init-on' : 'is-init-off';
+
+  // AOSP vector 整体 tint = @color/control_checkable_material：
+  // state_checked 立刻切到 colorControlActivated，动画全程用「目标态」颜色。
+  // 勾是反向子路径挖空，露出控件后面的表面色（不是 onPrimary 白勾）。
+  const tint = disabled
+    ? tokens.colors.textColorDisabled
+    : checked ? accent : tokens.colors.colorControlNormal;
 
   return (
     <label
@@ -51,49 +56,31 @@ export const MaterialCheckBox: React.FC<{
           triggerRipple(e);
           if (!disabled) { setInteracted(true); onChange(!checked); }
         }}
-        style={{ width: haloSize, height: haloSize }}
+        style={{ width: haloSize, height: haloSize, '--md-cb-tint': tint } as React.CSSProperties}
         className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 cursor-pointer disabled:cursor-not-allowed"
       >
         <RippleLayer ripples={ripples} color={checked ? accent : tokens.colors.colorControlNormal} opacity={0.2} />
-        {/* 第 48 轮：按 AOSP 三层 morph 重建（真源 docs/reference/aosp-11.0.0_r48/）
-             ① md-cb-hole  = box_inner_merged：内孔 14×14 → 0.05（166ms）＝边框变粗成实心
-             ② md-cb-fill  = box_outer_merged.fillAlpha：166ms 后 33ms 内 0→1
-             ③ md-cb-arm   = box_outer_merged.pathData：200ms 静止 → 300ms 从折角展开
-            两臂 M 点同为折角 (7.2,12.6)，dashoffset 从折角起描 → 「对勾从折角处生长」。
-            短臂:长臂 = 5.4:11 ≈ 1:2.04，真源 5:10.7 ≈ 1:2.14。 */}
-        <span
-          className={`relative z-10 flex items-center justify-center md-avd-check-box ${animCls}`}
-          style={{
-            width: 18,
-            height: 18,
-            color: checkFg,
-            '--md-cb-accent': disabled ? tokens.colors.textColorDisabled : accent,
-            '--md-cb-idle': disabled ? tokens.colors.textColorDisabled : tokens.colors.colorControlNormal,
-            '--md-cb-check-fg': checkFg,
-          } as React.CSSProperties}
+        {/* 第 49 轮：AOSP 原始 pathData 直接渲染（48 viewport，drawable 32dp→32px，方框 18px）。
+            shape = check group 的 box_outer_merged / check_path_merged，
+            hole  = box_dilate group 的 box_inner_merged。
+            两条都是「外框 + 反向子路径」，fill-rule 默认 nonzero：
+              unchecked → hole 可见（14×14 内孔 = 空心细框），shape 隐藏
+              checked   → shape 可见（实心框挖出勾），hole 隐藏
+            CSS `d` 对真源 from/to 做逐像素 morph，opacity 对应 fillAlpha。 */}
+        <svg
+          data-web-native="avd-check"
+          viewBox="0 0 48 48"
+          width="32"
+          height="32"
+          aria-hidden="true"
+          className="relative z-10"
+          style={{ display: 'block' }}
         >
-          <span className={`md-cb-hole ${animCls}`} />
-          <span className={`md-cb-fill ${animCls}`} />
-          <svg
-            data-web-native="avd-check"
-            viewBox="0 0 18 18"
-            width="18"
-            height="18"
-            aria-hidden="true"
-            style={{ display: 'block', position: 'relative', zIndex: 1 }}
-          >
-            <path
-              className={`md-cb-arm md-cb-arm-short ${animCls}`}
-              d="M7.2 12.6 L3.4 9"
-              style={{ '--md-cb-arm-len': '5.4' } as React.CSSProperties}
-            />
-            <path
-              className={`md-cb-arm md-cb-arm-long ${animCls}`}
-              d="M7.2 12.6 L14.6 4.6"
-              style={{ '--md-cb-arm-len': '11' } as React.CSSProperties}
-            />
-          </svg>
-        </span>
+          <g className={`md-cb-breathe ${animCls}`}>
+            <path className={`md-cb-shape ${animCls}`} d={AVD_PATHS.cbUncheckedOuter} />
+            <path className={`md-cb-hole ${animCls}`} d={AVD_PATHS.cbUncheckedInner} />
+          </g>
+        </svg>
       </button>
       {label && (
         <span style={{ fontSize: `${tokens.typography.body2.fontSizePx}px` }}>{label}</span>
@@ -103,12 +90,14 @@ export const MaterialCheckBox: React.FC<{
 };
 
 /**
- * RadioButton（第 47 轮）：接回 AOSP btn_radio_material_anim 的弹性 AVD。
- * 真源 android-11.0.0_r48 / android-8.1.0_r1（两者逐字节一致）：
- *   off→on 498ms：内点 0 → 1.5 过冲(16ms) → 1.0(316ms)，
- *                 外环 1 → 0.5 → 0.9 → 1，笔画 2 → 18 → 2；
- *   on→off 499ms：内点 1 → 1.4 → 0，外环与笔画反向联动。
- * 这就是二代里「更有张力」的那一版：弹性过冲 + 外环反向收缩 + 长尾回弹。
+ * RadioButton（第 49 轮）：原样渲染 AOSP btn_radio_{on,off}_mtrl.xml。
+ * viewport 32×32 → SVG 32px，环半径 9 + stroke 2 = 外径 20px，
+ * 内点半径 5 = 直径 10px，与 MDC 口径一致。
+ * ring_outer 与 dot_group 在真源里是兄弟 group，各自独立缩放：
+ *   off→on 498ms：dot 0→1.5→1、ring 1→.5→.9→1、stroke 2→18→2
+ *   on→off 499ms：dot 1→1.4→0、ring 1→.9→.5→1
+ * stroke 18 在 32 viewport 里外半径达 18 > 16 会被裁 —— AOSP 原样如此，
+ * 不是 Web 的偏差，按 32 viewport 搬运即可逐像素一致。
  */
 export const MaterialRadioButton: React.FC<{
   selected: boolean;
@@ -120,7 +109,7 @@ export const MaterialRadioButton: React.FC<{
   const { ripples, triggerRipple } = useMaterialRipple(disabled);
   const accent = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
   const haloSize = generation === 'md1' ? 40 : 48;
-  const ringColor = disabled
+  const tint = disabled
     ? tokens.colors.textColorDisabled
     : selected ? accent : tokens.colors.colorControlNormal;
 
@@ -146,34 +135,29 @@ export const MaterialRadioButton: React.FC<{
           triggerRipple(e);
           if (!disabled) { setInteracted(true); onSelect(); }
         }}
-        style={{ width: haloSize, height: haloSize }}
+        style={{ width: haloSize, height: haloSize, '--md-rb-tint': tint } as React.CSSProperties}
         className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 cursor-pointer disabled:cursor-not-allowed"
       >
         <RippleLayer ripples={ripples} color={selected ? accent : tokens.colors.colorControlNormal} opacity={0.2} />
-        <span className="relative z-10 flex items-center justify-center" style={{ width: 20, height: 20 }}>
-          <svg
-            data-web-native="avd-radio"
-            viewBox="0 0 20 20"
-            width="20"
-            height="20"
-            aria-hidden="true"
-            style={{ display: 'block' }}
-          >
-            {/* ring_outer 与 dot_group 在真源里是兄弟 group，各自独立缩放 */}
-            <g className={`md-avd-radio-ring ${animCls}`}>
-              <circle
-                className={`md-avd-radio-stroke ${animCls}`}
-                cx="10" cy="10" r="9"
-                fill="none" stroke={ringColor} strokeWidth="2"
-              />
-            </g>
-            <circle
-              className={`md-avd-radio-dot ${animCls}`}
-              cx="10" cy="10" r="5"
-              fill={disabled ? tokens.colors.textColorDisabled : accent}
-            />
-          </svg>
-        </span>
+        <svg
+          data-web-native="avd-radio"
+          viewBox="0 0 32 32"
+          width="32"
+          height="32"
+          aria-hidden="true"
+          className="relative z-10"
+          style={{ display: 'block' }}
+        >
+          <path
+            className={`md-rb-ring ${animCls}`}
+            d={AVD_PATHS.rbRing}
+            strokeWidth="2"
+          />
+          <path
+            className={`md-rb-dot ${animCls}`}
+            d={AVD_PATHS.rbDot}
+          />
+        </svg>
       </button>
       {label && (
         <span style={{ fontSize: `${tokens.typography.body2.fontSizePx}px` }}>{label}</span>

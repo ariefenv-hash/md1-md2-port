@@ -49,7 +49,7 @@
       "innerW": 320,
       "overflow": false,
       "headerW": 320,
-      "headerColor": "rgba(173, 173, 173, 0.953)",
+      "headerColor": "rgba(114, 114, 114, 0.925)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -89,7 +89,7 @@
       "innerW": 320,
       "overflow": false,
       "headerW": 320,
-      "headerColor": "rgba(255, 255, 255, 1)",
+      "headerColor": "rgba(254, 254, 254, 0.996)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -129,7 +129,7 @@
       "innerW": 320,
       "overflow": false,
       "headerW": 320,
-      "headerColor": "rgba(241, 241, 241, 0.898)",
+      "headerColor": "rgba(247, 247, 247, 0.918)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -209,7 +209,7 @@
       "innerW": 375,
       "overflow": false,
       "headerW": 375,
-      "headerColor": "rgba(155, 155, 155, 0.945)",
+      "headerColor": "rgba(137, 137, 137, 0.937)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -249,7 +249,7 @@
       "innerW": 375,
       "overflow": false,
       "headerW": 375,
-      "headerColor": "rgba(253, 253, 253, 1)",
+      "headerColor": "rgba(254, 254, 254, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -289,7 +289,7 @@
       "innerW": 375,
       "overflow": false,
       "headerW": 375,
-      "headerColor": "rgba(245, 245, 245, 0.93)",
+      "headerColor": "rgba(254, 254, 254, 0.9)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -449,7 +449,7 @@
       "innerW": 414,
       "overflow": false,
       "headerW": 414,
-      "headerColor": "rgba(248, 248, 248, 0.914)",
+      "headerColor": "rgba(253, 253, 253, 0.93)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -529,7 +529,7 @@
       "innerW": 768,
       "overflow": false,
       "headerW": 768,
-      "headerColor": "rgba(170, 170, 170, 0.953)",
+      "headerColor": "rgba(130, 130, 130, 0.933)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -569,166 +569,6 @@
       "innerW": 768,
       "overflow": false,
       "headerW": 768,
-      "headerColor": "rgba(255, 255, 255, 0.992)",
-      "headerBg": "rgb(98, 0, 238)",
-      "brandColor": "rgb(255, 255, 255)",
-      "sw": {
-        "gen": "md2",
-        "native": "mdc-switch",
-        "w": 48,
-        "h": 48,
-        "hasAvd": false,
-        "thumbShadow": "none"
-      },
-      "folds": [
-        {
-          "text": "填充式外露下拉\nTheme.MaterialComponents",
-          "v": "false"
-        },
-        {
-          "text": "描边式外露下拉\nElevationOverlayProvider",
-          "v": "false"
-        },
-        {
-          "text": "AOSP 颜色与主题 XML",
-          "v": "true"
-        },
-        {
-          "text": "AOSP 尺寸与 drawable",
-          "v": "false"
-        }
-      ],
-      "bad": [],
-      "badCount": 0
-    },
-    {
-      "vp": "768",
-      "gen": "md2",
-      "mode": "dark",
-      "docW": 768,
-      "innerW": 768,
-      "overflow": false,
-      "headerW": 768,
-      "headerColor": "rgba(254, 254, 254, 0.882)",
-      "headerBg": "rgb(40, 40, 40)",
-      "brandColor": "rgba(255, 255, 255, 0.87)",
-      "sw": {
-        "gen": "md2",
-        "native": "mdc-switch",
-        "w": 48,
-        "h": 48,
-        "hasAvd": false,
-        "thumbShadow": "none"
-      },
-      "folds": [
-        {
-          "text": "填充式外露下拉\nTheme.MaterialComponents",
-          "v": "false"
-        },
-        {
-          "text": "描边式外露下拉\nElevationOverlayProvider",
-          "v": "false"
-        },
-        {
-          "text": "AOSP 颜色与主题 XML",
-          "v": "true"
-        },
-        {
-          "text": "AOSP 尺寸与 drawable",
-          "v": "false"
-        }
-      ],
-      "bad": [],
-      "badCount": 0
-    },
-    {
-      "vp": "1024",
-      "gen": "md1",
-      "mode": "light",
-      "docW": 1024,
-      "innerW": 1024,
-      "overflow": false,
-      "headerW": 1024,
-      "headerColor": "rgba(0, 0, 0, 0.87)",
-      "headerBg": "rgb(245, 245, 245)",
-      "brandColor": "rgba(0, 0, 0, 0.87)",
-      "sw": {
-        "gen": "md1",
-        "native": "aosp-avd-switch",
-        "w": 44,
-        "h": 36,
-        "hasAvd": true,
-        "thumbShadow": "none"
-      },
-      "folds": [
-        {
-          "text": "下拉选择（下划线式）\nTheme.MaterialComponents",
-          "v": "false"
-        },
-        {
-          "text": "Spinner.Underlined\nElevationOverlayProvi",
-          "v": "false"
-        },
-        {
-          "text": "AOSP 颜色与主题 XML",
-          "v": "true"
-        },
-        {
-          "text": "AOSP 尺寸与 drawable",
-          "v": "false"
-        }
-      ],
-      "bad": [],
-      "badCount": 0
-    },
-    {
-      "vp": "1024",
-      "gen": "md1",
-      "mode": "dark",
-      "docW": 1024,
-      "innerW": 1024,
-      "overflow": false,
-      "headerW": 1024,
-      "headerColor": "rgba(152, 152, 152, 0.945)",
-      "headerBg": "rgb(33, 33, 33)",
-      "brandColor": "rgb(255, 255, 255)",
-      "sw": {
-        "gen": "md1",
-        "native": "aosp-avd-switch",
-        "w": 44,
-        "h": 36,
-        "hasAvd": true,
-        "thumbShadow": "none"
-      },
-      "folds": [
-        {
-          "text": "下拉选择（下划线式）\nTheme.MaterialComponents",
-          "v": "false"
-        },
-        {
-          "text": "Spinner.Underlined\nElevationOverlayProvi",
-          "v": "false"
-        },
-        {
-          "text": "AOSP 颜色与主题 XML",
-          "v": "true"
-        },
-        {
-          "text": "AOSP 尺寸与 drawable",
-          "v": "false"
-        }
-      ],
-      "bad": [],
-      "badCount": 0
-    },
-    {
-      "vp": "1024",
-      "gen": "md2",
-      "mode": "light",
-      "docW": 1024,
-      "innerW": 1024,
-      "overflow": false,
-      "headerW": 1024,
       "headerColor": "rgba(254, 254, 254, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
@@ -762,6 +602,166 @@
       "badCount": 0
     },
     {
+      "vp": "768",
+      "gen": "md2",
+      "mode": "dark",
+      "docW": 768,
+      "innerW": 768,
+      "overflow": false,
+      "headerW": 768,
+      "headerColor": "rgba(253, 253, 253, 0.918)",
+      "headerBg": "rgb(40, 40, 40)",
+      "brandColor": "rgba(255, 255, 255, 0.87)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "填充式外露下拉\nTheme.MaterialComponents",
+          "v": "false"
+        },
+        {
+          "text": "描边式外露下拉\nElevationOverlayProvider",
+          "v": "false"
+        },
+        {
+          "text": "AOSP 颜色与主题 XML",
+          "v": "true"
+        },
+        {
+          "text": "AOSP 尺寸与 drawable",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md1",
+      "mode": "light",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgba(0, 0, 0, 0.87)",
+      "headerBg": "rgb(245, 245, 245)",
+      "brandColor": "rgba(0, 0, 0, 0.87)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "下拉选择（下划线式）\nTheme.MaterialComponents",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP 颜色与主题 XML",
+          "v": "true"
+        },
+        {
+          "text": "AOSP 尺寸与 drawable",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md1",
+      "mode": "dark",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgba(190, 190, 190, 0.965)",
+      "headerBg": "rgb(33, 33, 33)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md1",
+        "native": "aosp-avd-switch",
+        "w": 44,
+        "h": 36,
+        "hasAvd": true,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "下拉选择（下划线式）\nTheme.MaterialComponents",
+          "v": "false"
+        },
+        {
+          "text": "Spinner.Underlined\nElevationOverlayProvi",
+          "v": "false"
+        },
+        {
+          "text": "AOSP 颜色与主题 XML",
+          "v": "true"
+        },
+        {
+          "text": "AOSP 尺寸与 drawable",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
+      "vp": "1024",
+      "gen": "md2",
+      "mode": "light",
+      "docW": 1024,
+      "innerW": 1024,
+      "overflow": false,
+      "headerW": 1024,
+      "headerColor": "rgba(255, 255, 255, 1)",
+      "headerBg": "rgb(98, 0, 238)",
+      "brandColor": "rgb(255, 255, 255)",
+      "sw": {
+        "gen": "md2",
+        "native": "mdc-switch",
+        "w": 48,
+        "h": 48,
+        "hasAvd": false,
+        "thumbShadow": "none"
+      },
+      "folds": [
+        {
+          "text": "填充式外露下拉\nTheme.MaterialComponents",
+          "v": "false"
+        },
+        {
+          "text": "描边式外露下拉\nElevationOverlayProvider",
+          "v": "false"
+        },
+        {
+          "text": "AOSP 颜色与主题 XML",
+          "v": "true"
+        },
+        {
+          "text": "AOSP 尺寸与 drawable",
+          "v": "false"
+        }
+      ],
+      "bad": [],
+      "badCount": 0
+    },
+    {
       "vp": "1024",
       "gen": "md2",
       "mode": "dark",
@@ -769,7 +769,7 @@
       "innerW": 1024,
       "overflow": false,
       "headerW": 1024,
-      "headerColor": "rgba(237, 237, 237, 0.914)",
+      "headerColor": "rgba(253, 253, 253, 0.925)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -889,7 +889,7 @@
       "innerW": 1280,
       "overflow": false,
       "headerW": 1280,
-      "headerColor": "rgba(255, 255, 255, 1)",
+      "headerColor": "rgba(254, 254, 254, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -929,7 +929,7 @@
       "innerW": 1280,
       "overflow": false,
       "headerW": 1280,
-      "headerColor": "rgba(235, 235, 235, 0.898)",
+      "headerColor": "rgba(254, 254, 254, 0.9)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {

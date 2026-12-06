@@ -200,3 +200,17 @@ npm run verify:web         # Web 极限专项（阴影 / 折叠 / starting-style
 跑 `npm run verify:checkbox` —— 它会用 `getAnimations().currentTime`
 精确取插值帧核对 166/199/200/500ms 的每个关键节点，不依赖计时容差。
 勾不再用 CSS `d` morph，无该能力的浏览器也能完整播放动画。
+
+
+## 第 49 轮补充（形状来自真源 pathData）
+
+`src/aosp/avdPaths.ts` 由 `python3 scripts/gen-avd-paths.py` 从
+`docs/reference/aosp-11.0.0_r48/` 生成，**不要手工编辑**。
+`src/index.css` 里的 `d: path()` 常量必须与它逐字一致，`npm run verify:checkbox`
+会做交叉校验；`npm run verify:paths` 检查与真源是否漂移。
+
+迁移时若替换了 CheckBox / RadioButton 的 SVG，请保留：
+- CheckBox `viewBox="0 0 48 48"` + SVG 32×32（对应 32dp drawable）；
+- RadioButton `viewBox="0 0 32 32"` + SVG 32×32；
+- 两条 path 的 `fill` 走 `--md-cb-tint` / `--md-rb-tint`；
+- 每条属性各自一个 animation（`d` 与 `opacity` 不要合并进同一组关键帧）。

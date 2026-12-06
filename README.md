@@ -178,3 +178,34 @@ in  border-width  0ms=2px → 100ms=8px → 166ms=9px
 in  勾短臂 offset 0~200ms=5.4（折角静止）→ 350ms=0.715 → 500ms=0
 ```
 **七套合计 324 项 / 0 失败**（126 + 24 + 52 + 17 + 34 + 10 + 61）。
+
+
+## 第 49 轮：视觉逐像素对齐（实现方案绕道，形状不再近似）
+
+见 `docs/AUDIT-R49.md`。用户口径「取舍可以绕道，视觉尽可能一致」，
+本轮撤掉前几轮全部「Web 近似」标注：
+
+- **关键发现**：AOSP 四条 morph 的 `valueFrom` / `valueTo` 命令序列**完全一致**
+  （本来就是为 AVD `pathData` 插值设计的），可直接放进 CSS `d: path()` 逐像素插值。
+- **绕道**：构建期把 group transform（`scale 1.5 + translate 24`）烘焙进
+  pathData（仿射保持形状、命令串不变），SVG 里只剩两条 `<path>`；
+  每条属性用**独立 animation**（`d` / `opacity` / `transform`），
+  绕开 CSS 单 keyframes 的逐段 timing-function 限制。
+- **不再拆层**：两条真源 fill path 用默认 `nonzero` 反向子路径，
+  unchecked 是空心框、checked 是实心框**挖出勾**（勾露出表面色，
+  不是 `onPrimary` 白勾 —— AOSP 真实行为，深色下为深勾）。
+- **尺寸修正**：SVG 36→32px（AOSP 32dp drawable 真值），
+  方框 bbox 从 20×21px 回到 **18×18px**，边框 2px / 圆角 2px 全部对上。
+- 撤销「`strokeWidth 18` 是 Web 裁切偏差」：按 32 viewport 搬运后与 AOSP 一致
+  （AOSP 自己也会裁到边界）。
+- `scripts/gen-avd-paths.py` 可复现（`npm run verify:paths` 做漂移检查）；
+  CSS 与 TS 的 8 条 morph path 逐字交叉校验。
+
+逐帧证据：
+```
+shape d  0/200ms=21.035 → 350ms=30.877 → 500ms=32.379（200ms 前静止在折角）
+hole  d  0ms=13.5,13.5 → 100ms=23.2249 → 166ms=24,23.925（内孔 14×14→0.05）
+radio    t=182 stroke 2px / ring .9 / dot 1.5 → t=498 全部回 1
+```
+新增 `npm run verify:visual`（45 项，截图 → 浏览器内 Canvas 解码 → 像素分类）。
+**八套合计 398 项 / 0 失败**（126+24+52+17+39+10+85+45）。
