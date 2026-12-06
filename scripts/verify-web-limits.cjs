@@ -152,7 +152,7 @@ const OUT = process.argv[3] || '/data/workspace/r46/verify45.json';
   rec('fold-overflow-clip', h0.ov === 'clip', h0);
 
   // dialog：@starting-style / allow-discrete / backdrop 过渡
-  const dlgBtn = p.getByRole('button', { name: /Open Dialog|Show Dialog|Dialog/i }).first();
+  const dlgBtn = p.locator('[data-dialog-open]').first();
   if (await dlgBtn.count()) {
     await dlgBtn.click().catch(() => {});
     await p.waitForTimeout(340);
@@ -205,9 +205,9 @@ const OUT = process.argv[3] || '/data/workspace/r46/verify45.json';
 
   // 四主题 color-scheme 跟随
   for (const [g, m] of [['md1', 'dark'], ['md2', 'dark'], ['md2', 'light']]) {
-    await p.getByRole('button', { name: /Material 1|MD1/ }).first().click().catch(() => {});
-    if (g === 'md2') await p.getByRole('button', { name: /Material 2|MD2/ }).first().click();
-    const mb = p.locator('header button[aria-label="Toggle light and dark Material theme"]');
+    await p.locator('[data-generation-switch="md1"]').click().catch(() => {});
+    if (g === 'md2') await p.locator('[data-generation-switch="md2"]').click();
+    const mb = p.locator('header button[data-theme-toggle]');
     if ((await mb.getAttribute('data-theme-mode')) !== m) await mb.click();
     await p.waitForTimeout(200);
     const cs = await p.evaluate(() => ({
@@ -220,7 +220,7 @@ const OUT = process.argv[3] || '/data/workspace/r46/verify45.json';
   }
 
   // AVD 引擎（MD1 才有 AVD 轨道，切回 md1）
-  await p.getByRole('button', { name: /Material 1|MD1/ }).first().click().catch(() => {});
+  await p.locator('[data-generation-switch="md1"]').click().catch(() => {});
   await p.waitForTimeout(200);
   const avd = await p.evaluate(() => {
     const t = document.querySelector('[data-avd-engine]');

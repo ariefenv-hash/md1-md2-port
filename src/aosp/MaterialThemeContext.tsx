@@ -47,7 +47,7 @@ export const MaterialThemeProvider: React.FC<{
 export function useMaterialTheme(): MaterialThemeContextValue {
   const ctx = useContext(MaterialThemeContext);
   if (!ctx) {
-    throw new Error('useMaterialTheme must be used inside MaterialThemeProvider');
+    throw new Error('useMaterialTheme 必须在 MaterialThemeProvider 内使用');
   }
   return ctx;
 }

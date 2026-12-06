@@ -53,7 +53,7 @@ const OUT = process.argv[3] || path.join(__dirname, '../docs/verify-r46-switch.j
   });
 
   const clickGen = async (g) => {
-    await p.getByRole('button', { name: g === 'md1' ? /Material 1|MD1/ : /Material 2|MD2/ }).first().click();
+    await p.locator(`[data-generation-switch="${g}"]`).click();
     await p.waitForTimeout(260);
   };
 

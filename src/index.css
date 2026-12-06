@@ -128,37 +128,124 @@
 /* ① AVD 路径形变 —— AOSP 8.1 btn_check_material_anim.xml 的
    animated-vector：勾从中心展开（trimPathEnd 0→1 + pathData morph）。
    两条 path 命令数与类型完全一致（M + 3×L），CSS d 可逐帧插值。 */
+/* ── 第 47 轮 · 二代 CheckBox / RadioButton「弹性 AVD」动画（真源逐值） ──────
+   真源：AOSP android-11.0.0_r48，与 android-8.1.0_r1 逐字节一致
+     res/drawable/btn_check_material_anim.xml / btn_radio_material_anim.xml
+     res/anim/btn_radio_to_on_mtrl_{dot_group,ring_outer,ring_outer_path}_animation.xml
+     res/anim/btn_radio_to_off_mtrl_*_animation.xml
+     res/anim/btn_checkbox_to_checked_{icon_null,box_outer_merged,box_inner_merged}_animation.xml
+     res/interpolator/btn_checkbox_*_interpolator_1.xml
+       pathData "M 0,0 c 0.33333333,0 0,1 1,1" → cubic-bezier(.3333, 0, 0, 1)
+     @android:interpolator/fast_out_slow_in → cubic-bezier(.4, 0, .2, 1)
+
+   RadioButton off→on（498ms）
+     dot   scale 0 (166ms 静止) → 1.5 (16ms) → 1.0 (316ms)   ← 1.5 倍过冲
+     ring  scale 1 → 0.5 (166ms) → 0.9 (16ms) → 1.0 (316ms) ← 外环反向收缩
+     strokeWidth 2 → 18 (166ms) → 2 (16ms) → 2 (316ms)       ← 笔画脉冲
+   RadioButton on→off（499ms）
+     dot   1 → 1.4 (183ms) → 0 (16ms) → 0 (300ms)
+     ring  1 → 0.9 → 0.5 → 1.0；strokeWidth 2 → 18 → 2
+   CheckBox 勾选（500ms）
+     icon_null scale .2 → .18 (200ms) → .2 (300ms)，归一化 1 → .9 → 1「挤压回弹」
+     勾笔画 166ms 描出；方框填充 166ms 后 33ms 消退
+   CheckBox 取消（499ms）：呼吸 166+333ms；勾 166ms 收回
+
+   Web 近似（如实标注）：AOSP 用 pathData morph 让勾从方框里长出来，
+   这里用等命令数 d 形变 + stroke-dashoffset 描出；视觉节奏一致，
+   不是逐像素的 path 插值。
+   ─────────────────────────────────────────────────────────────────────── */
+
+/* ---- RadioButton：内点 ---- */
+@keyframes md-avd-radio-in {
+  0%     { transform: scale(0);   opacity: 0; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  33.33% { transform: scale(0);   opacity: 0; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.55% { transform: scale(1.5); opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100%   { transform: scale(1);   opacity: 1; }
+}
+@keyframes md-avd-radio-out {
+  0%     { transform: scale(1);   opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.67% { transform: scale(1.4); opacity: 1; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  39.88% { transform: scale(0);   opacity: 0; }
+  100%   { transform: scale(0);   opacity: 0; }
+}
+/* ---- RadioButton：外环缩放 ---- */
+@keyframes md-avd-radio-ring-in {
+  0%     { transform: scale(1);  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  33.33% { transform: scale(.5); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.55% { transform: scale(.9); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100%   { transform: scale(1); }
+}
+@keyframes md-avd-radio-ring-out {
+  0%     { transform: scale(1);  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.67% { transform: scale(.9); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  39.88% { transform: scale(.5); animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100%   { transform: scale(1); }
+}
+/* ---- RadioButton：外环笔画粗细脉冲 ---- */
+@keyframes md-avd-radio-stroke-in {
+  0%     { stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  33.33% { stroke-width: 18; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.55% { stroke-width: 2; }
+  100%   { stroke-width: 2; }
+}
+@keyframes md-avd-radio-stroke-out {
+  0%     { stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  36.67% { stroke-width: 2;  animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  39.88% { stroke-width: 18; animation-timing-function: cubic-bezier(.4,0,.2,1); }
+  100%   { stroke-width: 2; }
+}
+
+.md-avd-radio-dot { transform-box: fill-box; transform-origin: center; }
+/* <g> 用 view-box 坐标，避免 fill-box 在分组元素上的浏览器差异 */
+.md-avd-radio-ring { transform-box: view-box; transform-origin: 10px 10px; fill: none; }
+
+.md-avd-radio-dot.is-on   { animation: md-avd-radio-in       498ms both; }
+.md-avd-radio-dot.is-off  { animation: md-avd-radio-out      499ms both; }
+.md-avd-radio-ring.is-on  { animation: md-avd-radio-ring-in  498ms both; }
+.md-avd-radio-ring.is-off { animation: md-avd-radio-ring-out 499ms both; }
+.md-avd-radio-stroke.is-on  { animation: md-avd-radio-stroke-in  498ms both; }
+.md-avd-radio-stroke.is-off { animation: md-avd-radio-stroke-out 499ms both; }
+
+/* ---- CheckBox：整体挤压回弹（icon_null 0.2→0.18→0.2 归一化） ---- */
+@keyframes md-avd-check-breathe-in {
+  0%   { transform: scale(1); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  40%  { transform: scale(.9); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  100% { transform: scale(1); }
+}
+@keyframes md-avd-check-breathe-out {
+  0%   { transform: scale(1); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  33.27% { transform: scale(.9); animation-timing-function: cubic-bezier(.3333,0,0,1); }
+  100% { transform: scale(1); }
+}
+/* ---- CheckBox：勾笔画 166ms 描出 / 收回 ---- */
 @keyframes md-avd-check-in {
-  0%   { d: path('M6 10 L6 10 L6 10');       stroke-dashoffset: 20; opacity: 0; }
-  100% { d: path('M4 10 L7 13 L14 5');       stroke-dashoffset: 0;  opacity: 1; }
+  0%     { d: path('M6 10 L6 10 L6 10'); stroke-dashoffset: 20; opacity: 0; }
+  33.2%  { d: path('M4 10 L7 13 L14 5'); stroke-dashoffset: 0;  opacity: 1; }
+  100%   { d: path('M4 10 L7 13 L14 5'); stroke-dashoffset: 0;  opacity: 1; }
 }
 @keyframes md-avd-check-out {
-  0%   { d: path('M4 10 L7 13 L14 5');       stroke-dashoffset: 0;  opacity: 1; }
-  100% { d: path('M6 10 L6 10 L6 10');       stroke-dashoffset: 20; opacity: 0; }
+  0%     { d: path('M4 10 L7 13 L14 5'); stroke-dashoffset: 0;  opacity: 1; }
+  33.27% { d: path('M6 10 L6 10 L6 10'); stroke-dashoffset: 20; opacity: 0; }
+  100%   { d: path('M6 10 L6 10 L6 10'); stroke-dashoffset: 20; opacity: 0; }
 }
 .md-avd-check {
   fill: none; stroke: currentColor; stroke-width: 2.4;
   stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 20;
 }
-.md-avd-check.is-on  { animation: md-avd-check-in  200ms cubic-bezier(0.4,0,0.2,1) forwards; }
-.md-avd-check.is-off { animation: md-avd-check-out 200ms cubic-bezier(0.4,0,0.2,1) forwards; }
+.md-avd-check.is-on  { animation: md-avd-check-in  500ms both; }
+.md-avd-check.is-off { animation: md-avd-check-out 499ms both; }
 
-/* RadioButton 内点 —— AOSP btn_radio_material_anim 的 scale/path morph。
-   SVG geometry property `r` 在 Chrome 可作为 CSS 动画属性。 */
-@keyframes md-avd-radio-in  {
-  0%   { transform: scale(0);   r: 0px; opacity: 0; }
-  100% { transform: scale(1);   r: 5px; opacity: 1; }
-}
-@keyframes md-avd-radio-out {
-  0%   { transform: scale(1);   r: 5px; opacity: 1; }
-  100% { transform: scale(0);   r: 0px; opacity: 0; }
-}
-.md-avd-radio-dot { transform-box: fill-box; transform-origin: center; }
-.md-avd-radio-dot.is-on  { animation: md-avd-radio-in  200ms cubic-bezier(0.4,0,0.2,1) forwards; }
-.md-avd-radio-dot.is-off { animation: md-avd-radio-out 200ms cubic-bezier(0.4,0,0.2,1) forwards; }
+.md-avd-check-box { transform-box: fill-box; transform-origin: center; }
+.md-avd-check-box.is-on  { animation: md-avd-check-breathe-in  500ms both; }
+.md-avd-check-box.is-off { animation: md-avd-check-breathe-out 499ms both; }
 
-/* Switch 轨道 —— AOSP switch_track_material 的 shape 形变（方角→胶囊），
-   同样用等命令数 path 做 d morph。 */
+/* 初次渲染不播动画（Android 初始态是静态的）；交互后才挂 is-on / is-off */
+.is-init-on.md-avd-radio-dot, .is-init-on.md-avd-check { opacity: 1; }
+.is-init-off.md-avd-radio-dot, .is-init-off.md-avd-check { opacity: 0; }
+.is-init-on.md-avd-radio-dot { transform: scale(1); }
+.is-init-off.md-avd-radio-dot { transform: scale(0); }
+
+/* Switch 轨道 —— AOSP switch_track_material 的 shape 形变（方角→胶囊）。 */
 @keyframes md-avd-track-in {
   0%   { d: path('M2 7 L2 7 L32 7 L32 7'); }
   100% { d: path('M7 1 L27 1 L27 13 L7 13'); }
@@ -209,9 +296,11 @@
 
 /* reduced-motion：动画收敛，语义与状态不丢 */
 @media (prefers-reduced-motion: reduce) {
-  .md-avd-check, .md-avd-radio-dot, .md-avd-track { animation: none !important; }
+  .md-avd-check, .md-avd-radio-dot, .md-avd-radio-ring, .md-avd-radio-stroke,
+  .md-avd-check-box, .md-avd-track { animation: none !important; }
   .md-avd-check.is-off, .md-avd-radio-dot.is-off { opacity: 0 !important; }
   .md-avd-check.is-on,  .md-avd-radio-dot.is-on  { opacity: 1 !important; }
+  .md-avd-radio-stroke { stroke-width: 2 !important; }
 }
 
 
@@ -358,7 +447,9 @@
 /* ⑦ 能力回退：CSS `d` 形变不可用时关掉 CSS 动画，交给组件里的 SMIL <animate>。 */
 [data-css-d-morph="false"] .md-avd-track,
 [data-css-d-morph="false"] .md-avd-check,
-[data-css-d-morph="false"] .md-avd-radio-dot {
+[data-css-d-morph="false"] .md-avd-radio-dot,
+[data-css-d-morph="false"] .md-avd-radio-ring,
+[data-css-d-morph="false"] .md-avd-check-box {
   animation: none !important;
 }
 

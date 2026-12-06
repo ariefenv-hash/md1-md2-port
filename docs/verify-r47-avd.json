@@ -1,0 +1,293 @@
+{
+  "url": "http://127.0.0.1:5301/md1-md2-port/",
+  "checks": [
+    {
+      "k": "真源 radio off→on 三段 166/16/316",
+      "ok": true,
+      "x": [
+        166,
+        16,
+        316
+      ]
+    },
+    {
+      "k": "真源 radio 过冲 1.5",
+      "ok": true,
+      "x": [
+        0,
+        1.5,
+        1
+      ]
+    },
+    {
+      "k": "真源 radio on→off 三段 183/16/300",
+      "ok": true,
+      "x": [
+        183,
+        16,
+        300
+      ]
+    },
+    {
+      "k": "真源 radio 回弹过冲 1.4",
+      "ok": true,
+      "x": [
+        1.4,
+        0,
+        0
+      ]
+    },
+    {
+      "k": "真源 checkbox 挤压呼吸 200/300",
+      "ok": true,
+      "x": [
+        200,
+        300
+      ]
+    },
+    {
+      "k": "真源 checkbox 挤压到 0.18",
+      "ok": true,
+      "x": [
+        0.18,
+        0.2,
+        0.18
+      ]
+    },
+    {
+      "k": "A8.1 与 A11 一致 · btn_check_material_anim",
+      "ok": true,
+      "x": {
+        "a": 1394,
+        "c": 1394
+      }
+    },
+    {
+      "k": "A8.1 与 A11 一致 · btn_radio_material_anim",
+      "ok": true,
+      "x": {
+        "a": 1316,
+        "c": 1316
+      }
+    },
+    {
+      "k": "A8.1 与 A11 一致 · btn_checkbox_to_checked_icon_null_animation",
+      "ok": true,
+      "x": {
+        "a": 1957,
+        "c": 1957
+      }
+    },
+    {
+      "k": "A8.1 与 A11 一致 · btn_radio_to_on_mtrl_dot_group_animation",
+      "ok": true,
+      "x": {
+        "a": 2610,
+        "c": 2610
+      }
+    },
+    {
+      "k": "CSS radio-in 498ms",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS radio-out 499ms",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS check-in 500ms",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 含 1.5 / 1.4 / .5 过冲",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 含 stroke 2→18 脉冲",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "CSS 含 icon 挤压 .9",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "初渲染静态（Android 初始态不播）",
+      "ok": true,
+      "x": {
+        "cb": "idle",
+        "rb": "idle",
+        "cbAnim": "none",
+        "rbAnim": "none"
+      }
+    },
+    {
+      "k": "checkbox 取消：勾 499ms 收回",
+      "ok": true,
+      "x": {
+        "name": "md-avd-check-out",
+        "dur": "0.499s",
+        "transform": "none"
+      }
+    },
+    {
+      "k": "checkbox 取消：整体挤压呼吸",
+      "ok": true,
+      "x": {
+        "name": "md-avd-check-breathe-out",
+        "dur": "0.499s",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    },
+    {
+      "k": "checkbox 勾选：勾 500ms 描出",
+      "ok": true,
+      "x": {
+        "name": "md-avd-check-in",
+        "dur": "0.5s",
+        "transform": "none"
+      }
+    },
+    {
+      "k": "checkbox 勾选：整体挤压回弹",
+      "ok": true,
+      "x": {
+        "name": "md-avd-check-breathe-in",
+        "dur": "0.5s",
+        "transform": "matrix(0.980992, 0, 0, 0.980992, 0, 0)"
+      }
+    },
+    {
+      "k": "radio 打开：状态 on",
+      "ok": true,
+      "x": "on"
+    },
+    {
+      "k": "radio 打开：内点 498ms 过冲",
+      "ok": true,
+      "x": {
+        "name": "md-avd-radio-in",
+        "dur": "0.498s"
+      }
+    },
+    {
+      "k": "radio 打开：外环联动缩放",
+      "ok": true,
+      "x": {
+        "name": "md-avd-radio-ring-in",
+        "dur": "0.498s"
+      }
+    },
+    {
+      "k": "radio 打开：笔画粗细脉冲",
+      "ok": true,
+      "x": {
+        "name": "md-avd-radio-stroke-in",
+        "dur": "0.498s"
+      }
+    },
+    {
+      "k": "radio 关闭：内点 499ms 回弹",
+      "ok": true,
+      "x": {
+        "name": "md-avd-radio-out",
+        "dur": "0.499s"
+      }
+    },
+    {
+      "k": "radio 关闭：外环/笔画反向",
+      "ok": true,
+      "x": {
+        "r": {
+          "name": "md-avd-radio-ring-out",
+          "dur": "0.499s"
+        },
+        "s": {
+          "name": "md-avd-radio-stroke-out",
+          "dur": "0.499s"
+        }
+      }
+    },
+    {
+      "k": "reduced-motion 动画全收敛",
+      "ok": true,
+      "x": {
+        "cb": "none",
+        "rb": "none",
+        "sw": "2px"
+      }
+    },
+    {
+      "k": "zero-pageerrors",
+      "ok": true,
+      "x": []
+    }
+  ],
+  "measurements": [
+    {
+      "label": "checkbox→off",
+      "a": {
+        "name": "md-avd-check-out",
+        "dur": "0.499s",
+        "transform": "none"
+      },
+      "box": {
+        "name": "md-avd-check-breathe-out",
+        "dur": "0.499s",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)"
+      }
+    },
+    {
+      "label": "checkbox→on",
+      "a": {
+        "name": "md-avd-check-in",
+        "dur": "0.5s",
+        "transform": "none"
+      },
+      "box": {
+        "name": "md-avd-check-breathe-in",
+        "dur": "0.5s",
+        "transform": "matrix(0.980992, 0, 0, 0.980992, 0, 0)"
+      }
+    },
+    {
+      "label": "radio→on",
+      "state": "on",
+      "dot": {
+        "name": "md-avd-radio-in",
+        "dur": "0.498s"
+      },
+      "ring": {
+        "name": "md-avd-radio-ring-in",
+        "dur": "0.498s"
+      },
+      "stroke": {
+        "name": "md-avd-radio-stroke-in",
+        "dur": "0.498s"
+      },
+      "before": "false"
+    },
+    {
+      "label": "radio→off",
+      "state": "off",
+      "dot": {
+        "name": "md-avd-radio-out",
+        "dur": "0.499s"
+      },
+      "ring": {
+        "name": "md-avd-radio-ring-out",
+        "dur": "0.499s"
+      },
+      "stroke": {
+        "name": "md-avd-radio-stroke-out",
+        "dur": "0.499s"
+      }
+    }
+  ],
+  "errors": []
+}

@@ -31,7 +31,7 @@ export const MaterialNumberPicker: React.FC<{
       )}
       <button
         type="button"
-        aria-label="Increment"
+        aria-label="增加"
         onClick={() => onChange(prev)}
         className="w-16 h-8 flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 rounded"
         style={{ color: tokens.colors.colorControlNormal }}
@@ -65,7 +65,7 @@ export const MaterialNumberPicker: React.FC<{
 
       <button
         type="button"
-        aria-label="Decrement"
+        aria-label="减少"
         onClick={() => onChange(next)}
         className="w-16 h-8 flex items-center justify-center cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 rounded"
         style={{ color: tokens.colors.colorControlNormal }}
@@ -126,7 +126,7 @@ export const MaterialToggleAndStar: React.FC<{
         type="button"
         role="checkbox"
         aria-checked={starred}
-        aria-label="Favorite Star"
+        aria-label="收藏星标"
         onClick={() => onStar(!starred)}
         style={{ width: 44, height: 44 }}
         className="inline-flex items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
@@ -158,12 +158,12 @@ export const MaterialExpandableList: React.FC = () => {
   const groups = [
     {
       id: 'colors',
-      title: 'AOSP Color & Theme XMLs',
+      title: 'AOSP 颜色与主题 XML',
       children: ['colors_material.xml', 'themes_material.xml', 'color_state_list.xml'],
     },
     {
       id: 'dimens',
-      title: 'AOSP Dimensions & Drawables',
+      title: 'AOSP 尺寸与 drawable',
       children: ['dimens_material.xml', 'btn_default_material.xml'],
     },
   ];
@@ -191,9 +191,7 @@ export const MaterialExpandableList: React.FC = () => {
           color: accent,
           borderBottom: `1px solid ${tokens.colors.dividerColor}`,
         }}
-      >
-        Resource Packages (Expandable + CheckedTextView)
-      </div>
+      >资源包（可展开 + 勾选文本）</div>
 
       {groups.map((grp) => {
         const expanded = openGroups.includes(grp.id);

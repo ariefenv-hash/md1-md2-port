@@ -33,9 +33,9 @@ const OUT = process.argv[3] || path.join(__dirname, '../docs/verify-r45-tokens.j
  const out={checks:[],external:[...new Set(external)],fails:[...new Set(fails)]};
  const rec=(k,ok,x)=>{out.checks.push({k,ok,x});if(!ok)console.log('  ❌',k,JSON.stringify(x))};
  for(const [g,m] of [['md1','light'],['md1','dark'],['md2','light'],['md2','dark']]){
-  await p.getByRole('button',{name:/Material 1|MD1/}).first().click().catch(()=>{});
-  if(g==='md2')await p.getByRole('button',{name:/Material 2|MD2/}).first().click();
-  const mb=p.locator('header button[aria-label="Toggle light and dark Material theme"]');
+  await p.locator('[data-generation-switch="md1"]').click().catch(()=>{});
+  if(g==='md2')await p.locator('[data-generation-switch="md2"]').click();
+  const mb=p.locator('header button[data-theme-toggle]');
   if((await mb.getAttribute('data-theme-mode'))!==m)await mb.click();
   await p.waitForTimeout(200);
   const r=await p.evaluate(()=>{
@@ -66,8 +66,8 @@ const OUT = process.argv[3] || path.join(__dirname, '../docs/verify-r45-tokens.j
   scheme:getComputedStyle(document.documentElement).colorScheme,
   bodyBg:getComputedStyle(document.body).backgroundColor}));
  rec('vanilla-example',v.gen==='md1'&&v.mode==='light'&&v.primary==='#F5F5F5',v);
- await p2.getByRole('button',{name:'Material 2'}).click();
- await p2.getByRole('button',{name:'Dark'}).click();
+ await p2.locator('[data-gen="md2"]').click();
+ await p2.locator('[data-mode="dark"]').click();
  await p2.waitForTimeout(200);
  const v2=await p2.evaluate(()=>({gen:document.documentElement.dataset.generation,mode:document.documentElement.dataset.themeMode,
   primary:getComputedStyle(document.documentElement).getPropertyValue('--md-primary').trim(),

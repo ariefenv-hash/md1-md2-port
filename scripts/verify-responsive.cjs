@@ -30,9 +30,9 @@ const TH = [['md1', 'light'], ['md1', 'dark'], ['md2', 'light'], ['md2', 'dark']
     await p.waitForTimeout(500);
 
     for (const [gen, mode] of TH) {
-      await p.getByRole('button', { name: /Material 1|MD1/ }).first().click().catch(() => {});
-      if (gen === 'md2') await p.getByRole('button', { name: /Material 2|MD2/ }).first().click();
-      const mb = p.locator('header button[aria-label="Toggle light and dark Material theme"]');
+      await p.locator('[data-generation-switch="md1"]').click().catch(() => {});
+      if (gen === 'md2') await p.locator('[data-generation-switch="md2"]').click();
+      const mb = p.locator('header button[data-theme-toggle]');
       const curMode = await mb.getAttribute('data-theme-mode');
       if (curMode !== mode) await mb.click();
       const nowMode = await mb.getAttribute('data-theme-mode');
@@ -114,7 +114,7 @@ const TH = [['md1', 'light'], ['md1', 'dark'], ['md2', 'light'], ['md2', 'dark']
       rec(`fold-toggle ${vp.n}`, before !== after, { before, after });
     }
     // dialog 打开后不超出视口
-    const dlgBtn = p.getByRole('button', { name: /Open Dialog|Show Dialog|Dialog/i }).first();
+    const dlgBtn = p.locator('[data-dialog-open]').first();
     if (await dlgBtn.count()) {
       await dlgBtn.click().catch(() => {});
       await p.waitForTimeout(300);

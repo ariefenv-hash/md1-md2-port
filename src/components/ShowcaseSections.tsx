@@ -142,13 +142,13 @@ export const ShowcaseSections: React.FC = () => {
   const [sw1, setSw1] = useState(true);
   const [sw2, setSw2] = useState(false);
 
-  const [chips, setChips] = useState(['Material', 'AOSP', 'XML Port']);
+  const [chips, setChips] = useState(['Material', 'AOSP', 'XML 移植']);
   const [filterChips, setFilterChips] = useState<string[]>(['Elevation', 'Ripple']);
 
   const [textStandard, setTextStandard] = useState('Theme.Material');
   const [textFilled, setTextFilled] = useState('Widget.MaterialComponents');
   const [textOutlined, setTextOutlined] = useState('');
-  const [textError, setTextError] = useState('Invalid resource');
+  const [textError, setTextError] = useState('无效资源');
 
   const [sliderVal, setSliderVal] = useState(64);
   const [discreteVal, setDiscreteVal] = useState(40);
@@ -164,7 +164,7 @@ export const ShowcaseSections: React.FC = () => {
   const [railItemId, setRailItemId] = useState('home');
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
-  const [snackbarMsg, setSnackbarMsg] = useState('AOSP resource tokens synchronized.');
+  const [snackbarMsg, setSnackbarMsg] = useState('AOSP 资源令牌已同步。');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -204,12 +204,8 @@ export const ShowcaseSections: React.FC = () => {
       {/* Source Package Download Strip */}
       <MaterialCard outlined className="p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
-          <div style={{ fontSize: '16px', fontWeight: 500, color: tokens.colors.textColorPrimary }}>
-            AOSP Material Design 1 &amp; 2 组件库源码包 (aosp-material-port.zip)
-          </div>
-          <div className="font-mono text-xs mt-0.5 truncate" style={{ color: tokens.colors.textColorSecondary }}>
-            包含完整 src/aosp/ tokens、src/components/material/ 全量移植组件与配置文件
-          </div>
+          <div style={{ fontSize: '16px', fontWeight: 500, color: tokens.colors.textColorPrimary }}>AOSP Material 一代 / 二代组件库源码包（aosp-material-port.zip）</div>
+          <div className="font-mono text-xs mt-0.5 truncate" style={{ color: tokens.colors.textColorSecondary }}>包含完整 src/aosp/ 令牌、src/components/material/ 全量移植组件与配置文件</div>
         </div>
         <a
           href={`${import.meta.env.BASE_URL}aosp-material-port.zip`}
@@ -237,7 +233,7 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="tokens"
-          title="01. Design Tokens: Color, Elevation Overlay & Typography"
+          title="01. 设计令牌：颜色、高程叠加与排版"
           aospRef={tokens.aospSourceRef}
           boundaryNote={`Active Theme: ${tokens.aospThemeName} · Corner Small: ${tokens.shape.cornerSmallDp}dp · Corner Medium: ${tokens.shape.cornerMediumDp}dp`}
         />
@@ -276,12 +272,12 @@ export const ShowcaseSections: React.FC = () => {
         <div className="mb-8">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-              Elevation Scale ({isMd1 ? 'Static Surface #FFFFFF / #424242 + Shadow' : 'Shadow + ElevationOverlayProvider.java'})
+              Elevation Scale ({isMd1 ? '静态表面 #FFFFFF / #424242 + 阴影' : '阴影 + 高程叠加提供器'})
             </h3>
             <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
               {tokens.elevation.overlayEnabled
-                ? 'MD2 Dark Overlay Formula: (4.5 * ln(dp + 1) + 2)%'
-                : 'Overlay Disabled (Static Surface)'}
+                ? '二代暗色叠加公式：(4.5 × ln(dp + 1) + 2)%'
+                : '叠加已关闭（静态表面）'}
             </span>
           </div>
           <div className="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-9 gap-3">
@@ -321,15 +317,9 @@ export const ShowcaseSections: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr style={{ borderBottom: `1px solid ${tokens.colors.dividerColor}` }}>
-                <th className="py-2.5 px-4 text-xs font-mono font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  AOSP Style
-                </th>
-                <th className="py-2.5 px-4 text-xs font-mono font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  Size / Weight / Tracking
-                </th>
-                <th className="py-2.5 px-4 text-xs font-mono font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  Rendered Specimen
-                </th>
+                <th className="py-2.5 px-4 text-xs font-mono font-medium" style={{ color: tokens.colors.textColorSecondary }}>AOSP 样式</th>
+                <th className="py-2.5 px-4 text-xs font-mono font-medium" style={{ color: tokens.colors.textColorSecondary }}>字号 / 字重 / 字距</th>
+                <th className="py-2.5 px-4 text-xs font-mono font-medium" style={{ color: tokens.colors.textColorSecondary }}>渲染样本</th>
               </tr>
             </thead>
             <tbody>
@@ -340,7 +330,7 @@ export const ShowcaseSections: React.FC = () => {
                   </td>
                   <td className="py-2.5 px-4 font-mono text-xs whitespace-nowrap tabular-nums" style={{ color: tokens.colors.textColorSecondary }}>
                     {t.fontSizePx}sp · w{t.fontWeight} · {t.letterSpacingEm.toFixed(4)}em
-                    {t.allCaps ? ' · ALL CAPS' : ''}
+                    {t.allCaps ? ' · 全大写' : ''}
                   </td>
                   <td className="py-2.5 px-4 overflow-hidden">
                     <span
@@ -353,7 +343,7 @@ export const ShowcaseSections: React.FC = () => {
                         lineHeight: 1.25,
                       }}
                     >
-                      Material {isMd1 ? 'Design 1' : 'Components 2'} ({t.fontSizePx}sp)
+                      Material {isMd1 ? '一代设计' : '组件 2'} ({t.fontSizePx}sp)
                     </span>
                   </td>
                 </tr>
@@ -367,7 +357,7 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="inputs"
-          title="02. Buttons, FABs, Selection Controls & Chips"
+          title="02. 按钮、悬浮按钮、选择控件与标签片"
           aospRef={
             isMd1
               ? 'styles_material.xml · btn_default_material.xml · switch_track_material.xml'
@@ -386,7 +376,7 @@ export const ShowcaseSections: React.FC = () => {
                 <MaterialButton
                   variant="contained"
                   onClick={() => {
-                    setSnackbarMsg(isMd1 ? 'Pressed Widget.Material.Button.Colored' : 'Pressed Contained Button');
+                    setSnackbarMsg(isMd1 ? '已按下 Widget.Material.Button.Colored' : '已按下填充按钮');
                     setSnackbarOpen(true);
                   }}
                 >
@@ -395,7 +385,7 @@ export const ShowcaseSections: React.FC = () => {
                 <MaterialButton
                   variant="default"
                   onClick={() => {
-                    setSnackbarMsg(isMd1 ? 'Pressed Widget.Material.Button' : 'Pressed Unelevated Button');
+                    setSnackbarMsg(isMd1 ? '已按下 Widget.Material.Button' : '已按下无高程按钮');
                     setSnackbarOpen(true);
                   }}
                 >
@@ -405,7 +395,7 @@ export const ShowcaseSections: React.FC = () => {
                   variant="outlined"
                   icon={<Send size={16} />}
                   onClick={() => {
-                    setSnackbarMsg('Pressed Outlined Button');
+                    setSnackbarMsg('已按下描边按钮');
                     setSnackbarOpen(true);
                   }}
                 >
@@ -414,32 +404,30 @@ export const ShowcaseSections: React.FC = () => {
                 <MaterialButton
                   variant="text"
                   onClick={() => {
-                    setSnackbarMsg(isMd1 ? 'Pressed Borderless Button' : 'Pressed Text Button');
+                    setSnackbarMsg(isMd1 ? '已按下无边框按钮' : '已按下文字按钮');
                     setSnackbarOpen(true);
                   }}
                 >
                   {isMd1 ? 'Borderless' : 'Text'}
                 </MaterialButton>
-                <MaterialButton variant="contained" disabled>
-                  Disabled
-                </MaterialButton>
+                <MaterialButton variant="contained" disabled>不可用</MaterialButton>
               </div>
               {isMd1 && (
                 <div className="mt-3">
-                  <BoundaryCallout message="MD1 Note: OutlinedButton was introduced in MDC (MD2); in MD1 it falls back cleanly to a bordered borderless button." />
+                  <BoundaryCallout message="一代说明：描边按钮是 MDC（二代）引入的；一代模式下会干净地回退为带边框的无边框按钮。" />
                 </div>
               )}
             </div>
 
             <div className="pt-3" style={{ borderTop: `1px solid ${tokens.colors.dividerColor}` }}>
               <h3 className="mb-3" style={{ fontSize: '14px', fontWeight: 500, color: tokens.colors.textColorSecondary }}>
-                {isMd1 ? 'Button.Toggle 分段组（MD1 原生语义）' : 'MaterialButtonToggleGroup'}
+                {isMd1 ? '切换按钮分段组（一代原生语义）' : 'MaterialButtonToggleGroup'}
               </h3>
               <MaterialButtonToggleGroup
                 options={[
-                  { id: 'left', label: 'Left' },
-                  { id: 'center', label: 'Center' },
-                  { id: 'right', label: 'Right' },
+                  { id: 'left', label: '左' },
+                  { id: 'center', label: '居中' },
+                  { id: 'right', label: '右' },
                 ]}
                 selectedIds={toggleGroupIds}
                 onChange={setToggleGroupIds}
@@ -447,14 +435,12 @@ export const ShowcaseSections: React.FC = () => {
             </div>
 
             <div className="pt-3" style={{ borderTop: `1px solid ${tokens.colors.dividerColor}` }}>
-              <h3 className="mb-3" style={{ fontSize: '16px', fontWeight: 500 }}>
-                Floating Action Buttons (56dp / 40dp / Extended)
-              </h3>
+              <h3 className="mb-3" style={{ fontSize: '16px', fontWeight: 500 }}>悬浮按钮（56dp / 40dp / 延伸式）</h3>
               <div className="flex flex-wrap items-center gap-4">
                 <MaterialFAB
                   icon={<Plus size={24} />}
                   onClick={() => {
-                    setSnackbarMsg('Standard 56dp FAB clicked');
+                    setSnackbarMsg('已点击标准 56dp 悬浮按钮');
                     setSnackbarOpen(true);
                   }}
                 />
@@ -462,23 +448,23 @@ export const ShowcaseSections: React.FC = () => {
                   size="mini"
                   icon={<Edit3 size={20} />}
                   onClick={() => {
-                    setSnackbarMsg('Mini 40dp FAB clicked');
+                    setSnackbarMsg('已点击 40dp 迷你悬浮按钮');
                     setSnackbarOpen(true);
                   }}
                 />
                 <MaterialFAB
                   size="extended"
                   icon={<Plus size={24} />}
-                  label="Create"
+                  label="创建"
                   onClick={() => {
-                    setSnackbarMsg('Extended FAB clicked');
+                    setSnackbarMsg('已点击延伸悬浮按钮');
                     setSnackbarOpen(true);
                   }}
                 />
               </div>
               {isMd1 && (
                 <div className="mt-3">
-                  <BoundaryCallout message="MD1 Note: ExtendedFloatingActionButton (48dp height, 24dp pill corner) was introduced in MDC 1.1 (MD2); AOSP MD1 only included 56dp & 40dp circular FABs." />
+                  <BoundaryCallout message="一代说明：延伸式悬浮按钮（48dp 高、24dp 胶囊圆角）是 MDC 1.1（二代）引入的；AOSP 一代只有 56dp 与 40dp 圆形悬浮按钮。" />
                 </div>
               )}
             </div>
@@ -490,45 +476,41 @@ export const ShowcaseSections: React.FC = () => {
               <div>
                 <h3 className="mb-2" style={{ fontSize: '14px', fontWeight: 500 }}>CheckBox</h3>
                 <div className="flex flex-col">
-                  <MaterialCheckBox checked={cb1} onChange={setCb1} label="Enabled" />
-                  <MaterialCheckBox checked={cb2} onChange={setCb2} label="Optional" />
-                  <MaterialCheckBox checked={true} onChange={() => {}} label="Disabled" disabled />
+                  <MaterialCheckBox checked={cb1} onChange={setCb1} label="可用" />
+                  <MaterialCheckBox checked={cb2} onChange={setCb2} label="可选" />
+                  <MaterialCheckBox checked={true} onChange={() => {}} label="不可用" disabled />
                 </div>
               </div>
 
               <div>
                 <h3 className="mb-2" style={{ fontSize: '14px', fontWeight: 500 }}>RadioButton</h3>
                 <div className="flex flex-col" role="radiogroup">
-                  <MaterialRadioButton selected={radioVal === 'a'} onSelect={() => setRadioVal('a')} label="Option A" />
-                  <MaterialRadioButton selected={radioVal === 'b'} onSelect={() => setRadioVal('b')} label="Option B" />
-                  <MaterialRadioButton selected={radioVal === 'c'} onSelect={() => setRadioVal('c')} label="Disabled" disabled />
+                  <MaterialRadioButton selected={radioVal === 'a'} onSelect={() => setRadioVal('a')} label="选项 A" />
+                  <MaterialRadioButton selected={radioVal === 'b'} onSelect={() => setRadioVal('b')} label="选项 B" />
+                  <MaterialRadioButton selected={radioVal === 'c'} onSelect={() => setRadioVal('c')} label="不可用" disabled />
                 </div>
               </div>
 
               <div>
                 <h3 className="mb-2" style={{ fontSize: '14px', fontWeight: 500 }}>Switch</h3>
                 <div className="flex flex-col gap-2">
-                  <MaterialSwitch checked={sw1} onChange={setSw1} label="Active" />
-                  <MaterialSwitch checked={sw2} onChange={setSw2} label="Inactive" />
-                  <MaterialSwitch checked={true} onChange={() => {}} label="Disabled" disabled />
+                  <MaterialSwitch checked={sw1} onChange={setSw1} label="开启" />
+                  <MaterialSwitch checked={sw2} onChange={setSw2} label="关闭" />
+                  <MaterialSwitch checked={true} onChange={() => {}} label="不可用" disabled />
                 </div>
               </div>
             </div>
 
             <div className="pt-4" style={{ borderTop: `1px solid ${tokens.colors.dividerColor}` }}>
               <div className="flex items-center justify-between mb-3">
-                <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-                  Chips (Action, Filter, Entry)
-                </h3>
+                <h3 style={{ fontSize: '16px', fontWeight: 500 }}>标签片（操作、筛选、输入）</h3>
                 {chips.length < 3 && (
                   <button
                     type="button"
-                    onClick={() => setChips(['Material', 'AOSP', 'XML Port'])}
+                    onClick={() => setChips(['Material', 'AOSP', 'XML 移植'])}
                     className="text-xs underline cursor-pointer"
                     style={{ color: tokens.colors.colorSecondary }}
-                  >
-                    Restore Chips
-                  </button>
+                  >恢复标签片</button>
                 )}
               </div>
               <div className="flex flex-wrap gap-2 mb-3">
@@ -556,7 +538,7 @@ export const ShowcaseSections: React.FC = () => {
                 ))}
               </div>
               {isMd1 && (
-                <BoundaryCallout message="MD1 Boundary: Chip & ChipGroup do not exist in AOSP 8.1 frameworks/base; introduced in MDC 1.0 (MD2)." />
+                <BoundaryCallout message="一代边界：AOSP 8.1 frameworks/base 中没有 Chip 与 ChipGroup，它们是 MDC 1.0（二代）才引入的。" />
               )}
             </div>
           </MaterialCard>
@@ -567,7 +549,7 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="fields"
-          title="03. Text Fields, Sliders, Progress Indicators & RatingBar"
+          title="03. 输入框、滑块、进度指示器与评分条"
           aospRef={
             isMd1
               ? 'edit_text_material.xml · seekbar_track_material.xml · progress_horizontal_material.xml'
@@ -578,41 +560,41 @@ export const ShowcaseSections: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <MaterialCard className="p-5 space-y-5">
             <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-              {isMd1 ? 'Widget.Material.EditText (Underline)' : 'TextInputLayout (FilledBox & OutlinedBox)'}
+              {isMd1 ? '下划线输入框（Widget.Material.EditText）' : '输入框容器（填充 / 描边）'}
             </h3>
             {isMd1 && (
-              <BoundaryCallout message="MD1 Boundary: FilledBox & OutlinedBox were added in MDC 1.0 (MD2). In MD1 mode, all text fields render as authentic underlined EditText." />
+              <BoundaryCallout message="一代边界：填充式与描边式输入框是 MDC 1.0（二代）新增的。在一代模式下，所有输入框都按原生下划线 EditText 呈现。" />
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <MaterialTextField
-                label="Standard / Filled"
+                label="标准 / 填充"
                 variant="filled"
                 value={textFilled}
                 onChange={setTextFilled}
-                helperText="Helper caption text"
+                helperText="辅助说明文字"
                 leadingIcon={<Search size={18} />}
               />
               <MaterialTextField
-                label="Outlined Label"
+                label="描边标签"
                 variant="outlined"
                 value={textOutlined}
                 onChange={setTextOutlined}
-                placeholder="Type value..."
+                placeholder="输入内容…"
                 maxLength={24}
               />
               <MaterialTextField
-                label="Underlined EditText"
+                label="下划线输入框"
                 variant="standard"
                 value={textStandard}
                 onChange={setTextStandard}
-                helperText="10dp top / 7dp bottom inset"
+                helperText="上 10dp / 下 7dp 内缩"
               />
               <MaterialTextField
-                label="Error State"
+                label="错误状态"
                 variant="outlined"
                 value={textError}
                 onChange={setTextError}
-                errorText="Exceeds schema constraint"
+                errorText="超出架构约束"
               />
             </div>
           </MaterialCard>
@@ -620,16 +602,16 @@ export const ShowcaseSections: React.FC = () => {
           <MaterialCard className="p-5 space-y-6">
             <div>
               <h3 className="mb-3" style={{ fontSize: '16px', fontWeight: 500 }}>
-                {isMd1 ? 'SeekBar & SeekBar.Discrete' : 'Slider (Continuous & Discrete)'}
+                {isMd1 ? '拖动条与离散拖动条' : '滑块（连续 / 离散）'}
               </h3>
               <div className="space-y-2">
                 <MaterialSlider
-                  label="Continuous Value"
+                  label="连续数值"
                   value={sliderVal}
                   onChange={setSliderVal}
                 />
                 <MaterialSlider
-                  label="Discrete Steps (step=20)"
+                  label="离散步进（步长 20）"
                   value={discreteVal}
                   step={20}
                   discrete
@@ -640,7 +622,7 @@ export const ShowcaseSections: React.FC = () => {
 
             <div className="pt-4 space-y-4" style={{ borderTop: `1px solid ${tokens.colors.dividerColor}` }}>
               <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-                {isMd1 ? 'ProgressBar & RatingBar' : 'Linear & Circular ProgressIndicators'}
+                {isMd1 ? '进度条与评分条' : '线性与环形进度指示器'}
               </h3>
               <div className="space-y-3">
                 <MaterialProgressIndicator type="linear" value={sliderVal} rounded={!isMd1} />
@@ -660,13 +642,13 @@ export const ShowcaseSections: React.FC = () => {
 
             <div className="pt-4" style={{ borderTop: `1px solid ${tokens.colors.dividerColor}` }}>
               <MaterialRangeSlider
-                label={isMd1 ? 'Dual Range Slider (MD2 Extension)' : 'RangeSlider (Dual Thumb)'}
+                label={isMd1 ? '双滑块范围条（二代扩展）' : '范围滑块（双滑块）'}
                 values={rangeValues}
                 onChange={setRangeValues}
               />
               {isMd1 && (
                 <div className="mt-1">
-                  <BoundaryCallout message="MD1 Boundary: RangeSlider was added in MDC 1.2 (MD2); AOSP MD1 SeekBar is single-thumb only." />
+                  <BoundaryCallout message="一代边界：双滑块范围条是 MDC 1.2（二代）新增的；AOSP 一代的 SeekBar 只有单个滑块。" />
                 </div>
               )}
             </div>
@@ -677,11 +659,11 @@ export const ShowcaseSections: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
           <MaterialCard className="p-5 space-y-4">
             <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-              {isMd1 ? 'Widget.Material.Spinner' : 'ExposedDropdownMenu (Filled & Outlined)'}
+              {isMd1 ? 'Widget.Material.Spinner' : '外露下拉菜单（填充 / 描边）'}
             </h3>
             <div className="space-y-4">
               <MaterialDropdown
-                label={isMd1 ? 'Spinner (Underlined)' : 'Filled ExposedDropdown'}
+                label={isMd1 ? '下拉选择（下划线式）' : '填充式外露下拉'}
                 variant="filled"
                 options={[
                   'Theme.Material',
@@ -693,7 +675,7 @@ export const ShowcaseSections: React.FC = () => {
                 onChange={setDropdownFilled}
               />
               <MaterialDropdown
-                label={isMd1 ? 'Spinner.Underlined' : 'Outlined ExposedDropdown'}
+                label={isMd1 ? 'Spinner.Underlined' : '描边式外露下拉'}
                 variant="outlined"
                 options={[
                   'ElevationOverlayProvider',
@@ -708,9 +690,7 @@ export const ShowcaseSections: React.FC = () => {
           </MaterialCard>
 
           <MaterialCard className="p-5 space-y-4">
-            <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-              SearchView & AutoCompleteTextView
-            </h3>
+            <h3 style={{ fontSize: '16px', fontWeight: 500 }}>搜索视图与自动补全输入框</h3>
             <MaterialSearchView
               query={searchQuery}
               onQueryChange={setSearchQuery}
@@ -726,9 +706,7 @@ export const ShowcaseSections: React.FC = () => {
               ]}
             />
             <div className="pt-3" style={{ borderTop: `1px solid ${tokens.colors.dividerColor}` }}>
-              <div className="text-sm font-medium mb-2">
-                Button.Toggle & CompoundButton.Star
-              </div>
+              <div className="text-sm font-medium mb-2">切换按钮组与星形勾选控件</div>
               <MaterialToggleAndStar
                 toggled={toggleBtn}
                 onToggle={setToggleBtn}
@@ -747,7 +725,7 @@ export const ShowcaseSections: React.FC = () => {
               min={0}
               max={59}
               onChange={setNumberVal}
-              label="2dp selectionDivider · 48dp distance"
+              label="2dp 选中分隔线 · 48dp 间距"
             />
           </MaterialCard>
         </div>
@@ -757,7 +735,7 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="surfaces"
-          title="04. Cards, Lists, PopupMenu, Tooltip & BadgeDrawable"
+          title="04. 卡片、列表、弹出菜单、提示与角标"
           aospRef={
             isMd1
               ? 'CardView · ListView · popup_background_material.xml · tooltip_background_dark'
@@ -775,27 +753,25 @@ export const ShowcaseSections: React.FC = () => {
               className="p-4"
             >
               <div className="pr-8">
-                <div style={{ fontSize: '18px', fontWeight: 500 }}>Checkable MaterialCard</div>
+                <div style={{ fontSize: '18px', fontWeight: 500 }}>可勾选卡片</div>
                 <p className="mt-1" style={{ fontSize: '14px', color: tokens.colors.textColorSecondary }}>
-                  Tap to toggle checked state ({tokens.shape.cornerMediumDp}dp radius, {tokens.elevation.cardRestingDp}dp resting / {tokens.elevation.cardDraggedDp}dp active Z).
+                  点击可切换勾选状态（{tokens.shape.cornerMediumDp}dp radius, {tokens.elevation.cardRestingDp}dp resting / {tokens.elevation.cardDraggedDp}dp active Z).
                 </p>
               </div>
             </MaterialCard>
 
             <MaterialCard outlined className="p-4 space-y-3">
-              <div style={{ fontSize: '16px', fontWeight: 500 }}>Outlined Card + Tooltip + Badge</div>
+              <div style={{ fontSize: '16px', fontWeight: 500 }}>描边卡片 + 提示 + 角标</div>
               <div className="flex flex-wrap items-center gap-4">
-                <MaterialTooltip text="AOSP Tooltip (12dp padding)">
-                  <MaterialButton variant="outlined" onClick={() => setSnackbarOpen(true)}>
-                    Hover Tooltip
-                  </MaterialButton>
+                <MaterialTooltip text="AOSP 提示（12dp 内边距）">
+                  <MaterialButton variant="outlined" onClick={() => setSnackbarOpen(true)}>悬停提示</MaterialButton>
                 </MaterialTooltip>
                 <MaterialBadge count={12}>
                   <button
                     type="button"
-                    aria-label="Notifications"
+                    aria-label="通知"
                     onClick={() => {
-                      setSnackbarMsg('12 unread items in BadgeDrawable');
+                      setSnackbarMsg('角标显示 12 条未读');
                       setSnackbarOpen(true);
                     }}
                     className="p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer"
@@ -815,14 +791,12 @@ export const ShowcaseSections: React.FC = () => {
           {/* List Items */}
           <MaterialCard className="overflow-hidden">
             <div className="px-4 py-3" style={{ borderBottom: `1px solid ${tokens.colors.dividerColor}` }}>
-              <span style={{ fontSize: '14px', fontWeight: 500, color: tokens.colors.textColorSecondary }}>
-                ListView (16dp Horizontal Inset)
-              </span>
+              <span style={{ fontSize: '14px', fontWeight: 500, color: tokens.colors.textColorSecondary }}>列表（16dp 水平内缩）</span>
             </div>
             {[
               { title: 'Theme.Material.Light', sub: 'background_material_light · #FAFAFA', icon: <Inbox size={20} /> },
-              { title: 'Theme.MaterialComponents', sub: 'colorSurface · #121212 + overlay', icon: <Bookmark size={20} /> },
-              { title: 'RippleDrawable', sub: 'Pointer-origin bounded ink wave', icon: <Share2 size={20} /> },
+              { title: 'Theme.MaterialComponents', sub: 'colorSurface · #121212 + 叠加', icon: <Bookmark size={20} /> },
+              { title: 'RippleDrawable', sub: '以触点为起点的受限水波', icon: <Share2 size={20} /> },
             ].map((row, idx) => (
               <MaterialListItem
                 key={row.title}
@@ -839,21 +813,21 @@ export const ShowcaseSections: React.FC = () => {
           {/* PopupMenu */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span style={{ fontSize: '14px', fontWeight: 500 }}>PopupMenu (8dp Elevation)</span>
+              <span style={{ fontSize: '14px', fontWeight: 500 }}>弹出菜单（8dp 高程）</span>
               <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
                 Selected: {lastMenuAction}
               </span>
             </div>
             <MaterialMenu
               items={[
-                { id: 'copy', label: 'Copy XML Token', icon: <Bookmark size={18} /> },
-                { id: 'share', label: 'Share Spec', icon: <Share2 size={18} /> },
-                { id: 'settings', label: 'Inspect Attributes', icon: <Settings size={18} /> },
-                { id: 'archived', label: 'Disabled Item', disabled: true },
+                { id: 'copy', label: '复制 XML 令牌', icon: <Bookmark size={18} /> },
+                { id: 'share', label: '分享规格', icon: <Share2 size={18} /> },
+                { id: 'settings', label: '查看属性', icon: <Settings size={18} /> },
+                { id: 'archived', label: '不可用项', disabled: true },
               ]}
               onSelect={(id) => {
                 setLastMenuAction(id);
-                setSnackbarMsg(`Menu action: ${id}`);
+                setSnackbarMsg(`菜单操作：${id}`);
                 setSnackbarOpen(true);
               }}
             />
@@ -863,20 +837,14 @@ export const ShowcaseSections: React.FC = () => {
         {/* ExpandableListView & FastScroll Teardrop List */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6 md-cq-stack">
           <MaterialCard className="p-5 space-y-3">
-            <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-              ExpandableListView, ListSeparator & CheckedTextView
-            </h3>
+            <h3 style={{ fontSize: '16px', fontWeight: 500 }}>可展开列表、分隔标题与勾选文本</h3>
             <MaterialExpandableList />
           </MaterialCard>
 
           <MaterialCard className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-                Widget.Material.FastScroll (44dp Teardrop Label)
-              </h3>
-              <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
-                Scroll list to preview
-              </span>
+              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>快速滚动（44dp 水滴标签）</h3>
+              <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>滚动列表以预览</span>
             </div>
             <MaterialFastScrollList />
           </MaterialCard>
@@ -887,10 +855,10 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="navigation"
-          title="05. AppBar, TabLayout, BottomNavigation, BottomAppBar, Drawer & Rail"
+          title="05. 顶栏、标签、底部导航、底部应用栏、抽屉与导航栏"
           aospRef={
             isMd1
-              ? 'Widget.Material.Toolbar · TabWidget · Design NavigationView'
+              ? '工具栏 · 标签页 · 导航抽屉视图'
               : 'material/appbar · tabs · bottomnavigation · bottomappbar · navigation · navigationrail'
           }
         />
@@ -899,34 +867,33 @@ export const ShowcaseSections: React.FC = () => {
           <div className="lg:col-span-8 space-y-6">
             <MaterialCard className="overflow-hidden">
               <MaterialAppBar
-                title={isMd1 ? 'Toolbar (MD1)' : 'TopAppBar (MD2)'}
-                subtitle="56dp height · 4dp elevation"
+                title={isMd1 ? '工具栏（一代）' : '顶部应用栏（二代）'}
+                subtitle="56dp 高度 · 4dp 高程"
                 onNavClick={() => {
-                  setSnackbarMsg('Navigation drawer icon pressed');
+                  setSnackbarMsg('已按下导航抽屉图标');
                   setSnackbarOpen(true);
                 }}
               />
               <MaterialTabLayout
                 tabs={[
-                  { id: 'overview', label: 'Overview', icon: <Home size={18} /> },
-                  { id: 'explore', label: 'Explore', icon: <Compass size={18} /> },
-                  { id: 'saved', label: 'Saved', icon: <Heart size={18} /> },
+                  { id: 'overview', label: '概览', icon: <Home size={18} /> },
+                  { id: 'explore', label: '探索', icon: <Compass size={18} /> },
+                  { id: 'saved', label: '已保存', icon: <Heart size={18} /> },
                 ]}
                 activeTabId={activeTab}
                 onChange={setActiveTab}
                 onPrimarySurface
               />
               <div className="p-5">
-                <div style={{ fontSize: '14px', color: tokens.colors.textColorSecondary }}>
-                  Active Tab: <strong style={{ color: tokens.colors.textColorPrimary }}>{activeTab}</strong>
+                <div style={{ fontSize: '14px', color: tokens.colors.textColorSecondary }}>当前标签：<strong style={{ color: tokens.colors.textColorPrimary }}>{activeTab}</strong>
                 </div>
               </div>
               <MaterialBottomNavigation
                 items={[
-                  { id: 'inbox', label: 'Inbox', icon: <Inbox size={22} />, badgeCount: 4 },
-                  { id: 'explore', label: 'Explore', icon: <Compass size={22} /> },
-                  { id: 'saved', label: 'Saved', icon: <Bookmark size={22} /> },
-                  { id: 'settings', label: 'Settings', icon: <Settings size={22} /> },
+                  { id: 'inbox', label: '收件箱', icon: <Inbox size={22} />, badgeCount: 4 },
+                  { id: 'explore', label: '探索', icon: <Compass size={22} /> },
+                  { id: 'saved', label: '已保存', icon: <Bookmark size={22} /> },
+                  { id: 'settings', label: '设置', icon: <Settings size={22} /> },
                 ]}
                 activeId={bottomNavId}
                 onChange={setBottomNavId}
@@ -936,25 +903,21 @@ export const ShowcaseSections: React.FC = () => {
             {/* BottomAppBar */}
             <MaterialCard outlined className="p-4 space-y-3">
               <div className="flex items-center justify-between">
-                <span style={{ fontSize: '14px', fontWeight: 500 }}>
-                  BottomAppBar (56dp + 5dp Cradle Margin)
-                </span>
+                <span style={{ fontSize: '14px', fontWeight: 500 }}>底部应用栏（56dp + 5dp 凹口边距）</span>
                 {isMd1 && (
-                  <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
-                    MD2 Addition
-                  </span>
+                  <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>二代新增</span>
                 )}
               </div>
               <MaterialBottomAppBar
                 fabIcon={<Plus size={24} />}
                 onFabClick={() => {
-                  setSnackbarMsg('BottomAppBar FAB pressed');
+                  setSnackbarMsg('已按下底部应用栏悬浮按钮');
                   setSnackbarOpen(true);
                 }}
                 leftActions={
                   <button
                     type="button"
-                    aria-label="Search"
+                    aria-label="搜索"
                     className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
                   >
                     <Search size={20} />
@@ -963,7 +926,7 @@ export const ShowcaseSections: React.FC = () => {
                 rightActions={
                   <button
                     type="button"
-                    aria-label="Share"
+                    aria-label="分享"
                     className="p-2 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
                   >
                     <Share2 size={20} />
@@ -977,12 +940,12 @@ export const ShowcaseSections: React.FC = () => {
           <div className="lg:col-span-4 flex flex-wrap gap-4">
             <MaterialNavigationDrawer
               title="NavigationView"
-              subtitle={isMd1 ? '280dp · 16dp Z' : '280dp · 8dp item margin'}
+              subtitle={isMd1 ? '280dp · 16dp 高程' : '280dp · 8dp 条目间距'}
               items={[
-                { id: 'inbox', label: 'Inbox', icon: <Inbox size={18} />, badge: 24 },
-                { id: 'sent', label: 'Sent', icon: <Send size={18} /> },
-                { id: 'saved', label: 'Bookmarks', icon: <Bookmark size={18} />, badge: 3 },
-                { id: 'settings', label: 'Settings', icon: <Settings size={18} /> },
+                { id: 'inbox', label: '收件箱', icon: <Inbox size={18} />, badge: 24 },
+                { id: 'sent', label: '已发送', icon: <Send size={18} /> },
+                { id: 'saved', label: '书签', icon: <Bookmark size={18} />, badge: 3 },
+                { id: 'settings', label: '设置', icon: <Settings size={18} /> },
               ]}
               activeId={drawerItemId}
               onSelect={setDrawerItemId}
@@ -990,13 +953,13 @@ export const ShowcaseSections: React.FC = () => {
             <MaterialNavigationRail
               fabIcon={<Plus size={22} />}
               onFabClick={() => {
-                setSnackbarMsg('NavigationRail FAB clicked');
+                setSnackbarMsg('已点击导航栏悬浮按钮');
                 setSnackbarOpen(true);
               }}
               items={[
-                { id: 'home', label: 'Home', icon: <Home size={20} /> },
-                { id: 'explore', label: 'Explore', icon: <Compass size={20} /> },
-                { id: 'saved', label: 'Saved', icon: <Heart size={20} /> },
+                { id: 'home', label: '首页', icon: <Home size={20} /> },
+                { id: 'explore', label: '探索', icon: <Compass size={20} /> },
+                { id: 'saved', label: '已保存', icon: <Heart size={20} /> },
               ]}
               activeId={railItemId}
               onSelect={setRailItemId}
@@ -1008,23 +971,19 @@ export const ShowcaseSections: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
           <MaterialCard className="p-5 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-                Widget.Material.ActionMode (Contextual Action Bar)
-              </h3>
+              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>上下文操作栏（Widget.Material.ActionMode）</h3>
               <button
                 type="button"
                 onClick={() => setCabSelectedCount((c) => c + 1)}
                 className="text-xs underline cursor-pointer"
                 style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
-              >
-                + Select Item
-              </button>
+              >+ 选择条目</button>
             </div>
             <MaterialContextualActionBar
               selectedCount={cabSelectedCount}
               onClear={() => setCabSelectedCount(0)}
               onAction={(act) => {
-                setSnackbarMsg(`ActionMode: ${act} ${cabSelectedCount} items`);
+                setSnackbarMsg(`上下文操作：${act}，已选 ${cabSelectedCount} 项`);
                 setSnackbarOpen(true);
               }}
             />
@@ -1032,13 +991,9 @@ export const ShowcaseSections: React.FC = () => {
 
           <MaterialCard className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>
-                CollapsingToolbarLayout (148dp → 56dp)
-              </h3>
+              <h3 style={{ fontSize: '16px', fontWeight: 500 }}>可折叠工具栏（148dp → 56dp）</h3>
               {isMd1 && (
-                <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
-                  Design Support Library / MD2
-                </span>
+                <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>设计支持库 / 二代</span>
               )}
             </div>
             <MaterialCollapsingToolbarDemo />
@@ -1050,7 +1005,7 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="overlays"
-          title="06. Dialog, BottomSheet, Snackbar, DatePicker & TimePicker"
+          title="06. 对话框、底部抽屉、轻提示、日期与时间选择器"
           aospRef={
             isMd1
               ? 'dialog_background_material.xml · dimens_material.xml (datepicker_*, timepicker_*)'
@@ -1059,27 +1014,19 @@ export const ShowcaseSections: React.FC = () => {
         />
 
         <div className="flex flex-wrap gap-3 mb-6">
-          <MaterialButton variant="contained" onClick={() => setDialogOpen(true)}>
-            AlertDialog
+          <MaterialButton variant="contained" data-dialog-open="true" onClick={() => setDialogOpen(true)}>
+            警告对话框
           </MaterialButton>
-          <MaterialButton variant="outlined" onClick={() => setChoiceDialogMode('single')}>
-            Single-Choice Dialog
-          </MaterialButton>
-          <MaterialButton variant="outlined" onClick={() => setChoiceDialogMode('multi')}>
-            Multi-Choice Dialog
-          </MaterialButton>
-          <MaterialButton variant="outlined" onClick={() => setSheetOpen(true)}>
-            Modal BottomSheet
-          </MaterialButton>
+          <MaterialButton variant="outlined" onClick={() => setChoiceDialogMode('single')}>单选对话框</MaterialButton>
+          <MaterialButton variant="outlined" onClick={() => setChoiceDialogMode('multi')}>多选对话框</MaterialButton>
+          <MaterialButton variant="outlined" onClick={() => setSheetOpen(true)}>模态底部抽屉</MaterialButton>
           <MaterialButton
             variant="default"
             onClick={() => {
-              setSnackbarMsg(`Snackbar (${isMd1 ? '0dp radius' : '4dp radius'}) triggered`);
+              setSnackbarMsg(`Snackbar (${isMd1 ? '0dp 圆角' : '4dp 圆角'}) triggered`);
               setSnackbarOpen(true);
             }}
-          >
-            Show Snackbar
-          </MaterialButton>
+          >显示轻提示</MaterialButton>
         </div>
 
         <div className="flex flex-wrap gap-8 items-start">
@@ -1102,19 +1049,17 @@ export const ShowcaseSections: React.FC = () => {
       <section id="web-native">
         <SectionHeading
           id="web-native-heading"
-          title="06b. Web-Native Capability Parity（第 42 轮补全）"
+          title="06b. 浏览器原生能力对齐（第 42 轮补全）"
           aospRef="Chrome 153 · CSS d / <dialog> / popover / content-visibility"
-          boundaryNote="9-patch border-image、AVD path morph、原生 top-layer 弹层、长列表回收——四项均由浏览器原生能力承载，不再是范围裁剪。"
+          boundaryNote="9-patch 边框图、AVD 路径形变、原生 top-layer 弹层、长列表回收——四项均由浏览器原生能力承载，不再是范围裁剪。"
         />
         <MaterialCard outlined className="p-4">
-          <div className="mb-3 text-sm" style={{ color: tokens.colors.textColorSecondary }}>
-            长列表 200 项，DOM 节点按视口窗口回收；滚动时观察节点数恒定。
-          </div>
+          <div className="mb-3 text-sm" style={{ color: tokens.colors.textColorSecondary }}>长列表 200 项，DOM 节点按视口窗口回收；滚动时观察节点数恒定。</div>
           <MaterialVirtualList
             height={260}
             items={Array.from({ length: 200 }, (_, i) => ({
               primaryText: `Recycled row ${i + 1}`,
-              secondaryText: i % 3 === 0 ? 'content-visibility: auto · contain-intrinsic-size' : undefined,
+              secondaryText: i % 3 === 0 ? 'content-visibility: auto · 固有尺寸占位' : undefined,
             }))}
           />
         </MaterialCard>
@@ -1122,9 +1067,7 @@ export const ShowcaseSections: React.FC = () => {
         {/* 第 43 轮：真实 alpha 轮廓对照 —— 透明星形图上，SVG 双路光源跟随轮廓，
             CSS box-shadow 只能框出 border-box 矩形。这是路径 B 相对路径 A 的实证。 */}
         <MaterialCard outlined className="p-4 mt-4">
-          <div className="mb-3 text-sm" style={{ color: tokens.colors.textColorSecondary }}>
-            透明星形（非矩形）· 8dp：左侧影子跟随真实轮廓，右侧被框成矩形
-          </div>
+          <div className="mb-3 text-sm" style={{ color: tokens.colors.textColorSecondary }}>透明星形（非矩形）· 8dp：左侧影子跟随真实轮廓，右侧被框成矩形</div>
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col items-center gap-2">
               <img
@@ -1132,12 +1075,10 @@ export const ShowcaseSections: React.FC = () => {
                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231a73e8' d='M50 4 L61 36 L95 36 L67 57 L78 91 L50 70 L22 91 L33 57 L5 36 L39 36 Z'/%3E%3C/svg%3E"
                 width="86"
                 height="86"
-                alt="SVG dual-light contour"
+                alt="SVG 双光源真实轮廓"
                 style={{ ...getMaterialShadowStyle(8) }}
               />
-              <span className="font-mono text-[11px]" style={{ color: tokens.colors.textColorPrimary }}>
-                SVG SourceAlpha · 真实轮廓
-              </span>
+              <span className="font-mono text-[11px]" style={{ color: tokens.colors.textColorPrimary }}>SVG SourceAlpha · 真实轮廓</span>
             </div>
             <div className="flex flex-col items-center gap-2">
               <img
@@ -1145,7 +1086,7 @@ export const ShowcaseSections: React.FC = () => {
                 src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231a73e8' d='M50 4 L61 36 L95 36 L67 57 L78 91 L50 70 L22 91 L33 57 L5 36 L39 36 Z'/%3E%3C/svg%3E"
                 width="86"
                 height="86"
-                alt="CSS box-shadow contour"
+                alt="CSS 盒阴影轮廓"
                 style={{ boxShadow: getMaterialShadowCss(8) }}
               />
               <span className="font-mono text-[11px]" style={{ color: tokens.colors.textColorPrimary }}>
@@ -1160,15 +1101,13 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="manifest"
-          title="07. AOSP Source Porting Manifest & Honest Boundary Disclosure"
+          title="07. AOSP 源码移植清单与真实边界说明"
           aospRef="android-8.1.0_r1 (frameworks/base) & material-components-android 1.4.0"
           boundaryNote="Every token and dimension above is sourced directly from AOSP XML/Java resources. The audit below separates exact ports, MD2-only version boundaries, and ONE genuine Web platform boundary (RenderThread shadows). Shadows now use SVG dual-light filters on the real alpha contour (第 43 轮); the four former scope-cuts are fully wired as web-native."
         />
 
         <div className="mb-4 flex items-center justify-between flex-wrap gap-2">
-          <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
-            Workspace Archive: ./aosp-material-port.zip
-          </span>
+          <span className="font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>工作区归档：./aosp-material-port.zip</span>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={`${import.meta.env.BASE_URL}tokens.css`}
@@ -1198,7 +1137,7 @@ export const ShowcaseSections: React.FC = () => {
               style={{ color: isMd1 ? tokens.colors.colorSecondary : tokens.colors.colorPrimary }}
             >
               <Download size={15} />
-              <span>Download aosp-material-port.zip</span>
+              <span>下载源码包</span>
             </a>
           </div>
         </div>
@@ -1207,18 +1146,10 @@ export const ShowcaseSections: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr style={{ borderBottom: `1px solid ${tokens.colors.dividerColor}` }}>
-                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  Component / Package
-                </th>
-                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  AOSP MD1 Source
-                </th>
-                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  AOSP / MDC MD2 Source
-                </th>
-                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>
-                  Status & Honest Web Boundary Notes
-                </th>
+                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>组件 / 包</th>
+                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>AOSP 一代源码</th>
+                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>AOSP / MDC 二代源码</th>
+                <th className="py-2.5 px-4 text-xs font-medium" style={{ color: tokens.colors.textColorSecondary }}>状态与网页端真实边界说明</th>
               </tr>
             </thead>
             <tbody>
@@ -1228,7 +1159,7 @@ export const ShowcaseSections: React.FC = () => {
                     {entry.component}
                   </td>
                   <td className="py-3 px-4 font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
-                    {entry.md1Source || 'Not in AOSP MD1'}
+                    {entry.md1Source || 'AOSP 一代未包含'}
                   </td>
                   <td className="py-3 px-4 font-mono text-xs" style={{ color: tokens.colors.textColorSecondary }}>
                     {entry.md2Source}
@@ -1249,12 +1180,12 @@ export const ShowcaseSections: React.FC = () => {
       {/* Active Modals / Portals */}
       <MaterialDialog
         open={dialogOpen}
-        title={isMd1 ? 'Material 1 AlertDialog' : 'MaterialAlertDialog (MD2)'}
+        title={isMd1 ? '一代警告对话框' : 'Material 警告对话框（二代）'}
         body={`Rendered with ${tokens.shape.dialogCornerDp}dp corner radius, ${tokens.dimens.dialogPaddingDp}dp padding, ${tokens.elevation.dialogDp}dp elevation, and ${tokens.colors.scrimColor} modal scrim directly from AOSP.`}
         confirmLabel="Accept"
         cancelLabel="Cancel"
         onConfirm={() => {
-          setSnackbarMsg('Dialog confirmed');
+          setSnackbarMsg('对话框已确认');
           setSnackbarOpen(true);
         }}
         onClose={() => setDialogOpen(false)}
@@ -1262,22 +1193,22 @@ export const ShowcaseSections: React.FC = () => {
 
       <MaterialBottomSheet
         open={sheetOpen}
-        title="Modal BottomSheet (640dp max width)"
+        title="模态底部抽屉（最宽 640dp）"
         onClose={() => setSheetOpen(false)}
       >
         <div className="divide-y" style={{ borderColor: tokens.colors.dividerColor }}>
           <MaterialListItem
-            primaryText="Share AOSP Port"
-            secondaryText="Export MD1 / MD2 tokens"
+            primaryText="分享 AOSP 移植版"
+            secondaryText="导出一代 / 二代令牌"
             leading={<Share2 size={20} />}
             onClick={() => {
               setSheetOpen(false);
-              setSnackbarMsg('Shared AOSP tokens');
+              setSnackbarMsg('共用 AOSP 令牌');
               setSnackbarOpen(true);
             }}
           />
           <MaterialListItem
-            primaryText="Inspect ElevationOverlayProvider"
+            primaryText="查看高程叠加提供器"
             secondaryText={`Current Surface: ${getSurfaceAtElevation(16)}`}
             leading={<Settings size={20} />}
             onClick={() => setSheetOpen(false)}

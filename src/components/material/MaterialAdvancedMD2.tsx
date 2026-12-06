@@ -91,7 +91,7 @@ export const MaterialRangeSlider: React.FC<{
           min={min}
           max={max}
           value={low}
-          aria-label="Minimum value"
+          aria-label="最小值"
           onMouseDown={() => setActiveThumb(0)}
           onMouseUp={() => setActiveThumb(null)}
           onChange={(e) => onChange([Math.min(Number(e.target.value), high - 5), high])}
@@ -103,7 +103,7 @@ export const MaterialRangeSlider: React.FC<{
           min={min}
           max={max}
           value={high}
-          aria-label="Maximum value"
+          aria-label="最大值"
           onMouseDown={() => setActiveThumb(1)}
           onMouseUp={() => setActiveThumb(null)}
           onChange={(e) => onChange([low, Math.max(Number(e.target.value), low + 5)])}
@@ -147,7 +147,7 @@ export const MaterialContextualActionBar: React.FC<{
       <div className="flex items-center gap-3">
         <button
           type="button"
-          aria-label="Exit ActionMode"
+          aria-label="退出操作模式"
           onClick={onClear}
           className="p-2 rounded-full hover:bg-white/10 cursor-pointer"
         >
@@ -160,7 +160,7 @@ export const MaterialContextualActionBar: React.FC<{
       <div className="flex items-center gap-1">
         <button
           type="button"
-          aria-label="Share selected"
+          aria-label="分享所选"
           onClick={() => onAction('share')}
           className="p-2.5 rounded-full hover:bg-white/10 cursor-pointer"
         >
@@ -168,7 +168,7 @@ export const MaterialContextualActionBar: React.FC<{
         </button>
         <button
           type="button"
-          aria-label="Delete selected"
+          aria-label="删除所选"
           onClick={() => onAction('delete')}
           className="p-2.5 rounded-full hover:bg-white/10 cursor-pointer"
         >
@@ -241,9 +241,7 @@ export const MaterialCollapsingToolbarDemo: React.FC = () => {
         className="overflow-y-auto px-4 py-3 space-y-2"
         style={{ height: `${260 - height}px` }}
       >
-        <p className="text-xs font-mono" style={{ color: tokens.colors.textColorSecondary }}>
-          Scroll this container to collapse the 148dp AppBar into a 56dp Toolbar:
-        </p>
+        <p className="text-xs font-mono" style={{ color: tokens.colors.textColorSecondary }}>滚动此容器，可将 148dp 应用栏折叠为 56dp 工具栏：</p>
         {Array.from({ length: 10 }).map((_, idx) => (
           <div
             key={idx}
@@ -305,14 +303,14 @@ export const MaterialDateRangePicker: React.FC = () => {
           color: mode === 'dark' && !isMd1 ? tokens.colors.textColorPrimary : onAccent,
         }}
       >
-        <div className="text-[11px] uppercase tracking-wider opacity-80">SELECT RANGE</div>
+        <div className="text-[11px] uppercase tracking-wider opacity-80">选择范围</div>
         <div className="text-xl font-normal mt-1 tabular-nums">
           Oct {range[0]} – Oct {range[1]}
         </div>
       </div>
 
       <div className="flex items-center justify-between px-4 py-2 text-sm font-medium">
-        <span>October 2026</span>
+        <span>2026 年 10 月</span>
         <div className="flex items-center gap-1" style={{ color: tokens.colors.textColorSecondary }}>
           <ChevronLeft size={16} />
           <ChevronRight size={16} />
@@ -379,15 +377,15 @@ export const MaterialChoiceDialog: React.FC<{
   onConfirm: (summary: string) => void;
 }> = ({ open, modeType, onClose, onConfirm }) => {
   const { tokens, getSurfaceAtElevation } = useMaterialTheme();
-  const [singleChoice, setSingleChoice] = useState('Ringtone Default');
-  const [multiChoices, setMultiChoices] = useState<string[]>(['Vibration', 'LED Pulse']);
+  const [singleChoice, setSingleChoice] = useState('默认铃声');
+  const [multiChoices, setMultiChoices] = useState<string[]>(['Vibration', '呼吸灯']);
 
   if (!open) return null;
 
   const options =
     modeType === 'single'
-      ? ['None', 'Ringtone Default', 'Chime Crystal', 'AOSP Classic']
-      : ['Vibration', 'LED Pulse', 'Heads-Up Banner', 'Bypass DND'];
+      ? ['None', '默认铃声', '水晶提示音', 'AOSP 经典']
+      : ['Vibration', '呼吸灯', '横幅通知', '绕过免打扰'];
 
   return (
     <div
@@ -410,7 +408,7 @@ export const MaterialChoiceDialog: React.FC<{
       >
         <div className="px-6 pt-6 pb-3">
           <h3 style={{ fontSize: '20px', fontWeight: 500 }}>
-            {modeType === 'single' ? 'Single-Choice AlertDialog' : 'Multi-Choice AlertDialog'}
+            {modeType === 'single' ? '单选警告对话框' : '多选警告对话框'}
           </h3>
         </div>
         <div className="px-3 max-h-64 overflow-y-auto">

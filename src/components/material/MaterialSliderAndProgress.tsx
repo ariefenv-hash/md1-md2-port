@@ -278,7 +278,7 @@ export const MaterialRatingBar: React.FC<{
   const activeColor = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
 
   return (
-    <div className="inline-flex items-center gap-1" role="radiogroup" aria-label="Rating">
+    <div className="inline-flex items-center gap-1" role="radiogroup" aria-label="评分">
       {Array.from({ length: max }).map((_, idx) => {
         const starVal = idx + 1;
         const filled = starVal <= rating;

@@ -181,7 +181,7 @@ export const MaterialSearchView: React.FC<{
   onQueryChange: (q: string) => void;
   suggestions: string[];
   placeholder?: string;
-}> = ({ query, onQueryChange, suggestions, placeholder = 'Search AOSP resources...' }) => {
+}> = ({ query, onQueryChange, suggestions, placeholder = '搜索 AOSP 资源…' }) => {
   const { generation, tokens, getSurfaceAtElevation } = useMaterialTheme();
   const [focused, setFocused] = useState(false);
 
@@ -220,7 +220,7 @@ export const MaterialSearchView: React.FC<{
         {query && (
           <button
             type="button"
-            aria-label="Clear query"
+            aria-label="清空搜索"
             onClick={() => onQueryChange('')}
             className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
             style={{ color: tokens.colors.colorControlNormal }}

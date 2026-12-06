@@ -267,9 +267,9 @@ export const MaterialDatePicker: React.FC<{
   const [monthOffset, setMonthOffset] = useState(0);
 
   const months = [
-    { name: 'October 2026', days: 31, startOffset: 4 },
-    { name: 'November 2026', days: 30, startOffset: 0 },
-    { name: 'December 2026', days: 31, startOffset: 2 },
+    { name: '2026 年 10 月', days: 31, startOffset: 4 },
+    { name: '2026 年 11 月', days: 30, startOffset: 0 },
+    { name: '2026 年 12 月', days: 31, startOffset: 2 },
   ];
   const current = months[(monthOffset + months.length) % months.length];
   const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -316,7 +316,7 @@ export const MaterialDatePicker: React.FC<{
             opacity: 0.85,
           }}
         >
-          {isMd1 ? '2026' : 'SELECT DATE'}
+          {isMd1 ? '2026' : '选择日期'}
         </div>
         <div style={{ fontSize: isMd1 ? '28px' : '30px', fontWeight: 400 }}>
           {current.name.split(' ')[0].slice(0, 3)} {selectedDay}, 2026
@@ -329,7 +329,7 @@ export const MaterialDatePicker: React.FC<{
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Previous month"
+            aria-label="上一月"
             onClick={() => setMonthOffset((m) => m - 1)}
             className="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
           >
@@ -337,7 +337,7 @@ export const MaterialDatePicker: React.FC<{
           </button>
           <button
             type="button"
-            aria-label="Next month"
+            aria-label="下一月"
             onClick={() => setMonthOffset((m) => m + 1)}
             className="p-1.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
           >
@@ -490,9 +490,7 @@ export const MaterialTimePicker: React.FC<{
               color: tokens.colors.textColorSecondary,
               marginBottom: '12px',
             }}
-          >
-            SELECT TIME
-          </div>
+          >选择时间</div>
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-1 tabular-nums">
               <button

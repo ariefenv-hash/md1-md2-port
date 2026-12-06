@@ -23,6 +23,13 @@ export const MaterialCheckBox: React.FC<{
   const checkFg = generation === 'md1' ? tokens.colors.colorOnSecondary : tokens.colors.colorOnPrimary;
   const haloSize = generation === 'md1' ? 40 : 48;
 
+  // 第 47 轮：接入 AOSP animated-selector 的真版 AVD 动画。
+  // 初渲染保持静态（Android 初始态不播动画），交互后才挂 is-on / is-off。
+  const [interacted, setInteracted] = useState(false);
+  const animCls = interacted
+    ? checked ? 'is-on' : 'is-off'
+    : checked ? 'is-init-on' : 'is-init-off';
+
   return (
     <label
       className={`inline-flex items-center gap-1 select-none ${
@@ -34,17 +41,18 @@ export const MaterialCheckBox: React.FC<{
         type="button"
         role="checkbox"
         aria-checked={checked}
+        data-checkbox-avd={interacted ? (checked ? 'on' : 'off') : 'idle'}
         disabled={disabled}
         onClick={(e) => {
           triggerRipple(e);
-          if (!disabled) onChange(!checked);
+          if (!disabled) { setInteracted(true); onChange(!checked); }
         }}
         style={{ width: haloSize, height: haloSize }}
         className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 cursor-pointer disabled:cursor-not-allowed"
       >
         <RippleLayer ripples={ripples} color={checked ? accent : tokens.colors.colorControlNormal} opacity={0.2} />
         <span
-          className="relative z-10 flex items-center justify-center transition-colors duration-150"
+          className={`relative z-10 flex items-center justify-center transition-colors duration-150 md-avd-check-box ${animCls}`}
           style={{
             width: 18,
             height: 18,
@@ -60,7 +68,9 @@ export const MaterialCheckBox: React.FC<{
             color: checkFg,
           }}
         >
-          {/* AVD：AOSP btn_check_material_anim.xml 的 pathData morph + trimPathEnd */}
+          {/* 二代 AVD：btn_check_material_anim.xml → btn_checkbox_*_animation.xml
+              勾选 500ms：整体挤压回弹 1→.9→1，勾笔画 166ms 描出；
+              取消 499ms：勾 166ms 收回。真源见 docs/reference/aosp-11.0.0_r48/。 */}
           <svg
             data-web-native="avd-check"
             viewBox="0 0 18 18"
@@ -70,7 +80,7 @@ export const MaterialCheckBox: React.FC<{
             style={{ color: checkFg, display: 'block' }}
           >
             <path
-              className={`md-avd-check ${checked ? 'is-on' : 'is-off'}`}
+              className={`md-avd-check ${animCls}`}
               d={checked ? 'M4 10 L7 13 L14 5' : 'M6 10 L6 10 L6 10'}
             />
           </svg>
@@ -84,8 +94,12 @@ export const MaterialCheckBox: React.FC<{
 };
 
 /**
- * RadioButton:
- * - MD1 & MD2: 20dp outer ring, 10dp inner dot, 40dp (MD1) / 48dp (MD2) ripple halo
+ * RadioButton（第 47 轮）：接回 AOSP btn_radio_material_anim 的弹性 AVD。
+ * 真源 android-11.0.0_r48 / android-8.1.0_r1（两者逐字节一致）：
+ *   off→on 498ms：内点 0 → 1.5 过冲(16ms) → 1.0(316ms)，
+ *                 外环 1 → 0.5 → 0.9 → 1，笔画 2 → 18 → 2；
+ *   on→off 499ms：内点 1 → 1.4 → 0，外环与笔画反向联动。
+ * 这就是二代里「更有张力」的那一版：弹性过冲 + 外环反向收缩 + 长尾回弹。
  */
 export const MaterialRadioButton: React.FC<{
   selected: boolean;
@@ -97,6 +111,14 @@ export const MaterialRadioButton: React.FC<{
   const { ripples, triggerRipple } = useMaterialRipple(disabled);
   const accent = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
   const haloSize = generation === 'md1' ? 40 : 48;
+  const ringColor = disabled
+    ? tokens.colors.textColorDisabled
+    : selected ? accent : tokens.colors.colorControlNormal;
+
+  const [interacted, setInteracted] = useState(false);
+  const animCls = interacted
+    ? selected ? 'is-on' : 'is-off'
+    : selected ? 'is-init-on' : 'is-init-off';
 
   return (
     <label
@@ -109,30 +131,17 @@ export const MaterialRadioButton: React.FC<{
         type="button"
         role="radio"
         aria-checked={selected}
+        data-radio-avd={interacted ? (selected ? 'on' : 'off') : 'idle'}
         disabled={disabled}
         onClick={(e) => {
           triggerRipple(e);
-          if (!disabled) onSelect();
+          if (!disabled) { setInteracted(true); onSelect(); }
         }}
         style={{ width: haloSize, height: haloSize }}
         className="relative inline-flex items-center justify-center rounded-full overflow-hidden shrink-0 cursor-pointer disabled:cursor-not-allowed"
       >
         <RippleLayer ripples={ripples} color={selected ? accent : tokens.colors.colorControlNormal} opacity={0.2} />
-        <span
-          className="relative z-10 flex items-center justify-center rounded-full transition-colors duration-150"
-          style={{
-            width: 20,
-            height: 20,
-            border: `2px solid ${
-              disabled
-                ? tokens.colors.textColorDisabled
-                : selected
-                  ? accent
-                  : tokens.colors.colorControlNormal
-            }`,
-          }}
-        >
-          {/* AVD：btn_radio_material_anim 的内点 r 0→5dp 形变 */}
+        <span className="relative z-10 flex items-center justify-center" style={{ width: 20, height: 20 }}>
           <svg
             data-web-native="avd-radio"
             viewBox="0 0 20 20"
@@ -141,11 +150,17 @@ export const MaterialRadioButton: React.FC<{
             aria-hidden="true"
             style={{ display: 'block' }}
           >
+            {/* ring_outer 与 dot_group 在真源里是兄弟 group，各自独立缩放 */}
+            <g className={`md-avd-radio-ring ${animCls}`}>
+              <circle
+                className={`md-avd-radio-stroke ${animCls}`}
+                cx="10" cy="10" r="9"
+                fill="none" stroke={ringColor} strokeWidth="2"
+              />
+            </g>
             <circle
-              className={`md-avd-radio-dot ${selected ? 'is-on' : 'is-off'}`}
-              cx="10"
-              cy="10"
-              r={5}
+              className={`md-avd-radio-dot ${animCls}`}
+              cx="10" cy="10" r="5"
               fill={disabled ? tokens.colors.textColorDisabled : accent}
             />
           </svg>

@@ -124,3 +124,34 @@ A11 与 AOSP 8.1 的开关几何/资源逐字节一致，**没有版本微调**�
 新增 `npm run verify:switch`（真浏览器量像素，17 项）。
 四套合计 **219 项 / 0 失败**（126 回归 + 24 令牌 + 52 Web 极限 + 17 开关几何）。
 真源副本在 `docs/reference/aosp-11.0.0_r48/`。
+
+
+## 第 47 轮：全量中文化 + 找回二代弹性 AVD 动画（2026-12-06）
+
+见 `docs/AUDIT-R47.md`、`docs/中文速览.md`。
+
+**中文化**：页面 266 处展示文案全部改为中文，含 7 个板块标题、全部按钮 / 标签 /
+提示 / 边界说明、`<title>` 与 meta 描述、纯 CSS 示例；保留 AOSP / MDC / resource 名 /
+dp/sp 等技术标识便于对照源码。新增 `npm run verify:i18n`（10 项）。
+
+**动画**：用户指出的「二代里更有张力的 CheckBox / RadioButton 动画」找到了——
+是 AOSP `btn_check_material_anim.xml` / `btn_radio_material_anim.xml` 那套
+`animated-selector` + AVD，之前被简化成了普通淡入。拉
+`android-11.0.0_r48` 与 `android-8.1.0_r1` 逐字节对比确认**两代共用、无版本微调**：
+
+- 单选按钮选中 498ms：内点 `0 → 1.5`（16ms 过冲）`→ 1.0`（316ms 回弹），
+  外环反向 `1 → 0.5 → 0.9 → 1`，笔画 `2 → 18 → 2`；
+- 复选框勾选 500ms：整体挤压 `1 → 0.9 → 1`，勾 166ms 描出；
+- 插值 `cubic-bezier(.3333,0,0,1)`（自定义 pathInterpolator）与
+  `fast_out_slow_in` = `cubic-bezier(.4,0,.2,1)`。
+
+41 份真源落 `docs/reference/aosp-11.0.0_r48/`。新增 `npm run verify:avd`（29 项）。
+Web 用等命令数 `d` 形变 + `stroke-dashoffset` 近似 AOSP 的 pathData morph，
+视觉节奏一致，已在代码注释标明不是逐像素插值。
+
+**验证脚本同步**：中文化会让按英文文本定位的断言失效，已给控件加
+`data-generation-switch` / `data-theme-toggle` / `data-dialog-open`，
+四套既有脚本 15 处选择器全部改为 data 属性。
+
+**六套合计 258 项 / 0 失败**（126 + 24 + 52 + 17 + 29 + 10），
+dev 与生产子路径各跑一遍全绿。

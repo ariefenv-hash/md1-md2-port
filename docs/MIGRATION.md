@@ -178,3 +178,16 @@ npm run verify:web         # Web 极限专项（阴影 / 折叠 / starting-style
 行程按 `controlW - trackInset - thumbDiameter - haloPadding` 推导，
 与 AOSP `Switch.getThumbScrollRange()` 同源。真源见
 `docs/reference/aosp-11.0.0_r48/Switch.java` 与 `docs/AUDIT-R46.md`。
+
+
+## 第 47 轮补充（中文界面下的自动化）
+
+页面已全量中文化。**不要再写按英文文本定位的 Playwright 选择器**，用稳定 data 属性：
+
+```
+[data-generation-switch="md1|md2"]   [data-theme-toggle]   [data-dialog-open]
+```
+
+`npm run verify:i18n` 会扫描全页可见文本，发现残留英文句子即失败；
+`npm run verify:avd` 校验二代弹性 AVD 的时长与过冲真值。
+迁移后若改动了 CheckBox / RadioButton 结构，请同步跑这两套。

@@ -61,15 +61,15 @@ const TopGenerationBar: React.FC<{
           className="text-base sm:text-lg font-medium tracking-tight whitespace-nowrap shrink-0"
           style={{ color: barFg }}
         >
-          <span className="hidden sm:inline">AOSP Material Port</span>
-          <span className="sm:hidden">AOSP Port</span>
+          <span className="hidden sm:inline">AOSP Material 移植馆</span>
+          <span className="sm:hidden">AOSP 移植</span>
         </a>
 
         {/* Generation Switcher (MD1 vs MD2) + Quick Section Links */}
         <div className="flex items-center gap-2 sm:gap-6 min-w-0">
           <div
             role="group"
-            aria-label="Material Design Generation"
+            aria-label="设计语言版本"
             className="inline-flex p-0.5 shrink-0"
             style={{
               borderRadius: `${tokens.shape.buttonCornerDp}px`,
@@ -80,6 +80,7 @@ const TopGenerationBar: React.FC<{
             <button
               type="button"
               onClick={() => setGeneration('md1')}
+              data-generation-switch="md1"
               className="px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               style={{
                 borderRadius: `${Math.max(2, tokens.shape.buttonCornerDp - 1)}px`,
@@ -87,12 +88,13 @@ const TopGenerationBar: React.FC<{
                 color: generation === 'md1' ? activePillFg : barFg,
               }}
             >
-              <span className="hidden sm:inline">Material 1 (AOSP 8.1)</span>
-              <span className="sm:hidden">MD1</span>
+              <span className="hidden sm:inline">一代设计（AOSP 8.1）</span>
+              <span className="sm:hidden">一代</span>
             </button>
             <button
               type="button"
               onClick={() => setGeneration('md2')}
+              data-generation-switch="md2"
               className="px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
               style={{
                 borderRadius: `${Math.max(2, tokens.shape.buttonCornerDp - 1)}px`,
@@ -100,19 +102,19 @@ const TopGenerationBar: React.FC<{
                 color: generation === 'md2' ? activePillFg : barFg,
               }}
             >
-              <span className="hidden sm:inline">Material 2 (MDC 1.4)</span>
-              <span className="sm:hidden">MD2</span>
+              <span className="hidden sm:inline">二代设计（MDC 1.4）</span>
+              <span className="sm:hidden">二代</span>
             </button>
           </div>
 
           <nav className="hidden lg:flex items-center gap-5 text-sm font-medium">
             {[
-              { href: '#tokens', label: 'Tokens' },
-              { href: '#inputs', label: 'Inputs' },
-              { href: '#surfaces', label: 'Surfaces' },
-              { href: '#navigation', label: 'Navigation' },
-              { href: '#overlays', label: 'Pickers' },
-              { href: '#manifest', label: 'Source' },
+              { href: '#tokens', label: '设计令牌' },
+              { href: '#inputs', label: '输入控件' },
+              { href: '#surfaces', label: '表面与浮层' },
+              { href: '#navigation', label: '导航' },
+              { href: '#overlays', label: '选择器' },
+              { href: '#manifest', label: '源码' },
             ].map((item) => (
               <a
                 key={item.href}
@@ -130,7 +132,8 @@ const TopGenerationBar: React.FC<{
         <button
           type="button"
           onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
-          aria-label="Toggle light and dark Material theme"
+          data-theme-toggle="true"
+          aria-label="切换浅色 / 深色主题"
           aria-pressed={mode === 'dark'}
           data-theme-mode={mode}
           className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
@@ -143,7 +146,7 @@ const TopGenerationBar: React.FC<{
           }}
         >
           {mode === 'light' ? <Moon size={15} /> : <Sun size={15} />}
-          <span className="hidden sm:inline">{mode === 'light' ? 'Light Theme' : 'Dark Theme'}</span>
+          <span className="hidden sm:inline">{mode === 'light' ? '浅色主题' : '深色主题'}</span>
         </button>
       </div>
     </header>

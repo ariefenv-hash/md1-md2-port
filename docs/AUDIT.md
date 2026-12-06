@@ -354,3 +354,20 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
 - 根因：行程被写死 `12px`（只对 44dp 的 MD1 成立），MD2 48dp 应为 `16`。改为按 `controlW - 4 - thumbDiameter - haloPad` 推导；MD1 结果不变，无回归。
 - 新增 `scripts/verify-switch-geometry.cjs`：真浏览器量 `getBoundingClientRect`，两代 × 开/关/往返 17 项，MD2 打开态 `track.r - thumb.r = 0.00`。
 - §五「唯一真边界」不撤；第 45 轮 202 项 + 本轮 17 项全绿。
+
+
+---
+
+## 第 47 轮（2026-12-06）· 全量中文化 + 二代弹性 AVD
+
+完整报告 `docs/AUDIT-R47.md`，中文速览 `docs/中文速览.md`，
+证据 `docs/verify-r47-avd.json` / `docs/verify-r47-i18n.json`
+（六套合计 258 项 / 0 失败）。
+
+- 页面 266 处展示文案中文化；HTML `<html lang="zh-CN">` / title / meta 全中文；
+  `tokens.ts` 的移植清单描述与动态 toast 一并翻译。技术标识保留英文。
+- 找回 AOSP `animated-selector` 弹性动画：`btn_radio_to_on_mtrl_*` 的
+  1.5 倍过冲 / 外环反向 / 笔画 2→18→2，`btn_checkbox_to_checked_*` 的
+  .9 挤压回弹。A8.1 与 A11 逐字节一致，故两代共用。真源 41 份落盘。
+- 中文化后四套验证脚本 15 处文本选择器改 data 属性，回归不降级。
+- §五「唯一真边界」不撤；第 46 轮 219 项 + 本轮 39 项全绿。

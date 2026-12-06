@@ -48,7 +48,7 @@ export const MaterialAppBar: React.FC<{
           <button
             type="button"
             onClick={onNavClick}
-            aria-label="Navigation menu"
+            aria-label="导航菜单"
             style={{ width: 48, height: 48, color: fg }}
             className="inline-flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer shrink-0"
           >
@@ -77,7 +77,7 @@ export const MaterialAppBar: React.FC<{
         {actions || (
           <button
             type="button"
-            aria-label="More options"
+            aria-label="更多选项"
             style={{ width: 40, height: 40, color: fg }}
             className="inline-flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
           >
@@ -223,7 +223,7 @@ export const MaterialBottomNavigation: React.FC<{
 
   return (
     <nav
-      aria-label="Bottom Navigation"
+      aria-label="底部导航"
       style={{
         height: `${tokens.dimens.bottomNavHeightDp}px`,
         backgroundColor: bg,
@@ -309,7 +309,7 @@ export const MaterialBottomAppBar: React.FC<{
           className="rounded-full p-[5px]"
           style={{ backgroundColor: tokens.colors.colorBackground }}
         >
-          <MaterialFAB icon={fabIcon} onClick={onFabClick} ariaLabel="Bottom App Bar Action" />
+          <MaterialFAB icon={fabIcon} onClick={onFabClick} ariaLabel="底部应用栏操作" />
         </div>
       </div>
     </div>
@@ -418,7 +418,7 @@ export const MaterialNavigationRail: React.FC<{
 
   return (
     <nav
-      aria-label="Navigation Rail"
+      aria-label="导航栏"
       style={{
         width: `${tokens.dimens.navRailWidthDp}px`,
         backgroundColor: bg,
@@ -428,7 +428,7 @@ export const MaterialNavigationRail: React.FC<{
     >
       {fabIcon && (
         <div className="mb-3">
-          <MaterialFAB icon={fabIcon} size="normal" onClick={onFabClick} ariaLabel="Rail Action" />
+          <MaterialFAB icon={fabIcon} size="normal" onClick={onFabClick} ariaLabel="导航栏操作" />
         </div>
       )}
       {items.map((item) => {

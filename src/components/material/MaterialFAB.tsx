@@ -22,7 +22,7 @@ export const MaterialFAB: React.FC<MaterialFABProps> = ({
   label,
   size = 'normal',
   onClick,
-  ariaLabel = 'Floating Action Button',
+  ariaLabel = '悬浮操作按钮',
 }) => {
   const { generation, tokens } = useMaterialTheme();
   const { ripples, triggerRipple } = useMaterialRipple(false);
