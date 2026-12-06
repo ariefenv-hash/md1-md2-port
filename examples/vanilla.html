@@ -10,7 +10,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MD1 / MD2 令牌 · 零框架示例</title>
+  <title>一代 / 二代令牌 · 零框架示例</title>
   <link rel="stylesheet" href="../tokens.css" />
   <style>
     /* 以下 40 行就是「迁移到别的项目」需要写的全部 CSS：只用 var()，不 import 任何东西 */
@@ -59,19 +59,19 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>AOSP Material MD1 / MD2 · 纯 CSS 令牌</h1>
+    <h1>AOSP Material 一代 / 二代 · 纯 CSS 令牌</h1>
     <div class="sub">零框架 · 零构建 · 零外链。改根元素两个 data 属性即可换主题，<code>color-scheme</code> 自动带动原生控件。</div>
 
     <div class="bar">
-      <button type="button" data-gen="md1" aria-pressed="true">Material 1</button>
-      <button type="button" data-gen="md2" aria-pressed="false">Material 2</button>
+      <button type="button" data-gen="md1" aria-pressed="true">一代设计</button>
+      <button type="button" data-gen="md2" aria-pressed="false">二代设计</button>
       <button type="button" data-mode="light" aria-pressed="true">Light</button>
       <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
       <select id="pick" aria-label="直接选主题">
-        <option value="md1|light">MD1 · Light</option>
-        <option value="md1|dark">MD1 · Dark</option>
-        <option value="md2|light">MD2 · Light</option>
-        <option value="md2|dark">MD2 · Dark</option>
+        <option value="md1|light">一代 · 浅色</option>
+        <option value="md1|dark">一代 · 深色</option>
+        <option value="md2|light">二代 · 浅色</option>
+        <option value="md2|dark">二代 · 深色</option>
       </select>
     </div>
 
