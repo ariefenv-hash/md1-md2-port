@@ -8,6 +8,27 @@
 > 设计语言（动态取色、Morph 形状、弹簧动效、Expression 色彩规范）与 MD1/MD2
 > 差别过大，混在一个仓库会互相污染真源口径与构建链，故独立成仓、互不引用。
 
+
+## 复制即用：`drop-in/`
+
+新项目里**创建一个子目录、复制过去就能直接 import**，不需要挑文件、不需要装图标包、
+不需要 Vite alias：
+
+```bash
+cp -r drop-in/ your-project/src/drop-in
+npm i react react-dom
+```
+
+```tsx
+import { MaterialThemeProvider, MaterialButton, AOSP_TOKENS } from './drop-in';
+import './drop-in/aosp/tokens.generated.css';
+node src/drop-in/verify.mjs   # 随包自检（零依赖）
+```
+
+`src/` 里的 17 个文件现在都是 `export * from '../../drop-in/...'` 转发壳，
+全仓只有一份实现。详见 `drop-in/README.md`、`docs/MIGRATION.md` 方式 ②、
+`docs/AUDIT-R51.md`。
+
 ## 运行 / 构建
 
 ```bash

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { getMaterialShadowStyle, MaterialShadowDefs } from './aosp/shadowFilter';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Sun } from '../drop-in/icons';
 import { MaterialThemeProvider, useMaterialTheme } from './aosp/MaterialThemeContext';
 import { MaterialGeneration, MaterialThemeMode } from './aosp/tokens';
 import { ShowcaseSections } from './components/ShowcaseSections';

@@ -16,7 +16,7 @@ import {
   Settings,
   Share2,
   User,
-} from 'lucide-react';
+} from '../../drop-in/icons';
 import { useMaterialTheme } from '../aosp/MaterialThemeContext';
 import {
   AOSP_PORT_MANIFEST,

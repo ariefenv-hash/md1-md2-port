@@ -1,7 +1,7 @@
 /**
  * 令牌同源生成器（第 45 轮 · 易迁移性）
  *
- * 真源唯一：src/aosp/tokens.ts 的 AOSP_TOKENS。
+ * 真源唯一：drop-in/aosp/tokens.ts 的 AOSP_TOKENS（第 51 轮起，src 为转发壳）。
  * 用 Node 24 原生 --experimental-strip-types 直接 import .ts，无 esbuild /
  * 无 ts-node / 无第三方依赖，保证三份产物永不漂移。
  *
@@ -13,14 +13,14 @@
  *
  * 运行：node --experimental-strip-types scripts/build-tokens.mjs
  */
-import { AOSP_TOKENS } from '../src/aosp/tokens.ts';
+import { AOSP_TOKENS } from '../drop-in/aosp/tokens.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(ROOT, 'src/aosp/tokens.ts');
+const SRC = join(ROOT, 'drop-in/aosp/tokens.ts');
 const srcHash = createHash('sha256').update(readFileSync(SRC)).digest('hex').slice(0, 16);
 
 const kebab = (s) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -123,6 +123,9 @@ const tail = `
 
 const css = header + blocks.join('\n\n') + '\n' + tail;
 writeFileSync(join(ROOT, 'src/aosp/tokens.generated.css'), css, 'utf8');
+// 第 51 轮：drop-in 自带同一份 CSS，两份由同一生成器产出，逐字一致（非第二份实现）。
+mkdirSync(join(ROOT, 'drop-in/aosp'), { recursive: true });
+writeFileSync(join(ROOT, 'drop-in/aosp/tokens.generated.css'), css, 'utf8');
 mkdirSync(join(ROOT, 'public'), { recursive: true });
 writeFileSync(join(ROOT, 'public/tokens.css'), css, 'utf8');
 
@@ -137,7 +140,7 @@ function dtcgValue(v, k) {
 }
 const dtcg = {
   $description: 'AOSP Material Design 1 (android-8.1.0_r1) & Material Design 2 (MDC 1.4.0) tokens',
-  $source: 'src/aosp/tokens.ts',
+  $source: 'drop-in/aosp/tokens.ts',
   $sourceSha256Prefix: srcHash,
   $schema: 'https://tr.designtokens.org/format/',
 };
@@ -156,10 +159,10 @@ writeFileSync(join(ROOT, 'public/tokens.json'), JSON.stringify(dtcg, null, 2) + 
 // ---- manifest ----
 const varCount = (css.match(/--md-[a-z0-9-]+:/g) || []).length;
 writeFileSync(join(ROOT, 'public/tokens.manifest.json'), JSON.stringify({
-  source: 'src/aosp/tokens.ts', sourceSha256Prefix: srcHash,
+  source: 'drop-in/aosp/tokens.ts', sourceSha256Prefix: srcHash,
   generatedAt: new Date().toISOString(),
   themes, cssVariableDeclarations: varCount,
-  outputs: ['src/aosp/tokens.generated.css', 'public/tokens.css', 'public/tokens.json'],
+  outputs: ['src/aosp/tokens.generated.css', 'drop-in/aosp/tokens.generated.css', 'public/tokens.css', 'public/tokens.json'],
 }, null, 2) + '\n', 'utf8');
 
 console.log(`  ✅ tokens.css / tokens.generated.css / tokens.json / tokens.manifest.json`);

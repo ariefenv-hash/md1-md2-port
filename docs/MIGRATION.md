@@ -5,7 +5,7 @@
 | 方式 | 需要什么 | 拿到什么 | 适合 |
 |---|---|---|---|
 | ① 纯 CSS 令牌 | 1 个 `.css` 文件 | 全部颜色/形状/高程/尺寸/排版令牌 + 原生 `color-scheme` | Vue / Svelte / 原生 HTML / 小程序 WebView / 设计系统 |
-| ② React 源码 drop-in | React 19 + 一个 CSS 文件 | 全部交互组件 + 主题上下文 + 阴影引擎 | 已有 React 项目 |
+| ② React 源码 drop-in | React 19 + 一个 CSS 文件（见 `drop-in/`） | 全部交互组件 + 主题上下文 + 阴影引擎 | 已有 React 项目 |
 | ③ 整站 | `npm install && npm run build` | 完整展示站 + 归档包 | 直接部署 / 对照取证 |
 
 ---
@@ -50,6 +50,12 @@
 ---
 
 ## 方式 ② React 源码 drop-in
+
+> **第 51 轮起推荐直接用 `drop-in/` 目录**：整体复制一个子目录即可，
+> 零 `lucide-react` / 零 `@/` alias / 零 `vite/client` 类型依赖，
+> 自带 `README.md` / `example.tsx` 与零依赖自检。
+> 下方保留的分步复制法仍等价有效（`src/` 已是转发壳，复制哪份都是同一实现）。
+
 
 ```bash
 # 1. 复制这两个目录到你的 src/

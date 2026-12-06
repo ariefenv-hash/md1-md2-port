@@ -1,9 +1,10 @@
 # 部署说明（第 41 轮）
 
-- `main`：源码 + 令牌 + 组件 + `docs/`（AUDIT、真源副本、截图）+ `public/`
+- `main`：源码 + **`drop-in/` 自包含包（唯一实现）** + 令牌 + 转发壳 + `docs/`（AUDIT、真源副本、截图）+ `public/`
 - `gh-pages`：`VITE_BASE_PATH=/md1-md2-port/ npm run build` 的 `dist/` 全量，
   含 `index.html`、`assets/`、`aosp-material-port.zip`、`.nojekyll`
 - Pages：Settings → Pages → Deploy from branch `gh-pages` / `(root)`
+- 第 51 轮起 `prebuild` = `tokens` → `verify:dropin` → `archive`，闸门失败即阻断构建；
 - 归档轮纪律：源码改完必须同时重生 `public/aosp-material-port.zip` 并重新构建，
   否则页面两处下载链接会指向旧归档（与 md3e-try 第 37 轮同类问题）。
 

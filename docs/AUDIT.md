@@ -445,3 +445,17 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
    覆盖真源 / 文档 / 脚本入口 / pathData 常量 / dist↔public / 凭据泄露。
 
 §五「唯一真边界」（场景级 RenderThread 双光源阴影）不撤。
+
+---
+
+## 第 51 轮 · drop-in 自包含化（2026-12-06）
+
+按用户「两个仓库的 drop-in 工作都做好」指令，本仓新增 `drop-in/` 自包含包，
+并把 `src/aosp/*` 与 `src/components/material/*` 收敛为单一实现的转发壳；
+图标由 `lucide-react` 换成内联自绘 SVG，全仓零 npm 图标包。
+**零 AOSP 取值改动**（`tokens.ts` 源 sha `25cfbae5243e2015` 不变）。
+`npm run verify:dropin` 挂进 prebuild 阻断漂移；Chrome + Playwright
+两仓合计 **27 断言全绿**（含「只复制 drop-in 到全新项目」的裸宿主）。
+完整报告 `docs/AUDIT-R51.md`，证据 `docs/verify-r51-dropin.json` /
+`docs/verify-r51-browser.json` / `docs/screenshots/r51-*.png`。
+§五「唯一真边界」不撤。
