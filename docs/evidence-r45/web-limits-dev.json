@@ -1,0 +1,537 @@
+{
+  "url": "http://127.0.0.1:5300/",
+  "checks": [
+    {
+      "k": "cap:cssDMorph",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:smil",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:interpolateSize",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:anchorPositioning",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:startingStyle",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:viewTransitions",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:registerProperty",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:colorMix",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "cap:containerQueries",
+      "ok": true,
+      "x": {
+        "v": true
+      }
+    },
+    {
+      "k": "html-webCaps-present",
+      "ok": true,
+      "x": 11
+    },
+    {
+      "k": "interpolate-size",
+      "ok": true,
+      "x": "allow-keywords"
+    },
+    {
+      "k": "container-type",
+      "ok": true,
+      "x": "inline-size"
+    },
+    {
+      "k": "color-scheme-light",
+      "ok": true,
+      "x": "light"
+    },
+    {
+      "k": "text-wrap-balance",
+      "ok": true,
+      "x": "balance"
+    },
+    {
+      "k": "registerProperty-api",
+      "ok": true,
+      "x": true
+    },
+    {
+      "k": "starting-style-rule",
+      "ok": true,
+      "x": true
+    },
+    {
+      "k": "view-transitions-api",
+      "ok": true,
+      "x": true
+    },
+    {
+      "k": "anchor-api",
+      "ok": true,
+      "x": true
+    },
+    {
+      "k": "color-mix-api",
+      "ok": true,
+      "x": true
+    },
+    {
+      "k": "cssom-@property",
+      "ok": true,
+      "x": {
+        "property": 51,
+        "startingStyle": 3,
+        "container": 1,
+        "supportsAnchor": 1,
+        "viewTransition": 2
+      }
+    },
+    {
+      "k": "cssom-@starting-style",
+      "ok": true,
+      "x": {
+        "property": 51,
+        "startingStyle": 3,
+        "container": 1,
+        "supportsAnchor": 1,
+        "viewTransition": 2
+      }
+    },
+    {
+      "k": "cssom-@container",
+      "ok": true,
+      "x": {
+        "property": 51,
+        "startingStyle": 3,
+        "container": 1,
+        "supportsAnchor": 1,
+        "viewTransition": 2
+      }
+    },
+    {
+      "k": "cssom-anchor-@supports",
+      "ok": true,
+      "x": {
+        "property": 51,
+        "startingStyle": 3,
+        "container": 1,
+        "supportsAnchor": 1,
+        "viewTransition": 2
+      }
+    },
+    {
+      "k": "cssom-view-transition",
+      "ok": true,
+      "x": {
+        "property": 51,
+        "startingStyle": 3,
+        "container": 1,
+        "supportsAnchor": 1,
+        "viewTransition": 2
+      }
+    },
+    {
+      "k": "shadow-engine",
+      "ok": true,
+      "x": {
+        "engine": "svg-dual-light",
+        "ramp": "gamma-45",
+        "gammaNodes": 2,
+        "dx": "0.96",
+        "mergeNodes": 3,
+        "filterCount": 25
+      }
+    },
+    {
+      "k": "shadow-gamma-ramp",
+      "ok": true,
+      "x": {
+        "engine": "svg-dual-light",
+        "ramp": "gamma-45",
+        "gammaNodes": 2,
+        "dx": "0.96",
+        "mergeNodes": 3,
+        "filterCount": 25
+      }
+    },
+    {
+      "k": "shadow-key-dx",
+      "ok": true,
+      "x": {
+        "engine": "svg-dual-light",
+        "ramp": "gamma-45",
+        "gammaNodes": 2,
+        "dx": "0.96",
+        "mergeNodes": 3,
+        "filterCount": 25
+      }
+    },
+    {
+      "k": "shadow-25-steps",
+      "ok": true,
+      "x": 25
+    },
+    {
+      "k": "shadow-merge-3",
+      "ok": true,
+      "x": {
+        "engine": "svg-dual-light",
+        "ramp": "gamma-45",
+        "gammaNodes": 2,
+        "dx": "0.96",
+        "mergeNodes": 3,
+        "filterCount": 25
+      }
+    },
+    {
+      "k": "elev-static-svg",
+      "ok": true,
+      "x": {
+        "filter": "url(\"#md-elev-2\")",
+        "dp": "2",
+        "url": "url(#md-elev-2)",
+        "animating": null
+      }
+    },
+    {
+      "k": "elev-dp-var",
+      "ok": true,
+      "x": {
+        "filter": "url(\"#md-elev-2\")",
+        "dp": "2",
+        "url": "url(#md-elev-2)",
+        "animating": null
+      }
+    },
+    {
+      "k": "elev-hover-drop-shadow",
+      "ok": true,
+      "x": {
+        "filter": "drop-shadow(rgba(0, 0, 0, 0.196) 0.24px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.12) 0px 0px 4px) drop-shadow(rgba(0, 0, 0, 0.06) 0px 0px 6px)",
+        "animating": "true",
+        "transition": "box-shadow, filter, background-color, --md-elev-dp"
+      }
+    },
+    {
+      "k": "elev-hover-flag",
+      "ok": true,
+      "x": {
+        "filter": "drop-shadow(rgba(0, 0, 0, 0.196) 0.24px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.12) 0px 0px 4px) drop-shadow(rgba(0, 0, 0, 0.06) 0px 0px 6px)",
+        "animating": "true",
+        "transition": "box-shadow, filter, background-color, --md-elev-dp"
+      }
+    },
+    {
+      "k": "elev-transition-dp",
+      "ok": true,
+      "x": {
+        "filter": "drop-shadow(rgba(0, 0, 0, 0.196) 0.24px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.12) 0px 0px 4px) drop-shadow(rgba(0, 0, 0, 0.06) 0px 0px 6px)",
+        "animating": "true",
+        "transition": "box-shadow, filter, background-color, --md-elev-dp"
+      }
+    },
+    {
+      "k": "fold-aria-toggle",
+      "ok": true,
+      "x": {
+        "before": "false",
+        "after": "true"
+      }
+    },
+    {
+      "k": "fold-height-animates",
+      "ok": true,
+      "x": {
+        "h0": {
+          "h": "0px",
+          "disp": "block",
+          "ov": "clip"
+        },
+        "hMid": {
+          "h": "56.3438px",
+          "op": "0.70616"
+        },
+        "hEnd": {
+          "h": "123px",
+          "op": "1",
+          "exp": "allow-keywords"
+        }
+      }
+    },
+    {
+      "k": "fold-end-visible",
+      "ok": true,
+      "x": {
+        "h": "123px",
+        "op": "1",
+        "exp": "allow-keywords"
+      }
+    },
+    {
+      "k": "fold-overflow-clip",
+      "ok": true,
+      "x": {
+        "h": "0px",
+        "disp": "block",
+        "ov": "clip"
+      }
+    },
+    {
+      "k": "dialog-settled",
+      "ok": true,
+      "x": {
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "transitionBehavior": "normal, normal, allow-discrete, allow-discrete",
+        "backdrop": "rgba(0, 0, 0, 0.32)",
+        "backdropTransition": "background-color, display, overlay",
+        "w": 420
+      }
+    },
+    {
+      "k": "dialog-allow-discrete",
+      "ok": true,
+      "x": "normal, normal, allow-discrete, allow-discrete"
+    },
+    {
+      "k": "dialog-backdrop",
+      "ok": true,
+      "x": "rgba(0, 0, 0, 0.32)"
+    },
+    {
+      "k": "dialog-backdrop-transition",
+      "ok": true,
+      "x": "background-color, display, overlay"
+    },
+    {
+      "k": "anchor-host-name",
+      "ok": true,
+      "x": {
+        "host": true,
+        "anchorName": "--md-tip",
+        "tip": false,
+        "tipAnchor": null,
+        "tipArea": null,
+        "tipVisibility": null
+      }
+    },
+    {
+      "k": "anchor-tip-bound",
+      "ok": true,
+      "x": {
+        "host": true,
+        "anchorName": "--md-tip",
+        "tip": false,
+        "tipAnchor": null,
+        "tipArea": null,
+        "tipVisibility": null
+      }
+    },
+    {
+      "k": "color-mix-state-layer",
+      "ok": true,
+      "x": {
+        "hover": "color-mix(in srgb, #F5F5F5 calc(0.08 * 100%), transparent)",
+        "selected": "color-mix(in srgb, #F5F5F5 calc(0.26 * 100%), transparent)",
+        "onSec": "color-mix(in srgb, rgba(0, 0, 0, 0.87) calc(0.54 * 100%), transparent)"
+      }
+    },
+    {
+      "k": "scheme-md1-dark",
+      "ok": true,
+      "x": {
+        "scheme": "dark",
+        "htmlMode": "dark",
+        "htmlGen": "md1",
+        "primary": "#212121"
+      }
+    },
+    {
+      "k": "scheme-md2-dark",
+      "ok": true,
+      "x": {
+        "scheme": "dark",
+        "htmlMode": "dark",
+        "htmlGen": "md2",
+        "primary": "#BA86FC"
+      }
+    },
+    {
+      "k": "scheme-md2-light",
+      "ok": true,
+      "x": {
+        "scheme": "light",
+        "htmlMode": "light",
+        "htmlGen": "md2",
+        "primary": "#6200EE"
+      }
+    },
+    {
+      "k": "avd-css-d-engine",
+      "ok": true,
+      "x": {
+        "engine": "css-d",
+        "cssDMorph": "true"
+      }
+    },
+    {
+      "k": "zero-pageerrors",
+      "ok": true,
+      "x": []
+    },
+    {
+      "k": "zero-external",
+      "ok": true,
+      "x": []
+    },
+    {
+      "k": "zero-http-fails",
+      "ok": true,
+      "x": []
+    }
+  ],
+  "snapshots": {
+    "caps": {
+      "dataset": {
+        "generation": "md1",
+        "themeMode": "light",
+        "cssDMorph": "true",
+        "webCaps": "{\"cssDMorph\":true,\"smil\":true,\"interpolateSize\":true,\"anchorPositioning\":true,\"startingStyle\":true,\"viewTransitions\":true,\"registerProperty\":true,\"colorMix\":true,\"containerQueries\":true,\"reducedMotion\":false,\"forcedColors\":false}"
+      },
+      "parsedCaps": {
+        "cssDMorph": true,
+        "smil": true,
+        "interpolateSize": true,
+        "anchorPositioning": true,
+        "startingStyle": true,
+        "viewTransitions": true,
+        "registerProperty": true,
+        "colorMix": true,
+        "containerQueries": true,
+        "reducedMotion": false,
+        "forcedColors": false
+      },
+      "interpolateSize": "allow-keywords",
+      "containerType": "inline-size",
+      "colorScheme": "light",
+      "textWrap": "balance",
+      "h2Balance": "balance",
+      "registerProperty": true,
+      "startingStyleRule": true,
+      "vtApi": true,
+      "anchorSupported": true,
+      "colorMix": true
+    },
+    "cssom": {
+      "property": 51,
+      "startingStyle": 3,
+      "container": 1,
+      "supportsAnchor": 1,
+      "viewTransition": 2
+    },
+    "shadow": {
+      "engine": "svg-dual-light",
+      "ramp": "gamma-45",
+      "gammaNodes": 2,
+      "dx": "0.96",
+      "mergeNodes": 3,
+      "filterCount": 25
+    },
+    "elevStatic": {
+      "filter": "url(\"#md-elev-2\")",
+      "dp": "2",
+      "url": "url(#md-elev-2)",
+      "animating": null
+    },
+    "elevHover": {
+      "filter": "drop-shadow(rgba(0, 0, 0, 0.196) 0.24px 1px 1.8px) drop-shadow(rgba(0, 0, 0, 0.12) 0px 0px 4px) drop-shadow(rgba(0, 0, 0, 0.06) 0px 0px 6px)",
+      "animating": "true",
+      "transition": "box-shadow, filter, background-color, --md-elev-dp"
+    },
+    "fold": {
+      "before": "false",
+      "after": "true",
+      "h0": {
+        "h": "0px",
+        "disp": "block",
+        "ov": "clip"
+      },
+      "hMid": {
+        "h": "56.3438px",
+        "op": "0.70616"
+      },
+      "hEnd": {
+        "h": "123px",
+        "op": "1",
+        "exp": "allow-keywords"
+      }
+    },
+    "dialog": {
+      "opacity": "1",
+      "transform": "matrix(1, 0, 0, 1, 0, 0)",
+      "transitionBehavior": "normal, normal, allow-discrete, allow-discrete",
+      "backdrop": "rgba(0, 0, 0, 0.32)",
+      "backdropTransition": "background-color, display, overlay",
+      "w": 420
+    },
+    "anchor": {
+      "host": true,
+      "anchorName": "--md-tip",
+      "tip": false,
+      "tipAnchor": null,
+      "tipArea": null,
+      "tipVisibility": null
+    },
+    "colorMix": {
+      "hover": "color-mix(in srgb, #F5F5F5 calc(0.08 * 100%), transparent)",
+      "selected": "color-mix(in srgb, #F5F5F5 calc(0.26 * 100%), transparent)",
+      "onSec": "color-mix(in srgb, rgba(0, 0, 0, 0.87) calc(0.54 * 100%), transparent)"
+    },
+    "avd": {
+      "engine": "css-d",
+      "cssDMorph": "true"
+    }
+  },
+  "errors": [],
+  "external": [],
+  "fails": []
+}
