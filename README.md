@@ -265,3 +265,18 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 
 八套浏览器**合计 415 项 / 0 失败**（126+24+52+17+39+10+87+60），
 另加元审计套件；`tsc`、生产子路径、Pages 部署树逐位核对均通过。
+
+## 第 51 轮 · 涟漪几何与 Snackbar 边距（2026-12-12）
+
+- 涟漪**起始半径从 0 起经 AOSP `RippleShader.java` / `RippleDrawable.java` 逐值确认属真源，未改**；
+  修的是「点角落覆盖不全」：`size` 由 `max(w,h)*2.2` 改为 `2.3*hypot(w,h)`
+  （`computeRadius()` 半对角线 × `setRadius` 的 2.3 倍），并按 GLSL
+  `mix(in_touch, in_origin, saturate(progress*2))` 补上前 50% 圆心漂移。
+  改动落在 **drop-in 真源** `drop-in/components/material/Ripple.tsx` 与 `src/index.css`。
+- Snackbar 的 `padding:0` 覆盖了组件内边距（实测消息条仅 29px 高、文字贴边），
+  按 MDC 1.4.0 `design_snackbar_padding_*` / `mtrl_snackbar_margin` 改为
+  14px×12px 内边距 + 8px 左右留白；两代圆角仍按 tokens 分代。
+- 完整行号、实测数据与「16px 底距属演示取舍」的如实标注见 `docs/AUDIT-R51.md`。
+- 验证：**九套浏览器合计 450 项 / 0 失败**（126+24+52+17+39+10+87+60+35，
+  第 51 轮新增专项 35 项），另加元审计 84 项；`tsc --noEmit`、生产子路径构建、
+  8 套既有回归全绿。

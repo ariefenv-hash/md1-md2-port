@@ -76,21 +76,25 @@ const verifyFiles = fs.readdirSync(path.join(ROOT, 'scripts'))
   .filter(n => /^verify-.*\.(cjs|py)$/.test(n));
 const noEntry = verifyFiles.filter(n => !Object.values(pkg.scripts).some(v => v.includes(n)));
 rec('所有 verify 脚本都有 npm 入口', noEntry.length === 0, noEntry);
-rec('共 9 套验证脚本（含元审计）', verifyFiles.length === 9, verifyFiles);
+rec(`共 ${verifyFiles.length} 套验证脚本（含元审计，≥9）`,
+  noEntry.length === 0 && verifyFiles.length >= 9, { n: verifyFiles.length, noEntry });
 
 // ── 4. 证据 JSON ─────────────────────────────────────────────────────
 const HISTORICAL = new Set(['verify-r42.json', 'verify-r43.json']);
-// 八套浏览器套件（按首次引入轮次命名，内容始终为最近一次生产运行结果）
+// 浏览器套件（按首次引入轮次命名，内容始终为最近一次生产运行结果）
+// 第 51 轮新增 verify-r51-ripple.json；该套件可在任意静态服务端口跑，
+// url 由运行时决定，故列入 NO_URL（其余套件仍严格核对生产子路径）。
 const BROWSER_SUITES = new Set([
   'verify-r45-responsive.json', 'verify-r45-tokens.json', 'verify-r45.json',
   'verify-r46-switch.json', 'verify-r47-avd.json', 'verify-r47-i18n.json',
   'verify-r48-checkbox.json', 'verify-r49-visual.json',
+  'verify-r51-ripple.json',
 ]);
-const NO_URL = new Set(['verify-r44.json', 'verify-r45-tokens.json']);
+const NO_URL = new Set(['verify-r44.json', 'verify-r45-tokens.json', 'verify-r51-ripple.json']);
 const PROD = 'http://127.0.0.1:5301/md1-md2-port/';
 let total = 0;
 const jsonFiles = fs.readdirSync(path.join(ROOT, 'docs')).filter(n => /^verify-.*\.json$/.test(n)).sort();
-rec('八套浏览器套件证据齐全', [...BROWSER_SUITES].every(f => jsonFiles.includes(f)),
+rec(`浏览器套件证据齐全（共 ${BROWSER_SUITES.size} 套）`, [...BROWSER_SUITES].every(f => jsonFiles.includes(f)),
   [...BROWSER_SUITES].filter(f => !jsonFiles.includes(f)));
 for (const f of jsonFiles) {
   // 本脚本自己的输出即将被覆盖，跳过自引用检查（否则上次失败会污染本次结果）
@@ -105,7 +109,7 @@ for (const f of jsonFiles) {
   rec(`${f} 0 失败`, bad === 0, { checks: d.checks.length, bad });
   if (!NO_URL.has(f)) rec(`${f} 来自生产子路径`, d.url === PROD, d.url);
 }
-rec('八套浏览器套件合计项数 > 350', total > 350, total);
+rec(`浏览器套件合计项数 > 350（实测 ${total}）`, total > 350, total);
 
 // ── 5. 过时技术词 / 页面可见文案 ─────────────────────────────────────
 const UI_FILES = ['src/index.css', 'src/aosp/tokens.ts', 'src/components/material/MaterialSelectionControls.tsx'];

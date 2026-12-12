@@ -1,0 +1,150 @@
+{
+  "url": "http://127.0.0.1:5301/md1-md2-port/",
+  "checks": [
+    {
+      "k": "左上 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "左上 四角全覆盖 (r=64.9, dmax=28.3)",
+      "ok": true
+    },
+    {
+      "k": "左上 ENTER_ANIM_DURATION=450ms",
+      "ok": true
+    },
+    {
+      "k": "左上 直径=2.3×hypot(w,h) (130.1)",
+      "ok": true
+    },
+    {
+      "k": "左上 圆心漂到 hotspot 中心",
+      "ok": true
+    },
+    {
+      "k": "右上 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "右上 四角全覆盖 (r=64.9, dmax=28.3)",
+      "ok": true
+    },
+    {
+      "k": "右上 ENTER_ANIM_DURATION=450ms",
+      "ok": true
+    },
+    {
+      "k": "右上 直径=2.3×hypot(w,h) (130.1)",
+      "ok": true
+    },
+    {
+      "k": "右上 圆心漂到 hotspot 中心",
+      "ok": true
+    },
+    {
+      "k": "左下 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "左下 四角全覆盖 (r=64.9, dmax=28.3)",
+      "ok": true
+    },
+    {
+      "k": "左下 ENTER_ANIM_DURATION=450ms",
+      "ok": true
+    },
+    {
+      "k": "左下 直径=2.3×hypot(w,h) (130.1)",
+      "ok": true
+    },
+    {
+      "k": "左下 圆心漂到 hotspot 中心",
+      "ok": true
+    },
+    {
+      "k": "右下 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "右下 四角全覆盖 (r=64.9, dmax=28.3)",
+      "ok": true
+    },
+    {
+      "k": "右下 ENTER_ANIM_DURATION=450ms",
+      "ok": true
+    },
+    {
+      "k": "右下 直径=2.3×hypot(w,h) (130.1)",
+      "ok": true
+    },
+    {
+      "k": "右下 圆心漂到 hotspot 中心",
+      "ok": true
+    },
+    {
+      "k": "0ms 起始半径为 0（源码如此，不改）",
+      "ok": true
+    },
+    {
+      "k": "0ms alpha=0（fadeIn=subProgress(0,.13)）",
+      "ok": true
+    },
+    {
+      "k": "Snackbar 打开",
+      "ok": true
+    },
+    {
+      "k": "padding-left = 12dp (design_snackbar_padding_horizontal)",
+      "ok": true
+    },
+    {
+      "k": "padding-top = 14dp (design_snackbar_padding_vertical)",
+      "ok": true
+    },
+    {
+      "k": "消息条高度 >=48px（修复前 29px，实测 57）",
+      "ok": true
+    },
+    {
+      "k": "左右留白 >=8dp",
+      "ok": true
+    },
+    {
+      "k": "底部演示留白 16px",
+      "ok": true
+    },
+    {
+      "k": "无横向溢出",
+      "ok": true
+    },
+    {
+      "k": "min-width 不再锁 300px（窄屏不溢出）",
+      "ok": true
+    },
+    {
+      "k": "MD1 圆角 0dp",
+      "ok": true
+    },
+    {
+      "k": "切换到 MD2",
+      "ok": true
+    },
+    {
+      "k": "MD2 圆角 4dp (mtrl_snackbar_background_corner_radius)",
+      "ok": true
+    },
+    {
+      "k": "HTTP>=400 共 0（）",
+      "ok": true
+    },
+    {
+      "k": "pageerror 共 0",
+      "ok": true
+    }
+  ],
+  "summary": {
+    "pass": 35,
+    "fail": 0
+  },
+  "note": "第 51 轮：AOSP 涟漪 2.3×半对角线 + 圆心漂移；MDC 1.4.0 Snackbar 边距"
+}

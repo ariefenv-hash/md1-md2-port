@@ -5,9 +5,15 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 import { MaterialButton } from './MaterialButton';
 
 /**
- * Snackbar:
- * - MD1: design_snackbar_background_color=#323232, corner=0dp, elevation=6dp
- * - MD2: mtrl_snackbar_background_corner_radius=4dp, margin=8dp, elevation=6dp
+ * Snackbar（第 51 轮按 MDC 1.4.0 真源调整边距）：
+ * - MD1: design_snackbar_background_color=#323232,
+ *        design_snackbar_background_corner_radius=0dp, elevation=6dp
+ * - MD2: mtrl_snackbar_background_corner_radius=4dp,
+ *        mtrl_snackbar_margin=8dp, elevation=6dp
+ * - 两代共用 design_snackbar_padding_horizontal=12dp / vertical=14dp，
+ *   与 mtrl_snackbar_margin 均由 src/index.css `.md-native-snackbar[popover]` 承载；
+ *   不再用 px-4/py-3（会被 popover 规则覆盖，导致文字贴边）。
+ *   详见 docs/AUDIT-R51.md。
  */
 export const MaterialSnackbar: React.FC<{
   open: boolean;
@@ -42,7 +48,7 @@ export const MaterialSnackbar: React.FC<{
       popover="manual"
       role="status"
       data-web-native="popover"
-      className="md-native-snackbar flex items-center justify-between gap-4 px-4 py-3 min-w-[300px] max-w-[560px]"
+      className="md-native-snackbar flex items-center justify-between gap-4"
       style={{
         backgroundColor: bg,
         color: fg,

@@ -20,6 +20,7 @@
     "verify:i18n": "node scripts/verify-i18n.cjs",
     "verify:checkbox": "node scripts/verify-checkbox-morph.cjs",
     "verify:visual": "node scripts/verify-visual-parity.cjs",
+    "verify:ripple": "node scripts/verify-ripple-geometry.cjs",
     "verify:paths": "python3 scripts/gen-avd-paths.py --check",
     "verify:audit": "node scripts/verify-audit.cjs",
     "verify:dropin": "node scripts/verify-dropin.cjs"

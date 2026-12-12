@@ -14,18 +14,34 @@
   }
 }
 
-/* Authentic Material Ink Ripple keyframes */
+/* AOSP RippleDrawable / RippleShader 逐值对齐（第 51 轮）
+ * - 起始半径：RippleDrawable.createAnimationProperties() 调 shader.setProgress(.0f)，
+ *   RippleAnimationSession.enterSoftware() 用 ValueAnimator.ofFloat(0f, 1f) 推到 1f；
+ *   GLSL currentRadius = radius * progress、softCircle(..., in_maxRadius * scaleIn, ...)。
+ *   → 源码确实从 0 起，本轮不改起始半径（用户 2026-12-12：「如果源代码如此当我没说」）。
+ * - ENTER_ANIM_DURATION = 450（RippleAnimationSession.java:42），与此处 450ms 一致。
+ * - 圆心：GLSL center = mix(in_touch, in_origin, saturate(in_progress * 2.0))，
+ *   前 50% 从触点漂到 hotspotBounds 中心；--ripple-dx/dy 由 Ripple.tsx 传入。
+ * - alpha：fadeIn = subProgress(0., 0.13, p)、fadeOutRipple = subProgress(0.4, 1., p)，
+ *   即 13% 淡入到位、40% 起开始淡出；scaleIn 线性 0→1（旧版 70% 才到满、100% 到 1.05
+ *   是 Web 自拟节奏，已撤销）。
+ * - 插值：ValueAnimator 默认 AccelerateDecelerateInterpolator ≈ cubic-bezier(.42,0,.58,1)。
+ * - 圆直径 2.3 × hypot(w,h) 见 drop-in/components/material/Ripple.tsx。
+ */
 @keyframes material-ripple-expand {
   0% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: var(--ripple-opacity, 0.24);
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(0);
+    opacity: 0;
   }
-  70% {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: var(--ripple-opacity, 0.24);
+  13% { opacity: var(--ripple-opacity, 0.24); }
+  40% { opacity: var(--ripple-opacity, 0.24); }
+  50% {
+    transform: translate(-50%, -50%)
+      translate(var(--ripple-dx, 0px), var(--ripple-dy, 0px)) scale(0.5);
   }
   100% {
-    transform: translate(-50%, -50%) scale(1.05);
+    transform: translate(-50%, -50%)
+      translate(var(--ripple-dx, 0px), var(--ripple-dy, 0px)) scale(1);
     opacity: 0;
   }
 }
@@ -34,7 +50,7 @@
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  animation: material-ripple-expand 450ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  animation: material-ripple-expand 450ms cubic-bezier(0.42, 0, 0.58, 1) forwards;
 }
 
 /* Indeterminate Linear Progress (AOSP progress_indeterminate_horizontal_material) */
@@ -327,11 +343,29 @@
 .md-native-dialog[open],
 .md-native-sheet[open] { display: block; }
 
-/* Snackbar：popover=manual → top-layer 但不阻塞交互（Android Snackbar 非 modal） */
+/* Snackbar：popover=manual → top-layer 但不阻塞交互（Android Snackbar 非 modal）。
+ * 第 51 轮按 MDC 1.4.0 真源调整边距（原 `padding: 0` 覆盖了组件 px-4/py-3，
+ * 实测消息条高仅 29px、文字四边贴死，即用户所说「离边缘太近」）：
+ *   design_snackbar_padding_horizontal = 12dp  (snackbar-dimens.xml:24)
+ *   design_snackbar_padding_vertical   = 14dp  (snackbar-dimens.xml:36)
+ *   mtrl_snackbar_margin               = 8dp   (snackbar-dimens.xml:42)
+ *   mtrl_snackbar_background_corner_radius = 4dp / design_... = 0dp (:41 / :22)
+ * 分代：MD1 真源是 MATCH_PARENT 全宽贴底、0 圆角；MD2 是 8dp 四边 margin + 4dp 圆角。
+ * 这里两代统一保留 bottom:16px 的 Web 演示留白（避开移动端手势区与内容重叠），
+ * 左右按真源 8dp；圆角由组件 tokens.shape.snackbarCornerDp 按分代内联。
+ * 该 16px 属主动演示取舍，不是网页端平台极限，已在 docs/AUDIT-R51.md 标注。
+ */
 .md-native-snackbar[popover] {
-  position: fixed; inset: unset; bottom: 16px; left: 50%;
-  transform: translateX(-50%); margin: 0; padding: 0;
-  border: none; overflow: visible;
+  position: fixed;
+  inset: auto 8px 16px 8px;
+  width: auto;
+  min-width: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 12px;
+  border: none;
+  overflow: visible;
+  transform: none;
 }
 .md-native-snackbar::backdrop { background: transparent; }
 
@@ -460,7 +494,7 @@
 }
 .md-native-snackbar[popover] {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
   transition:
     opacity 180ms ease,
     transform 180ms cubic-bezier(0.4, 0, 0.2, 1),
@@ -470,7 +504,7 @@
 @starting-style {
   .md-native-snackbar[popover]:popover-open {
     opacity: 0;
-    transform: translate(-50%, 12px);
+    transform: translateY(12px);
   }
 }
 
