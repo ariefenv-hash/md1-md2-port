@@ -9,7 +9,7 @@ const OUT = process.argv[2] || path.join(ROOT, 'docs/verify-audit.json');
 const R = path.join(ROOT, 'docs/reference/aosp-11.0.0_r48');
 
 const out = { checks: [], errors: [] };
-const rec = (k, ok, x) => { out.checks.push({ k, ok, x }); if (!ok) console.log('  ❌', k, JSON.stringify(x).slice(0, 320)); };
+const rec = (k, ok, x) => { out.checks.push({ k, ok, x }); if (!ok) console.log('  ❌', k, String(JSON.stringify(x) ?? '').slice(0, 320)); };
 const rd = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const exists = f => fs.existsSync(path.join(ROOT, f));
 
@@ -80,17 +80,18 @@ rec(`共 ${verifyFiles.length} 套验证脚本（含元审计，≥9）`,
   noEntry.length === 0 && verifyFiles.length >= 9, { n: verifyFiles.length, noEntry });
 
 // ── 4. 证据 JSON ─────────────────────────────────────────────────────
-const HISTORICAL = new Set(['verify-r42.json', 'verify-r43.json']);
+const HISTORICAL = new Set(['verify-r42.json', 'verify-r43.json', 'verify-r51-dropin.json']);
 // 浏览器套件（按首次引入轮次命名，内容始终为最近一次生产运行结果）
-// 第 51 轮新增 verify-r51-ripple.json；该套件可在任意静态服务端口跑，
+// 第 52 轮新增 verify-r52-ripple.json；该套件可在任意静态服务端口跑，
 // url 由运行时决定，故列入 NO_URL（其余套件仍严格核对生产子路径）。
 const BROWSER_SUITES = new Set([
   'verify-r45-responsive.json', 'verify-r45-tokens.json', 'verify-r45.json',
   'verify-r46-switch.json', 'verify-r47-avd.json', 'verify-r47-i18n.json',
   'verify-r48-checkbox.json', 'verify-r49-visual.json',
-  'verify-r51-ripple.json',
+  'verify-r51-browser.json', 'verify-r52-ripple.json',
 ]);
-const NO_URL = new Set(['verify-r44.json', 'verify-r45-tokens.json', 'verify-r51-ripple.json']);
+const NO_URL = new Set(['verify-r44.json', 'verify-r45-tokens.json',
+  'verify-r51-browser.json', 'verify-r52-ripple.json']);
 const PROD = 'http://127.0.0.1:5301/md1-md2-port/';
 let total = 0;
 const jsonFiles = fs.readdirSync(path.join(ROOT, 'docs')).filter(n => /^verify-.*\.json$/.test(n)).sort();
@@ -123,7 +124,7 @@ for (const f of UI_FILES) {
 }
 rec('CSS ① 注释明确否定 trimPathEnd 描边（第 49 轮口径）',
   /不是 trimPathEnd/.test(rd('src/index.css')) && /反向子路径/.test(rd('src/index.css')), '');
-const notes = rd('src/aosp/tokens.ts');
+const notes = rd('drop-in/aosp/tokens.ts'); // 第 52 轮：R51 后 src/ 为转发壳，真源在 drop-in/
 rec('页面移植清单 notes 已更新为第 49 轮口径',
   /第 49 轮/.test(notes) && /反向子路径/.test(notes) && !/stroke-dashoffset trimPathEnd/.test(notes), '');
 rec('notes 如实标注开关轨道两代差异',
@@ -138,7 +139,7 @@ rec('AUDIT-R47 / R48 开头有第 50 轮审计指针',
   rd('docs/AUDIT-R48.md').slice(0, 300).includes('第 50 轮全量审计更正'), '');
 
 // ── 6. pathData 常量 ─────────────────────────────────────────────────
-const ts = rd('src/aosp/avdPaths.ts');
+const ts = rd('drop-in/aosp/avdPaths.ts');
 const baked = {};
 for (const m of ts.matchAll(/(\w+):\s*\n\s*'(M [^']+)'/g)) baked[m[1]] = m[2];
 rec('avdPaths.ts 导出 10 条真源 path', Object.keys(baked).length === 10, Object.keys(baked));
@@ -169,10 +170,13 @@ rec('无 d-morph 回退 4 条 d 终态与 is-init 一致',
   fbD.length === 4 && fbD.every(v => initD.includes(v)), { fb: fbD.length });
 
 // ── 8. 组件结构 ──────────────────────────────────────────────────────
-const comp = rd('src/components/material/MaterialSelectionControls.tsx');
+const comp = rd('drop-in/components/material/MaterialSelectionControls.tsx');
 rec('组件导入 AVD_PATHS 并渲染两条真源 path',
   comp.includes('AVD_PATHS') && comp.includes('md-cb-shape') && comp.includes('md-cb-hole') &&
   comp.includes('md-rb-ring') && comp.includes('md-rb-dot'), '');
+rec('R51 单一真源：src/ 组件为转发壳',
+  /export \* from/.test(rd('src/components/material/MaterialSelectionControls.tsx')) &&
+  /export \* from/.test(rd('src/aosp/avdPaths.ts')), '');
 rec('SVG viewport 与 32dp drawable 尺寸正确',
   comp.includes('viewBox="0 0 48 48"') && comp.includes('viewBox="0 0 32 32"') &&
   (comp.match(/width="32"/g) || []).length >= 2, '');

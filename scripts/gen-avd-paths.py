@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 AOSP 真源生成 `src/aosp/avdPaths.ts`（第 49 轮视觉逐像素对齐）。
+"""从 AOSP 真源生成 `drop-in/aosp/avdPaths.ts`（第 49 轮视觉逐像素对齐；第 52 轮切到 drop-in 真源）。
 
 用法（仓库根目录）：
-    python3 scripts/gen-avd-paths.py            # 写 src/aosp/avdPaths.ts
+    python3 scripts/gen-avd-paths.py            # 写 drop-in/aosp/avdPaths.ts
     python3 scripts/gen-avd-paths.py --check   # 只比对，不写；漂移时退出码 1
 
 真源：docs/reference/aosp-11.0.0_r48/
@@ -26,7 +26,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 R = ROOT / 'docs/reference/aosp-11.0.0_r48'
-OUT = ROOT / 'src/aosp/avdPaths.ts'
+OUT = ROOT / 'drop-in/aosp/avdPaths.ts'  # 第 51 轮起唯一真源在 drop-in/，src/ 为转发壳
 
 TOK = re.compile(r'[A-Za-z]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?')
 CMD = re.compile(r'[A-Za-z]')

@@ -14,7 +14,7 @@
   }
 }
 
-/* AOSP RippleDrawable / RippleShader 逐值对齐（第 51 轮）
+/* AOSP RippleDrawable / RippleShader 逐值对齐（第 52 轮）
  * - 起始半径：RippleDrawable.createAnimationProperties() 调 shader.setProgress(.0f)，
  *   RippleAnimationSession.enterSoftware() 用 ValueAnimator.ofFloat(0f, 1f) 推到 1f；
  *   GLSL currentRadius = radius * progress、softCircle(..., in_maxRadius * scaleIn, ...)。
@@ -344,7 +344,7 @@
 .md-native-sheet[open] { display: block; }
 
 /* Snackbar：popover=manual → top-layer 但不阻塞交互（Android Snackbar 非 modal）。
- * 第 51 轮按 MDC 1.4.0 真源调整边距（原 `padding: 0` 覆盖了组件 px-4/py-3，
+ * 第 52 轮按 MDC 1.4.0 真源调整边距（原 `padding: 0` 覆盖了组件 px-4/py-3，
  * 实测消息条高仅 29px、文字四边贴死，即用户所说「离边缘太近」）：
  *   design_snackbar_padding_horizontal = 12dp  (snackbar-dimens.xml:24)
  *   design_snackbar_padding_vertical   = 14dp  (snackbar-dimens.xml:36)
@@ -353,7 +353,7 @@
  * 分代：MD1 真源是 MATCH_PARENT 全宽贴底、0 圆角；MD2 是 8dp 四边 margin + 4dp 圆角。
  * 这里两代统一保留 bottom:16px 的 Web 演示留白（避开移动端手势区与内容重叠），
  * 左右按真源 8dp；圆角由组件 tokens.shape.snackbarCornerDp 按分代内联。
- * 该 16px 属主动演示取舍，不是网页端平台极限，已在 docs/AUDIT-R51.md 标注。
+ * 该 16px 属主动演示取舍，不是网页端平台极限，已在 docs/AUDIT-R52.md 标注。
  */
 .md-native-snackbar[popover] {
   position: fixed;

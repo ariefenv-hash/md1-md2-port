@@ -1,4 +1,4 @@
-/* 第 51 轮：涟漪几何（AOSP 2.3×半对角线 + 圆心漂移）与 Snackbar 边距（MDC 1.4.0）
+/* 第 52 轮：涟漪几何（AOSP 2.3×半对角线 + 圆心漂移）与 Snackbar 边距（MDC 1.4.0）
  * 真 Chrome + Playwright 断言。用法：node scripts/verify-ripple-geometry.cjs [url]
  */
 const { chromium } = require('/opt/yb/runtimes/node/24/lib/node_modules/playwright');
@@ -117,11 +117,11 @@ const ok = (c, m) => {
   // 证据 JSON：按套件命名，内容永远为最近一次运行结果。
   // url 保留实际运行地址（本套件可在任意端口的静态服务跑，元审计列入 NO_URL）。
   const fs = require('fs'), path = require('path');
-  const out = process.argv[3] || path.join(__dirname, '../docs/verify-r51-ripple.json');
+  const out = process.argv[3] || path.join(__dirname, '../docs/verify-r52-ripple.json');
   fs.writeFileSync(out, JSON.stringify({
     url: URL, checks,
     summary: { pass, fail },
-    note: '第 51 轮：AOSP 涟漪 2.3×半对角线 + 圆心漂移；MDC 1.4.0 Snackbar 边距',
+    note: '第 52 轮：AOSP 涟漪 2.3×半对角线 + 圆心漂移；MDC 1.4.0 Snackbar 边距',
   }, null, 2) + '\n');
   await b.close();
   process.exit(fail ? 1 : 0);

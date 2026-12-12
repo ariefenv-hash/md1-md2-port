@@ -146,5 +146,5 @@
     "pass": 35,
     "fail": 0
   },
-  "note": "第 51 轮：AOSP 涟漪 2.3×半对角线 + 圆心漂移；MDC 1.4.0 Snackbar 边距"
+  "note": "第 52 轮：AOSP 涟漪 2.3×半对角线 + 圆心漂移；MDC 1.4.0 Snackbar 边距"
 }

@@ -5,7 +5,7 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 import { MaterialButton } from './MaterialButton';
 
 /**
- * Snackbar（第 51 轮按 MDC 1.4.0 真源调整边距）：
+ * Snackbar（第 52 轮按 MDC 1.4.0 真源调整边距）：
  * - MD1: design_snackbar_background_color=#323232,
  *        design_snackbar_background_corner_radius=0dp, elevation=6dp
  * - MD2: mtrl_snackbar_background_corner_radius=4dp,
@@ -13,7 +13,7 @@ import { MaterialButton } from './MaterialButton';
  * - 两代共用 design_snackbar_padding_horizontal=12dp / vertical=14dp，
  *   与 mtrl_snackbar_margin 均由 src/index.css `.md-native-snackbar[popover]` 承载；
  *   不再用 px-4/py-3（会被 popover 规则覆盖，导致文字贴边）。
- *   详见 docs/AUDIT-R51.md。
+ *   详见 docs/AUDIT-R52.md。
  */
 export const MaterialSnackbar: React.FC<{
   open: boolean;

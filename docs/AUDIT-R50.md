@@ -184,7 +184,7 @@ CSS 死选择器与 reduced-motion / 无 d-morph 回退的 d 终态一致性 /
    `COVERAGE.md` 与 `AUDIT-R50.md` 为准。
 5. 本沙盒直连 `github.io` 整域 403（出口策略），浏览器真跑在本地 Chrome 完成。
 
-> **第 51 轮更正指针**：九套浏览器合计 450 项 / 0 失败，元审计 84 项。
+> **第 52 轮更正指针**：九套浏览器合计 477 项 / 0 失败，元审计 84 项。
 > 本表「415 / 83」是第 50 轮历史口径，保留原貌供追溯；当前计数以
-> `npm run verify:audit` 输出与 `docs/verify-r51-ripple.json` 为准。
-> 新增专项：涟漪几何与 Snackbar 边距，见 `docs/AUDIT-R51.md`。
+> `npm run verify:audit` 输出与 `docs/verify-r52-ripple.json` 为准。
+> 新增专项：涟漪几何与 Snackbar 边距，见 `docs/AUDIT-R52.md`。

@@ -113,22 +113,15 @@
       "x": []
     },
     {
-      "k": "共 9 套验证脚本（含元审计）",
+      "k": "共 12 套验证脚本（含元审计，≥9）",
       "ok": true,
-      "x": [
-        "verify-audit.cjs",
-        "verify-avd-motion.cjs",
-        "verify-checkbox-morph.cjs",
-        "verify-i18n.cjs",
-        "verify-responsive.cjs",
-        "verify-switch-geometry.cjs",
-        "verify-tokens.cjs",
-        "verify-visual-parity.cjs",
-        "verify-web-limits.cjs"
-      ]
+      "x": {
+        "n": 12,
+        "noEntry": []
+      }
     },
     {
-      "k": "八套浏览器套件证据齐全",
+      "k": "浏览器套件证据齐全（共 10 套）",
       "ok": true,
       "x": []
     },
@@ -250,9 +243,30 @@
       "x": "http://127.0.0.1:5301/md1-md2-port/"
     },
     {
-      "k": "八套浏览器套件合计项数 > 350",
+      "k": "verify-r51-browser.json 0 失败",
       "ok": true,
-      "x": 415
+      "x": {
+        "checks": 27,
+        "bad": 0
+      }
+    },
+    {
+      "k": "verify-r51-dropin.json 为无 checks 数组的历史格式（保留原貌）",
+      "ok": true,
+      "x": ""
+    },
+    {
+      "k": "verify-r52-ripple.json 0 失败",
+      "ok": true,
+      "x": {
+        "checks": 35,
+        "bad": 0
+      }
+    },
+    {
+      "k": "浏览器套件合计项数 > 350（实测 477）",
+      "ok": true,
+      "x": 477
     },
     {
       "k": "src/index.css 无过时技术描述",
@@ -354,6 +368,11 @@
       "x": ""
     },
     {
+      "k": "R51 单一真源：src/ 组件为转发壳",
+      "ok": true,
+      "x": ""
+    },
+    {
       "k": "SVG viewport 与 32dp drawable 尺寸正确",
       "ok": true,
       "x": ""
@@ -392,8 +411,8 @@
       "k": "index.html 引用的 hash 资源在 dist 中存在",
       "ok": true,
       "x": [
-        "index-tEA9gjq4.js",
-        "index-CqwLUSRK.css"
+        "index-BwifOFBa.js",
+        "index-Bql0pbo5.css"
       ]
     },
     {
@@ -457,7 +476,7 @@
       "x": ""
     },
     {
-      "k": "README.md 含当前实际合计 415 项",
+      "k": "README.md 含当前实际合计 477 项",
       "ok": true,
       "x": {
         "found": [
@@ -466,9 +485,10 @@
           258,
           324,
           398,
-          415
+          415,
+          477
         ],
-        "expected": 415
+        "expected": 477
       }
     },
     {
@@ -477,13 +497,14 @@
       "x": ""
     },
     {
-      "k": "docs/中文速览.md 含当前实际合计 415 项",
+      "k": "docs/中文速览.md 含当前实际合计 477 项",
       "ok": true,
       "x": {
         "found": [
-          415
+          415,
+          477
         ],
-        "expected": 415
+        "expected": 477
       }
     },
     {
@@ -492,13 +513,14 @@
       "x": ""
     },
     {
-      "k": "docs/AUDIT-R50.md 含当前实际合计 415 项",
+      "k": "docs/AUDIT-R50.md 含当前实际合计 477 项",
       "ok": true,
       "x": {
         "found": [
-          415
+          415,
+          477
         ],
-        "expected": 415
+        "expected": 477
       }
     },
     {
