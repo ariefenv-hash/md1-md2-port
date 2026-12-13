@@ -280,3 +280,16 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 - 验证：**九套浏览器合计 477 项 / 0 失败**（126+24+52+17+39+10+87+60+27+35，
   第 52 轮新增专项 35 项），另加元审计 84 项；`tsc --noEmit`、生产子路径构建、
   8 套既有回归全绿。
+
+## 第 53 轮 · 宣传片截图实证与折角溯源归档（2026-12-13）
+
+- 用户提供 2018 年「Material makes it possible」宣传片 5 张截图，坐实此前折角 Toast 取证的
+  最后一条留口：**形状族四连的第二个就是右上角 45° 直切矩形**，与老版 Toast 同构同角位。
+- 真源闭合：MDC 1.4.0 `CutCornerTreatment`（`(size,0)`–`(0,size)` 直线）+
+  `ShapeAppearanceModel` 逐角 `cornerFamily*` + Shrine study 的 `Cut 24dp;0dp` 单切角 backdrop。
+- 精确化：宣传片同时有 straight cut 与 curved cut；**MDC Snackbar 默认 4dp 纯圆角、无切角**，
+  折角是 shape theming 的品牌化用法，不是组件出厂皮肤。本仓不含该 Toast 实现，只归档证据链。
+- 完整考证 `docs/AUDIT-R53.md`，主求证文档 `docs/AUDIT.md` 第 53 轮章节，
+  原图 `docs/screenshots/r53-reel-*.jpeg`、放大对照 `docs/screenshots/r53-reel-cuts.png`。
+- **零 AOSP 取值改动、零组件代码改动**；九套浏览器合计 477 项 / 0 失败与元审计 84 项口径不变，
+  §五唯一真边界不撤。

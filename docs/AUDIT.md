@@ -459,3 +459,37 @@ SVG filter 已经把「两路独立合成 + 真实轮廓」这两件事做到了
 完整报告 `docs/AUDIT-R51.md`，证据 `docs/verify-r51-dropin.json` /
 `docs/verify-r51-browser.json` / `docs/screenshots/r51-*.png`。
 §五「唯一真边界」不撤。
+
+## 第 53 轮 · 宣传片截图实证：MD2 形状主题与折角 Toast 溯源（2026-12-13）
+
+> 用户 2026-12-13 提供 2018 年 Google「Material makes it possible」宣传片的 5 张截图，
+> 要求把考证并入本求证文档。完整报告 `docs/AUDIT-R53.md`，原图 `docs/screenshots/r53-reel-*.jpeg`。
+
+**结论先行：用户记忆成立，且此前取证留口撤销。** 在此前的折角 Toast 溯源里写过
+「宣传片逐帧文字记录里没有『折角』的明确记载，只能当成最可能的记忆来源」；
+本组截图直接给出画面实证，该留口不再需要。
+
+1. **最强证据是形状族四连演示**（`r53-reel-05`）：圆角方块 → **右上角 45° 直切矩形** →
+   双圆角白卡 → 直角白卡。第二个与老版 `frostwaste-md3e` Toast 的
+   `polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%)`
+   **同构且同角位**。这不是「应用里碰巧有个折角」，而是宣传片把**逐角 CUT 当成形状系统能力专门演示**。
+2. **真源闭合**：MDC 1.4.0 `CutCornerTreatment.java` 的 KDoc「cuts or clips the original
+   corner of a shape with a straight line」，新角在 `(size,0)` 与 `(0,size)` 连线；
+   `ShapeAppearanceModel.java:512-536` 的 `cornerFamily` 默认 `ROUNDED`、
+   `cornerFamilyTopRight` 等逐角覆盖，即「其余圆角 + 单角直切」的官方能力。
+   Shrine 官方 study 的「asymmetrical shape, as it has a **single cut corner**」`Cut 24dp;0dp`、
+   8dp 切角菜单、4dp 切角 FAB、Angled corners 按钮，与截图 ①③④ 逐项对上。
+3. **精确化此前概括**：宣传片同时演示 **straight cut**（文章页标签右下直切、色板卡片左上单切角、
+   形状族第二个）与 **curved cut / 自定义 edge**（玫红菜单按钮左侧单曲边），二者不可笼统混称；
+   老版 Toast 属于前者。
+4. **MDC Snackbar 默认仍是纯圆角**：本仓 `docs/reference/mdc-1.4.0/snackbar-dimens.xml`
+   的 `mtrl_snackbar_background_corner_radius = 4dp`、`design_snackbar_background_color = #323232`，
+   无任何切角资源。因此「圆角 + 单角折角」是 Material Theming 的 **shape theming 品牌化用法**，
+   不是组件出厂皮肤；老版 CSS 注释自证「二次转化：不做胶囊，做带轨道刻度的信号条」。
+5. **与本仓关系**：本仓不含该折角 Toast 实现（第 52 轮修的是 Snackbar 边距与圆角分代）；
+   本轮只把宣传片实证与真源链条归档，供 `md1-md2-port` 与 `frostwaste-md3e-aosp17`
+   两仓共同溯源。`frostwaste` 侧第 15 轮已把折角做成可切换开关。
+
+**边界清单不变**：§五「唯一真边界 RenderThread 阴影」不撤；§8.8 仍存限制不撤；
+第 50 轮「真源副本 62 份 / 30 份一致」口径不变；本轮**零 AOSP 取值改动、零组件代码改动**，
+浏览器套件与元审计合计保持第 52 轮口径。
