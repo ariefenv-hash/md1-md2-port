@@ -188,3 +188,7 @@ CSS 死选择器与 reduced-motion / 无 d-morph 回退的 d 终态一致性 /
 > 本表「415 / 83」是第 50 轮历史口径，保留原貌供追溯；当前计数以
 > `npm run verify:audit` 输出与 `docs/verify-r52-ripple.json` 为准。
 > 新增专项：涟漪几何与 Snackbar 边距，见 `docs/AUDIT-R52.md`。
+
+> **第 63 轮更正指针**：九套浏览器合计 499 项 / 0 失败，元审计 87 项。
+> 上面「477 项」是第 52/62 轮历史口径，保留原貌供追溯；当前计数以
+> `npm run verify:audit` 输出与 `docs/verify-r52-ripple.json` 为准。

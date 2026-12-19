@@ -140,3 +140,9 @@ verify:switch 17 · verify:i18n 10 · verify:audit 87（失败 0，浏览器套�
 不得回灌 `data-edge-layer`、`onAbsorb` 必须用 `Math.floor(clampedV/100)`。
 
 真机 GPU 栅格与 rAF 省电收益仍未实测。
+
+
+> **第 63 轮更正指针**：本文第五节「MD2 涟漪起始半径差异已核实，本轮未改」
+> 是第 62 轮历史结论，保留原貌供追溯。该留口已由第 63 轮按
+> `docs/reference/verified-motion/RippleForeground_md2.java` 完成归位，
+> 几何闸门由 35 项扩为 57 项。当前状态见 `docs/AUDIT-R63.md`。

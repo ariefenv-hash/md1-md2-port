@@ -381,6 +381,23 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 - 真实 pointer + 页面内 rAF 真实时间戳核对 **9/9**：α 曲线与
   `α0·(1-u)²` 平均误差 < 0.008、600ms 归 idle、α 与 ry 同源、零 JS 错误。
   详见 `docs/AUDIT-R62.md`。
-- **留口**：本仓 `Ripple.tsx`/`index.css` 仍是 Android 12 `RippleShader` 口径
-  （`2.3×hypot`、450ms），与 MD1/MD2 的 `RippleForeground.java` 版本边界不符；
-  真源已核实并随仓归档，牵动 35 项几何闸门，留待下一轮独立处理。
+- **留口（已由第 63 轮关闭）**：本仓 `Ripple.tsx`/`index.css` 当时仍是 Android 12
+  `RippleShader` 口径（`2.3×hypot`、450ms），与 MD1/MD2 的 `RippleForeground.java`
+  版本边界不符；真源已核实并随仓归档，牵动涟漪几何闸门，留待下一轮独立处理。
+
+## 第 63 轮 · MD1/MD2 涟漪起始半径归位（2026-12-20）
+
+- `drop-in/components/material/Ripple.tsx` 按两份 `verified-motion` 真源重写：
+  MD1 `mStartRadius=0`；MD2 `mStartRadius = 0.3×max(w,h)`、
+  `clampStartingPosition()` 把起始圆心钳在 `targetRadius - startRadius` 内、
+  `targetRadius = hypot(w/2,h/2)`（半对角线）。
+  `computeRippleMetrics()` 输出 `startRadius / startScale / clampedX,Y`，
+  `RippleLayer` 带 `data-ripple-*` 便于真跑取证。
+- `src/index.css` 涟漪动画由 Android 12 `RippleShader` 的 450ms / 2.3×hypot
+  改为 MD1 `material-ripple-md1-expand 520ms` 与 MD2
+  `geom 225ms cubic-bezier(.4,0,.2,1) + opacity 375ms`（75 淡入 / 225 保持 / 150 淡出）。
+- `verify-ripple-geometry.cjs` 按两代分叉重写断言：直径、起始半径、clamp、
+  四角覆盖、圆心漂移、时长/动画名、0ms 帧，**35 → 57 项**；
+  Snackbar 断言前显式切回 MD1，避免代际污染。
+- 10 个调用组件签名兼容（`useMaterialRipple(disabled?)` 不变），零改动。
+  九套浏览器 suite **合计 499 项 / 0 失败**（不含元审计 87 项）。详见 `docs/AUDIT-R63.md`。

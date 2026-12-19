@@ -14,34 +14,51 @@
   }
 }
 
-/* AOSP RippleDrawable / RippleShader 逐值对齐（第 52 轮）
- * - 起始半径：RippleDrawable.createAnimationProperties() 调 shader.setProgress(.0f)，
- *   RippleAnimationSession.enterSoftware() 用 ValueAnimator.ofFloat(0f, 1f) 推到 1f；
- *   GLSL currentRadius = radius * progress、softCircle(..., in_maxRadius * scaleIn, ...)。
- *   → 源码确实从 0 起，本轮不改起始半径（用户 2026-12-12：「如果源代码如此当我没说」）。
- * - ENTER_ANIM_DURATION = 450（RippleAnimationSession.java:42），与此处 450ms 一致。
- * - 圆心：GLSL center = mix(in_touch, in_origin, saturate(in_progress * 2.0))，
- *   前 50% 从触点漂到 hotspotBounds 中心；--ripple-dx/dy 由 Ripple.tsx 传入。
- * - alpha：fadeIn = subProgress(0., 0.13, p)、fadeOutRipple = subProgress(0.4, 1., p)，
- *   即 13% 淡入到位、40% 起开始淡出；scaleIn 线性 0→1（旧版 70% 才到满、100% 到 1.05
- *   是 Web 自拟节奏，已撤销）。
- * - 插值：ValueAnimator 默认 AccelerateDecelerateInterpolator ≈ cubic-bezier(.42,0,.58,1)。
- * - 圆直径 2.3 × hypot(w,h) 见 drop-in/components/material/Ripple.tsx。
+/* AOSP RippleForeground.java 逐值对齐（MD1 android-8.1.0_r1 & MD2 android-9.0~11.0）
+ * - MD1 (android-8.1.0_r1 RippleForeground.java): mStartRadius = 0, fast fade-in (120ms), decay (400ms)
+ * - MD2 (android-11.0.0_r1 RippleForeground.java:112): mStartRadius = max(w, h) * 0.3f（非零！）
+ *   RIPPLE_ENTER_DURATION = 225ms (0.4, 0, 0.2, 1), OPACITY_ENTER = 75ms, HOLD = 225ms, EXIT = 150ms (total 375ms)
  */
-@keyframes material-ripple-expand {
+@keyframes material-ripple-md1-expand {
   0% {
-    transform: translate(-50%, -50%) translate(0px, 0px) scale(0);
+    transform: translate(-50%, -50%) scale(0);
     opacity: 0;
   }
-  13% { opacity: var(--ripple-opacity, 0.24); }
-  40% { opacity: var(--ripple-opacity, 0.24); }
-  50% {
-    transform: translate(-50%, -50%)
-      translate(var(--ripple-dx, 0px), var(--ripple-dy, 0px)) scale(0.5);
+  20% {
+    opacity: var(--ripple-opacity, 0.24);
   }
   100% {
-    transform: translate(-50%, -50%)
-      translate(var(--ripple-dx, 0px), var(--ripple-dy, 0px)) scale(1);
+    transform: translate(
+      calc(-50% + var(--ripple-dx, 0px)),
+      calc(-50% + var(--ripple-dy, 0px))
+    ) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes material-ripple-md2-geom {
+  0% {
+    transform: translate(-50%, -50%) scale(var(--ripple-start-scale, 0.42));
+  }
+  100% {
+    transform: translate(
+      calc(-50% + var(--ripple-dx, 0px)),
+      calc(-50% + var(--ripple-dy, 0px))
+    ) scale(1);
+  }
+}
+
+@keyframes material-ripple-md2-opacity {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: var(--ripple-opacity, 0.24);
+  }
+  60% {
+    opacity: var(--ripple-opacity, 0.24);
+  }
+  100% {
     opacity: 0;
   }
 }
@@ -50,7 +67,14 @@
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  animation: material-ripple-expand 450ms cubic-bezier(0.42, 0, 0.58, 1) forwards;
+  will-change: transform, opacity;
+  animation: material-ripple-md1-expand 520ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.material-ripple-wave--md2 {
+  animation:
+    material-ripple-md2-geom 225ms cubic-bezier(0.4, 0, 0.2, 1) forwards,
+    material-ripple-md2-opacity 375ms linear forwards;
 }
 
 /* Indeterminate Linear Progress (AOSP progress_indeterminate_horizontal_material) */

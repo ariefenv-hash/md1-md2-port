@@ -49,7 +49,7 @@
       "innerW": 320,
       "overflow": false,
       "headerW": 320,
-      "headerColor": "rgba(143, 143, 143, 0.937)",
+      "headerColor": "rgba(156, 156, 156, 0.945)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -89,7 +89,7 @@
       "innerW": 320,
       "overflow": false,
       "headerW": 320,
-      "headerColor": "rgba(254, 254, 254, 0.996)",
+      "headerColor": "rgba(255, 255, 255, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -129,7 +129,7 @@
       "innerW": 320,
       "overflow": false,
       "headerW": 320,
-      "headerColor": "rgba(233, 233, 233, 0.906)",
+      "headerColor": "rgba(238, 238, 238, 0.9)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -209,7 +209,7 @@
       "innerW": 375,
       "overflow": false,
       "headerW": 375,
-      "headerColor": "rgba(114, 114, 114, 0.925)",
+      "headerColor": "rgba(143, 143, 143, 0.937)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -249,7 +249,7 @@
       "innerW": 375,
       "overflow": false,
       "headerW": 375,
-      "headerColor": "rgba(254, 254, 254, 1)",
+      "headerColor": "rgba(253, 253, 253, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -289,7 +289,7 @@
       "innerW": 375,
       "overflow": false,
       "headerW": 375,
-      "headerColor": "rgba(217, 217, 217, 0.906)",
+      "headerColor": "rgba(253, 253, 253, 0.93)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -409,7 +409,7 @@
       "innerW": 414,
       "overflow": false,
       "headerW": 414,
-      "headerColor": "rgba(253, 253, 253, 1)",
+      "headerColor": "rgba(255, 255, 255, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -449,7 +449,7 @@
       "innerW": 414,
       "overflow": false,
       "headerW": 414,
-      "headerColor": "rgba(213, 213, 213, 0.886)",
+      "headerColor": "rgba(254, 254, 254, 0.93)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -529,7 +529,7 @@
       "innerW": 768,
       "overflow": false,
       "headerW": 768,
-      "headerColor": "rgba(170, 170, 170, 0.953)",
+      "headerColor": "rgba(152, 152, 152, 0.945)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -569,7 +569,7 @@
       "innerW": 768,
       "overflow": false,
       "headerW": 768,
-      "headerColor": "rgba(254, 254, 254, 1)",
+      "headerColor": "rgba(254, 254, 254, 0.99)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -609,7 +609,7 @@
       "innerW": 768,
       "overflow": false,
       "headerW": 768,
-      "headerColor": "rgba(229, 229, 229, 0.918)",
+      "headerColor": "rgba(251, 251, 251, 0.89)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -689,7 +689,7 @@
       "innerW": 1024,
       "overflow": false,
       "headerW": 1024,
-      "headerColor": "rgba(179, 179, 179, 0.957)",
+      "headerColor": "rgba(152, 152, 152, 0.945)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -729,7 +729,7 @@
       "innerW": 1024,
       "overflow": false,
       "headerW": 1024,
-      "headerColor": "rgba(254, 254, 254, 1)",
+      "headerColor": "rgba(253, 253, 253, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -769,7 +769,7 @@
       "innerW": 1024,
       "overflow": false,
       "headerW": 1024,
-      "headerColor": "rgba(249, 249, 249, 0.906)",
+      "headerColor": "rgba(247, 247, 247, 0.89)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {
@@ -849,7 +849,7 @@
       "innerW": 1280,
       "overflow": false,
       "headerW": 1280,
-      "headerColor": "rgba(199, 199, 199, 0.97)",
+      "headerColor": "rgba(222, 222, 222, 0.98)",
       "headerBg": "rgb(33, 33, 33)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -889,7 +889,7 @@
       "innerW": 1280,
       "overflow": false,
       "headerW": 1280,
-      "headerColor": "rgba(254, 254, 254, 1)",
+      "headerColor": "rgba(255, 255, 255, 1)",
       "headerBg": "rgb(98, 0, 238)",
       "brandColor": "rgb(255, 255, 255)",
       "sw": {
@@ -929,7 +929,7 @@
       "innerW": 1280,
       "overflow": false,
       "headerW": 1280,
-      "headerColor": "rgba(247, 247, 247, 0.918)",
+      "headerColor": "rgba(251, 251, 251, 0.894)",
       "headerBg": "rgb(40, 40, 40)",
       "brandColor": "rgba(255, 255, 255, 0.87)",
       "sw": {

@@ -2,91 +2,179 @@
   "url": "http://127.0.0.1:5301/md1-md2-port/",
   "checks": [
     {
-      "k": "左上 涟漪元素存在",
+      "k": "md1/左上 涟漪元素存在",
       "ok": true
     },
     {
-      "k": "左上 四角全覆盖 (r=64.9, dmax=28.3)",
+      "k": "md1/左上 动画时长/名称符合真源 (0.52s / material-ripple-md1-expand)",
       "ok": true
     },
     {
-      "k": "左上 ENTER_ANIM_DURATION=450ms",
+      "k": "md1/左上 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=0.00, scale=0.0000)",
       "ok": true
     },
     {
-      "k": "左上 直径=2.3×hypot(w,h) (130.1)",
+      "k": "md1/左上 四角全覆盖且圆心漂到 hotspot 中心 (r=28.3, dmax=28.3)",
       "ok": true
     },
     {
-      "k": "左上 圆心漂到 hotspot 中心",
+      "k": "md1/左上 起始圆心在 clamp 半径内 (25.5 ≤ 28.3)",
       "ok": true
     },
     {
-      "k": "右上 涟漪元素存在",
+      "k": "md1/右上 涟漪元素存在",
       "ok": true
     },
     {
-      "k": "右上 四角全覆盖 (r=64.9, dmax=28.3)",
+      "k": "md1/右上 动画时长/名称符合真源 (0.52s / material-ripple-md1-expand)",
       "ok": true
     },
     {
-      "k": "右上 ENTER_ANIM_DURATION=450ms",
+      "k": "md1/右上 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=0.00, scale=0.0000)",
       "ok": true
     },
     {
-      "k": "右上 直径=2.3×hypot(w,h) (130.1)",
+      "k": "md1/右上 四角全覆盖且圆心漂到 hotspot 中心 (r=28.3, dmax=28.3)",
       "ok": true
     },
     {
-      "k": "右上 圆心漂到 hotspot 中心",
+      "k": "md1/右上 起始圆心在 clamp 半径内 (25.5 ≤ 28.3)",
       "ok": true
     },
     {
-      "k": "左下 涟漪元素存在",
+      "k": "md1/左下 涟漪元素存在",
       "ok": true
     },
     {
-      "k": "左下 四角全覆盖 (r=64.9, dmax=28.3)",
+      "k": "md1/左下 动画时长/名称符合真源 (0.52s / material-ripple-md1-expand)",
       "ok": true
     },
     {
-      "k": "左下 ENTER_ANIM_DURATION=450ms",
+      "k": "md1/左下 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=0.00, scale=0.0000)",
       "ok": true
     },
     {
-      "k": "左下 直径=2.3×hypot(w,h) (130.1)",
+      "k": "md1/左下 四角全覆盖且圆心漂到 hotspot 中心 (r=28.3, dmax=28.3)",
       "ok": true
     },
     {
-      "k": "左下 圆心漂到 hotspot 中心",
+      "k": "md1/左下 起始圆心在 clamp 半径内 (25.5 ≤ 28.3)",
       "ok": true
     },
     {
-      "k": "右下 涟漪元素存在",
+      "k": "md1/右下 涟漪元素存在",
       "ok": true
     },
     {
-      "k": "右下 四角全覆盖 (r=64.9, dmax=28.3)",
+      "k": "md1/右下 动画时长/名称符合真源 (0.52s / material-ripple-md1-expand)",
       "ok": true
     },
     {
-      "k": "右下 ENTER_ANIM_DURATION=450ms",
+      "k": "md1/右下 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=0.00, scale=0.0000)",
       "ok": true
     },
     {
-      "k": "右下 直径=2.3×hypot(w,h) (130.1)",
+      "k": "md1/右下 四角全覆盖且圆心漂到 hotspot 中心 (r=28.3, dmax=28.3)",
       "ok": true
     },
     {
-      "k": "右下 圆心漂到 hotspot 中心",
+      "k": "md1/右下 起始圆心在 clamp 半径内 (25.5 ≤ 28.3)",
       "ok": true
     },
     {
-      "k": "0ms 起始半径为 0（源码如此，不改）",
+      "k": "md1 0ms 起始半径 = 0（scale 0）",
       "ok": true
     },
     {
-      "k": "0ms alpha=0（fadeIn=subProgress(0,.13)）",
+      "k": "md1 0ms alpha=0（OPACITY_ENTER 淡入）",
+      "ok": true
+    },
+    {
+      "k": "md2/左上 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "md2/左上 动画时长/名称符合真源 (0.225s, 0.375s / material-ripple-md2-geom, material-ripple-md2-opacity)",
+      "ok": true
+    },
+    {
+      "k": "md2/左上 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=14.40, scale=0.4243)",
+      "ok": true
+    },
+    {
+      "k": "md2/左上 四角全覆盖且圆心漂到 hotspot 中心 (r=33.9, dmax=34.0)",
+      "ok": true
+    },
+    {
+      "k": "md2/左上 起始圆心在 clamp 半径内 (19.6 ≤ 19.5)",
+      "ok": true
+    },
+    {
+      "k": "md2/右上 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "md2/右上 动画时长/名称符合真源 (0.225s, 0.375s / material-ripple-md2-geom, material-ripple-md2-opacity)",
+      "ok": true
+    },
+    {
+      "k": "md2/右上 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=14.40, scale=0.4243)",
+      "ok": true
+    },
+    {
+      "k": "md2/右上 四角全覆盖且圆心漂到 hotspot 中心 (r=33.9, dmax=34.0)",
+      "ok": true
+    },
+    {
+      "k": "md2/右上 起始圆心在 clamp 半径内 (19.5 ≤ 19.5)",
+      "ok": true
+    },
+    {
+      "k": "md2/左下 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "md2/左下 动画时长/名称符合真源 (0.225s, 0.375s / material-ripple-md2-geom, material-ripple-md2-opacity)",
+      "ok": true
+    },
+    {
+      "k": "md2/左下 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=14.40, scale=0.4243)",
+      "ok": true
+    },
+    {
+      "k": "md2/左下 四角全覆盖且圆心漂到 hotspot 中心 (r=33.9, dmax=34.0)",
+      "ok": true
+    },
+    {
+      "k": "md2/左下 起始圆心在 clamp 半径内 (19.5 ≤ 19.5)",
+      "ok": true
+    },
+    {
+      "k": "md2/右下 涟漪元素存在",
+      "ok": true
+    },
+    {
+      "k": "md2/右下 动画时长/名称符合真源 (0.225s, 0.375s / material-ripple-md2-geom, material-ripple-md2-opacity)",
+      "ok": true
+    },
+    {
+      "k": "md2/右下 直径=2×targetRadius 且起始半径=0.3×max(w,h) 或 0 (startR=14.40, scale=0.4243)",
+      "ok": true
+    },
+    {
+      "k": "md2/右下 四角全覆盖且圆心漂到 hotspot 中心 (r=33.9, dmax=33.9)",
+      "ok": true
+    },
+    {
+      "k": "md2/右下 起始圆心在 clamp 半径内 (19.5 ≤ 19.5)",
+      "ok": true
+    },
+    {
+      "k": "md2 0ms 起始半径 = 0.3×max(w,h)（非零，实测 28.8px 直径）",
+      "ok": true
+    },
+    {
+      "k": "md2 0ms alpha=0（OPACITY_ENTER 淡入）",
       "ok": true
     },
     {
@@ -143,8 +231,8 @@
     }
   ],
   "summary": {
-    "pass": 35,
+    "pass": 57,
     "fail": 0
   },
-  "note": "第 52 轮：AOSP 涟漪 2.3×半对角线 + 圆心漂移；MDC 1.4.0 Snackbar 边距"
+  "note": "第 63 轮：AOSP RippleForeground.java MD1/MD2 起始半径与钳制；MDC 1.4.0 Snackbar 边距"
 }

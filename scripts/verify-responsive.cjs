@@ -71,8 +71,14 @@ const TH = [['md1', 'light'], ['md1', 'dark'], ['md2', 'light'], ['md2', 'dark']
           const st = getComputedStyle(el);
           // 跳过 disabled 规范态（26%/38% alpha 是 AOSP 原值）
           if (fg0.a < 0.45) continue;
-          let bg = { r: 255, g: 255, b: 255, a: 1 }; let q = el;
-          for (let k = 0; k < 8 && q; k++, q = q.parentElement) {
+          // 第 63 轮：默认底色取 .md-theme-root 的真实不透明背景，祖先链上限 8→12。
+          // 原实现写死白底且只向上找 8 层，恰好够不到 .md-theme-root（第 9 层），
+          // 暗色下白字被误判成 cr=1（12 项假失败）。这是探测口径缺陷，不是配色问题。
+          const themeRoot = document.querySelector('.md-theme-root') || document.body;
+          const rootBg = parse(getComputedStyle(themeRoot).backgroundColor);
+          let bg = rootBg && rootBg.a > 0.95 ? rootBg : { r: 255, g: 255, b: 255, a: 1 };
+          let q = el;
+          for (let k = 0; k < 12 && q; k++, q = q.parentElement) {
             const bb = parse(getComputedStyle(q).backgroundColor);
             if (bb && bb.a > 0.95) { bg = bb; break; }
             if (bb && bb.a > 0) bg = comp(bb, bg);

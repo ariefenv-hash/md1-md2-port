@@ -259,14 +259,14 @@
       "k": "verify-r52-ripple.json 0 失败",
       "ok": true,
       "x": {
-        "checks": 35,
+        "checks": 57,
         "bad": 0
       }
     },
     {
-      "k": "浏览器套件合计项数 > 350（实测 477）",
+      "k": "浏览器套件合计项数 > 350（实测 499）",
       "ok": true,
-      "x": 477
+      "x": 499
     },
     {
       "k": "src/index.css 无过时技术描述",
@@ -411,8 +411,8 @@
       "k": "index.html 引用的 hash 资源在 dist 中存在",
       "ok": true,
       "x": [
-        "index-CTRG8VXv.js",
-        "index-H_ESicvf.css"
+        "index-CK5QX1Qb.js",
+        "index-BB7J7uWa.css"
       ]
     },
     {
@@ -476,7 +476,7 @@
       "x": ""
     },
     {
-      "k": "README.md 含当前实际合计 477 项",
+      "k": "README.md 含当前实际合计 499 项",
       "ok": true,
       "x": {
         "found": [
@@ -487,9 +487,10 @@
           398,
           415,
           477,
-          477
+          477,
+          499
         ],
-        "expected": 477
+        "expected": 499
       }
     },
     {
@@ -498,14 +499,15 @@
       "x": ""
     },
     {
-      "k": "docs/中文速览.md 含当前实际合计 477 项",
+      "k": "docs/中文速览.md 含当前实际合计 499 项",
       "ok": true,
       "x": {
         "found": [
           415,
-          477
+          477,
+          499
         ],
-        "expected": 477
+        "expected": 499
       }
     },
     {
@@ -514,14 +516,15 @@
       "x": ""
     },
     {
-      "k": "docs/AUDIT-R50.md 含当前实际合计 477 项",
+      "k": "docs/AUDIT-R50.md 含当前实际合计 499 项",
       "ok": true,
       "x": {
         "found": [
           415,
-          477
+          477,
+          499
         ],
-        "expected": 477
+        "expected": 499
       }
     },
     {
