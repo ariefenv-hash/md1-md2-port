@@ -18,6 +18,7 @@ import {
   User,
 } from '../../drop-in/icons';
 import { useMaterialTheme } from '../aosp/MaterialThemeContext';
+import { SYSTEM_OVERSCROLL_PLATFORM_COMPONENTS } from '../aosp/systemOverscrollComponents';
 import {
   AOSP_PORT_MANIFEST,
   calculateMd2ElevationOverlayAlpha,
@@ -1148,9 +1149,9 @@ export const ShowcaseSections: React.FC = () => {
       <section>
         <SectionHeading
           id="scroll-feedback"
-          title="06d. 下拉刷新与触边光晕"
-          aospRef="SwipeRefreshLayout.java · CircularProgressDrawable · EdgeEffect.java (AOSP 8.1)"
-          boundaryNote="下拉刷新与触边光晕均为 AOSP framework / support library 原生系统能力；重复下拉叠加是 SwipeRefreshLayout 未去重的原生行为，非 MD2 规范。"
+          title="06d. 系统 overscroll 组件观察"
+          aospRef="frameworks/base/core/java/android/widget/EdgeEffect.java · androidx.swiperefreshlayout.widget.SwipeRefreshLayout"
+          boundaryNote="系统组件本就存在：EdgeEffect（API 14 glow / API 31 stretch）与 SwipeRefreshLayout；Chromium 为同源复刻与调度，本页仅为可交互观察壳。重复下拉叠加是组件未去重的原生行为。"
         />
         <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           <div data-swipe-demo="true">
@@ -1164,6 +1165,24 @@ export const ShowcaseSections: React.FC = () => {
             <div className="mb-2" style={{ fontSize: '13px', color: tokens.colors.textColorSecondary }}>拖动到边界 / 快速滑动</div>
             <MaterialEdgeGlow />
           </div>
+        </div>
+        <div data-system-overscroll-chain="true" className="mt-3 flex flex-wrap items-center gap-2"
+             style={{ fontSize: '12px', color: tokens.colors.textColorSecondary }}>
+          <span>系统组件</span>
+          {SYSTEM_OVERSCROLL_PLATFORM_COMPONENTS.map((c) => {
+            const short = c.officialName
+              .replace(/^android\.widget\./, '')
+              .replace(/^androidx\.swiperefreshlayout\.widget\./, '')
+              .split(' / ')[0];
+            return (
+              <span key={c.officialName} title={`${c.officialName} · ${c.sourcePath} · ${c.role}`}
+                style={{ padding: '2px 8px', borderRadius: '999px',
+                         border: `1px solid ${tokens.colors.dividerColor}`,
+                         color: tokens.colors.textColorPrimary }}>
+                {short} <span style={{ opacity: 0.7 }}>{c.since}</span>
+              </span>
+            );
+          })}
         </div>
       </section>
 

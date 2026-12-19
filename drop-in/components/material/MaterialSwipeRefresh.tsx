@@ -2,8 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 
 /**
- * Swipe to Refresh —— 按 v4/android/support/v4/widget/SwipeRefreshLayout.java
- * 与 CircularProgressDrawable 原文移植（androidx.swiperefreshlayout 同源）。
+ * Swipe to Refresh —— 系统级支持库组件 `androidx.swiperefreshlayout.widget.SwipeRefreshLayout`
+ * 的 Web 可交互观察壳（按 support-v4 / androidx 原文移植）。
+ *
+ * 【第 59 轮 · 真源归位】系统/支持库里本来就有这个组件：官方明确写
+ * 「滑动刷新界面模式完全在 SwipeRefreshLayout widget 中实现」，蓝色旋转箭头
+ * 由同 artifact 的 `CircularProgressDrawable` 绘制。Chrome 侧
+ * `SwipeRefreshHandler` / `OverscrollRefresh` 只是把手势分发给该组件的 handler，
+ * 不是浏览器自研一套刷新动画。真源链见 drop-in/aosp/systemOverscrollComponents.ts。
  *
  * 逐值常量（真源 private static final / 官方 API）：
  *   CIRCLE_DIAMETER=40dp, DRAG_RATE=.5f, MAX_PROGRESS_ANGLE=.8f,

@@ -99,6 +99,26 @@ for (const e of exportTargets) {
        .some((c) => fs.existsSync(c)), `index.ts 导出目标缺失 → ${e}`);
 }
 
+// ⑥ 系统 overscroll 组件真源表（第 59 轮）：防止把系统组件写成应用自研
+const sysTable = path.join(DI, 'aosp', 'systemOverscrollComponents.ts');
+ok(fs.existsSync(sysTable), '缺系统组件真源表 aosp/systemOverscrollComponents.ts');
+if (fs.existsSync(sysTable)) {
+  const s = fs.readFileSync(sysTable, 'utf8');
+  for (const name of ['android.widget.EdgeEffect',
+                      'androidx.swiperefreshlayout.widget.SwipeRefreshLayout',
+                      'CircularProgressDrawable',
+                      'frameworks/base/core/java/android/widget/EdgeEffect.java']) {
+    ok(s.includes(name), `系统组件真源表缺 ${name}`);
+  }
+  ok(s.includes("'chromium-reimplementation'") || s.includes('chromium-reimplementation'),
+     '真源表未标注 Chromium 复刻层');
+  ok(/export \* from '\.\/aosp\/systemOverscrollComponents'/.test(idx),
+     'index.ts 未聚合系统组件真源表');
+  ok(fs.existsSync(path.join(SRC, 'aosp', 'systemOverscrollComponents.ts')),
+     'src/aosp 缺系统组件真源表转发壳');
+}
+facts.systemOverscrollComponents = true;
+
 // 证据落盘（生成件，随树再生）
 fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'docs/verify-r51-dropin.json'),

@@ -321,6 +321,11 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
   （Chromium `OverscrollControllerAndroid`、`OverscrollRefresh`、`OverscrollGlow`），
   应用侧 **Swipe to Refresh**，系统侧 `android.widget.EdgeEffect`；
   API 31 起为 stretch and bounce。完整样式分析与口径见 `docs/AUDIT-R55.md`。
+  **第 59 轮真源归位**：系统里本就有 `frameworks/base/core/java/android/widget/EdgeEffect.java`
+  与 `androidx.swiperefreshlayout.widget.SwipeRefreshLayout`；Chromium `ui::EdgeEffect` /
+  `OverscrollGlow` 只是同一状态机的 C++ 逐值复刻与四边调度，不是设计来源。
+  新增 `drop-in/aosp/systemOverscrollComponents.ts` 真源表（9 条 + API 里程碑），
+  由 06d 展示页紧凑渲染，`verify:dropin` 加完整性断言；真源常量与引擎行为零改动。
 - **A1**：`MaterialSwitch` 补拇指拖拽，按 AOSP 8.1 `Switch.java` 的 `TOUCH_MODE_DRAGGING`、
   `getThumbScrollRange()`、`stopDrag()` 速度判据与 `cancelSuperTouch` 语义落地。
 - **A6**：新增 `MaterialEdgeGlow`，按 AOSP 8.1 `EdgeEffect.java` 常量与状态机做 glow；

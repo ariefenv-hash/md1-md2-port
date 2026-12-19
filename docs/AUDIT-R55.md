@@ -24,6 +24,42 @@
 >   Android 11 及以下 "glow"（发光）。CSS `overscroll-behavior-y: contain` 可只关
 >   浏览器原生 pull-to-refresh 而保留 overscroll glow，是"两者皆系统能力"的直接旁证。
 
+> **第 59 轮 · 真源归位（不只补名字）**：上一轮只把英文真名写进注释，仍把 Chromium
+> 侧当取证主战场，口径偏了。**系统里本来就有那个组件**——`frameworks/base/core/java/
+> android/widget/EdgeEffect.java`，以及 `androidx.swiperefreshlayout.widget.SwipeRefreshLayout`；
+> Chromium 不是设计来源，只是把同一套状态机逐值复刻到 C++ 并调度。
+>
+> A 层实测（BFSU AOSP 镜像 `platform/frameworks/base.git`，HEAD `1cdfff55`，
+> `EdgeEffect.java` 33300 B）：
+> ```
+> RECEDE_TIME=600, PULL_TIME=167, PULL_DECAY_TIME=2000,
+> MAX_ALPHA=.15f, GLOW_ALPHA_START=.09f, MAX_GLOW_SCALE=2.f,
+> PULL_GLOW_BEGIN=0.f, MIN_VELOCITY=100, MAX_VELOCITY=10000,
+> VELOCITY_GLOW_FACTOR=6, PULL_DISTANCE_ALPHA_GLOW_FACTOR=.8f,
+> EPSILON=.001f, DecelerateInterpolator,
+> STATE_IDLE/PULL/ABSORB/RECEDE/PULL_DECAY,
+> TYPE_GLOW=0, TYPE_STRETCH=1, USE_STRETCH_EDGE_EFFECT_BY_DEFAULT.
+> ```
+> Chromium `ui/android/edge_effect.cc` 的 `Pull/Absorb/Release/Update` 与
+> `kPullTimeMs / kRecedeTimeMs / kPullDecayTimeMs / kPullDistanceAlphaGlowFactor /
+> kVelocityGlowFactor / Damp` 是该文件状态机的 C++ 逐值复刻；
+> `overscroll_glow.cc` 调度四边，`overscroll_controller_android.cc` 分发，
+> `overscroll_refresh.cc` 只做激活判定（`kDefaultNavigationEdgeWidth=24`）。
+>
+> 本轮实质改动（非仅文案）：
+> 1. 新增 `drop-in/aosp/systemOverscrollComponents.ts`（9 条系统组件真源表 +
+>    `EDGE_EFFECT_API_MILESTONES` + 分层顺序），`index.ts` 聚合导出，
+>    `src/aosp/` 同步转发壳，遵守既有单一真源纪律；
+> 2. 两个组件头注释改写为「framework 设计来源 → Chromium 同源复刻 → 本仓观察壳」三层；
+> 3. 展示页 06d 由真源表驱动渲染紧凑系统组件链（全名/路径进 `title`，不堆文字），
+>    `aospRef` 与 `boundaryNote` 换成 framework 真源路径；
+> 4. `scripts/verify-dropin.cjs` 新增真源表完整性断言，防止以后再把系统组件写成自研。
+>
+> **真源常量与引擎行为零改动**：`EDGE_EFFECT_TOKENS` 仍是 android-8.1.0_r1 glow 版
+> （`RECEDE_TIME=1000 / MAX_ALPHA=1.f / MAX_GLOW_HEIGHT=4.f`），与 A17 stretch 数值
+> 分列不混用；`swipeRefreshMoveSpinner` 公式、`EdgeGlowEngine` 状态机、
+> rAF 懒启动与首屏像素一致性保持第 57/58 轮口径。
+
 ## 一、A2 · 下拉加载圈样式分析（移植映射表）
 
 ### 真源常量（`SWIPE_REFRESH_TOKENS`）

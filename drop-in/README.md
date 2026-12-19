@@ -8,9 +8,9 @@ your-project/
 └── src/
     └── drop-in/                 ← 复制整个目录（名字可改）
         ├── index.ts              ← 唯一入口，聚合导出
-        ├── aosp/                 ← 令牌 / 主题 / 阴影 / 能力探测 / AVD 路径（6 文件）
+        ├── aosp/                 ← 令牌 / 主题 / 阴影 / 能力探测 / AVD 路径 / 系统 overscroll 组件真源表
         │   └── tokens.generated.css   ← 与 src/ 由同一生成器同步产出，逐字一致
-        ├── components/material/  ← 12 个 MD1/MD2 组件文件
+        ├── components/material/  ← MD1/MD2 组件文件
         ├── icons/                ← 30 枚内联自绘 SVG 图标（零 npm 图标包）
         ├── example.tsx           ← 最小可跑示例
         └── README.md
@@ -41,8 +41,9 @@ import './drop-in/aosp/tokens.generated.css';   // 一次性引入令牌（零 J
 node src/drop-in/verify.mjs
 ```
 
-检查 22 文件齐备、65 个相对 import 闭合、0 别名 / 0 图标包、
-18 条聚合导出目标存在、0 孤岛、CSS 令牌随包；失败退出码 1。
+检查关键文件齐备、全部相对 import 闭合、0 别名 / 0 图标包、
+聚合导出目标存在、0 孤岛、CSS 令牌随包（文件/import/导出数按当前包实时输出，
+不写死历史快照）；失败退出码 1。
 仓库级 `npm run verify:dropin` 额外验 `src/` 转发壳与 CSS 双份一致性。
 
 ## 边界（如实说明）

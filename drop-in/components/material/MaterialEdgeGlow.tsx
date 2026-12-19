@@ -2,8 +2,21 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 
 /**
- * EdgeEffect（glow）—— 按 AOSP android-8.1.0_r1
- * core/java/android/widget/EdgeEffect.java 原文常量与状态机移植。
+ * EdgeEffect（glow）—— 系统组件 `android.widget.EdgeEffect` 的 Web 可交互观察壳。
+ *
+ * 【第 59 轮 · 真源归位】系统里本来就有这个组件，不是应用自主设计，也不是
+ * 「未找到的仿制品」。真源链见 drop-in/aosp/systemOverscrollComponents.ts：
+ *   ① framework（设计来源）：
+ *      platform/frameworks/base/core/java/android/widget/EdgeEffect.java
+ *      —— API 14 起 onPull / onAbsorb / onRelease / draw / isFinished 五态光晕；
+ *      系统宿主 AbsListView.mEdgeGlowTop 与 View.overScrollBy 负责调用，
+ *      OverScroller.getCurrVelocity() 提供 onAbsorb 速度。
+ *   ② Chromium（同源复刻，非设计来源）：ui/android/edge_effect.cc 把同一状态机
+ *      逐值复刻成 C++（kPullTimeMs / kRecedeTimeMs / kPullDecayTimeMs /
+ *      kPullDistanceAlphaGlowFactor / kVelocityGlowFactor / Damp），
+ *      ui/android/overscroll_glow.cc 调度四边，OverscrollControllerAndroid 分发。
+ *   ③ 本仓：按 android-8.1.0_r1 同一文件的 glow 版常量做观察壳，
+ *      供 MD1/MD2 版本边界复现，不冒充系统组件本身。
  *
  * ⚠ 版本边界：MD1/MD2（Android 11 及以下）overscroll 是 **glow**；
  *   Android 12（API 31）起才改为 stretch + bounce（TYPE_STRETCH）。
@@ -12,7 +25,8 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  *   （文档 "Animate a scroll gesture"）；Chromium 侧 `ui::EdgeEffect` +
  *   `OverscrollGlow` / `OverscrollControllerAndroid`。
  *
- * 逐值常量：RECEDE_TIME=1000, PULL_TIME=167, PULL_DECAY_TIME=1000,
+ * 逐值常量（android-8.1.0_r1 原文）：
+ *   RECEDE_TIME=1000, PULL_TIME=167, PULL_DECAY_TIME=1000,
  *   MAX_ALPHA=1.f, HELD_EDGE_SCALE_Y=.5f, MAX_GLOW_HEIGHT=4.f,
  *   PULL_GLOW_BEGIN=1.f, PULL_EDGE_BEGIN=.6f,
  *   MIN_VELOCITY=100, EPSILON=.001f, MIN_WIDTH=300.
