@@ -306,6 +306,7 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 - **二创归档**：`derived/fan-made-toast/` 只放说明与 CSS 参考片段，不进展示页、
   不进 `public/aosp-material-port.zip`（`scripts/build-archive.mjs` 排除 `derived`），仅本 README 一句提及。
 - **A5 开关**：Snackbar 演示区加「淡化底色」一项开关，对应 MDC 1.4.0 `backgroundOverlayColorAlpha = 0.8f`
-  的叠加态（设置 `backgroundTint` 后忽略，官方语义）；默认仍是真源 `snackbarBackground`，
+  计算真源底色、显式 `backgroundTint` 后忽略叠加的官方语义：开关切到 `colorSurface` 底 +
+  `colorOnSurface` 字的覆盖态；默认仍是真源 `snackbarBackground`，
   组件新增可选 `dimBackground` 与 `data-snackbar-dim` 供核查。
 - 依据见本轮调研报告与 `docs/AUDIT-R53.md`；两代令牌、涟漪几何、边距口径均不变。

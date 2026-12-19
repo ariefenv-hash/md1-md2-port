@@ -15,26 +15,14 @@ import { MaterialButton } from './MaterialButton';
  *   不再用 px-4/py-3（会被 popover 规则覆盖，导致文字贴边）。
  *   详见 docs/AUDIT-R52.md。
  */
-/** 按 alpha 线性叠加两色（MaterialColors.layer 的 Web 等价，仅用于淡化展示态）。 */
-function layerColor(base: string, overlay: string, alpha: number): string {
-  const parse = (c: string) => {
-    const m = c.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-    if (!m) return [0, 0, 0];
-    const h = m[1].length === 3 ? m[1].split('').map(x => x + x).join('') : m[1];
-    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
-  };
-  const a = parse(base), b = parse(overlay);
-  return '#' + a.map((v, i) => Math.round(v * (1 - alpha) + b[i] * alpha)
-    .toString(16).padStart(2, '0')).join('');
-}
-
 export const MaterialSnackbar: React.FC<{
   open: boolean;
   message: string;
   actionLabel?: string;
   onAction?: () => void;
   onClose: () => void;
-  /** MDC 1.4.0 backgroundOverlayColorAlpha=0.8f 的展示态；设置 backgroundTint 后该叠加被忽略（官方语义）。 */
+  /** MDC 1.4.0：真源底色由 colorSurface + colorOnSurface 按 backgroundOverlayColorAlpha(0.8f) 叠加而成；
+   *  显式 backgroundTint 后忽略该叠加。此开关切到覆盖态（surface 底 + onSurface 字），仅作展示。 */
   dimBackground?: boolean;
 }> = ({ open, message, actionLabel, onAction, onClose, dimBackground = false }) => {
   const { generation, mode, tokens } = useMaterialTheme();
@@ -48,18 +36,15 @@ export const MaterialSnackbar: React.FC<{
   if (!open) return null;
 
   const isMd1 = generation === 'md1';
-  /* MDC 1.4.0 BaseTransientBottomBar：surfaceInverse 与 onSurfaceInverse 按
-     backgroundOverlayColorAlpha(0.8f) 叠加成淡化底色；默认仍取真源 snackbarBackground。 */
-  const bg = dimBackground
-    ? layerColor(tokens.colors.snackbarBackground, tokens.colors.textColorPrimary, 0.8)
-    : tokens.colors.snackbarBackground;
-  const fg = !isMd1 && mode === 'dark' ? '#121212' : '#FFFFFF';
-  const actionColor =
-    !isMd1 && mode === 'dark'
-      ? '#6200EE'
-      : isMd1
-        ? tokens.colors.colorSecondary
-        : tokens.colors.colorSecondary;
+  /* 默认 = 真源叠加态 snackbarBackground；淡化 = 显式 backgroundTint 覆盖，叠加被忽略。
+     两态文字与动作色都随底色角色走，不写死配色。 */
+  const bg = dimBackground ? tokens.colors.colorSurface : tokens.colors.snackbarBackground;
+  const fg = dimBackground
+    ? tokens.colors.colorOnSurface
+    : (!isMd1 && mode === 'dark' ? '#121212' : '#FFFFFF');
+  const actionColor = dimBackground
+    ? tokens.colors.colorSecondary
+    : (!isMd1 && mode === 'dark' ? '#6200EE' : tokens.colors.colorSecondary);
 
   return (
     <div
