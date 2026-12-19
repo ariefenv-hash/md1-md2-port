@@ -1,5 +1,5 @@
 {
-  "url": "http://127.0.0.1:8883/new/",
+  "url": "http://127.0.0.1:5301/md1-md2-port/",
   "checks": [
     {
       "k": "md1 checked track found",
