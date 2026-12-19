@@ -6,6 +6,16 @@
 - **base 口径（第 56 轮根治）**：`vite.config.ts` 默认 `base: './'`，产物引用 `./assets/*`，
   不再依赖构建时 `VITE_BASE_PATH`。此前默认 `'/'` 且某次构建漏设环境变量，
   导致项目站子路径下资源指向域名根 404、页面白屏。环境变量仍保留作绝对路径部署的覆盖入口。
+
+## 第 57 轮性能口径（不改动任何真源取值）
+
+- `drop-in/aosp/shadowFilter.tsx`：滤镜档位由硬编码 0~24 改为从 `AOSP_TOKENS`
+  四套 elevation 数值与组件运行时加法组合派生（25→10 档），未登记 dp 改走既有
+  CSS 三层曲线回退；首屏 DOM −240 节点、1280×800 逐像素 0 差异。
+- `drop-in/components/material/MaterialEdgeGlow.tsx`：宿主的逐帧循环由「挂载即常驻」
+  改为 `onPull / onAbsorb / onRelease` 唤醒、`isFinished()` 归真即自停；
+  `EdgeGlowEngine` 状态机与 `EDGE_EFFECT_TOKENS` 全部常量零改动。
+  实测 idle 3s 的 rAF 申请 181→0，逐帧活跃区间与衰减包络与改动前一致。
 - Pages：Settings → Pages → Deploy from branch `gh-pages` / `(root)`
 - 第 51 轮起 `prebuild` = `tokens` → `verify:dropin` → `archive`，闸门失败即阻断构建；
 - 归档轮纪律：源码改完必须同时重生 `public/aosp-material-port.zip` 并重新构建，

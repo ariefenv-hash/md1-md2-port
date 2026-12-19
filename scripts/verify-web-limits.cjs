@@ -87,20 +87,34 @@ const OUT = process.argv[3] || '/data/workspace/r46/verify45.json';
   const shadow = await p.evaluate(() => {
     const svg = document.querySelector('svg.md-shadow-defs');
     const f = svg && svg.querySelector('filter#md-elev-8');
+    const defIds = svg ? [...svg.querySelectorAll('filter')].map(x => x.id) : [];
+    const usedIds = new Set();
+    for (const el of document.querySelectorAll('*')) {
+      const m = getComputedStyle(el).filter.match(/url\(["']?#(md-elev-\d+)["']?\)/);
+      if (m) usedIds.add(m[1]);
+    }
     return {
       engine: svg ? svg.getAttribute('data-shadow-engine') : null,
       ramp: svg ? svg.getAttribute('data-shadow-ramp') : null,
       gammaNodes: f ? f.querySelectorAll('feComponentTransfer feFuncA[type="gamma"]').length : 0,
       dx: f ? f.querySelector('feOffset[dx]:not([dx="0"])')?.getAttribute('dx') : null,
       mergeNodes: f ? f.querySelectorAll('feMergeNode').length : 0,
-      filterCount: svg ? svg.querySelectorAll('filter').length : 0,
+      filterCount: defIds.length,
+      defIds,
+      usedIds: [...usedIds].sort(),
+      dangling: [...usedIds].filter(u => !defIds.includes(u)),
     };
   });
   out.snapshots.shadow = shadow;
   rec('shadow-engine', shadow.engine === 'svg-dual-light', shadow);
   rec('shadow-gamma-ramp', shadow.ramp === 'gamma-45' && shadow.gammaNodes === 2, shadow);
   rec('shadow-key-dx', !!shadow.dx && parseFloat(shadow.dx) > 0, shadow);
-  rec('shadow-25-steps', shadow.filterCount === 25, shadow.filterCount);
+  // 第 57 轮口径：档位自 AOSP_TOKENS 派生（25→10），不再要求固定 25 个 defs；
+  // 硬要求改为「每个实际 url(#md-elev-N) 引用都有对应 filter，且无重复档」。
+  rec('shadow-steps-cover',
+    shadow.dangling.length === 0 && shadow.usedIds.length > 0 &&
+    new Set(shadow.defIds).size === shadow.defIds.length,
+    { filterCount: shadow.filterCount, usedIds: shadow.usedIds, dangling: shadow.dangling });
   rec('shadow-merge-3', shadow.mergeNodes === 3, shadow);
 
   // 连续高程：静止 SVG url，hover 切 drop-shadow 链，@property 可插值

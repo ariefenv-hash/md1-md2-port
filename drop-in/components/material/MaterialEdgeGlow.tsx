@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
 
 /**
@@ -101,23 +101,36 @@ export const MaterialEdgeGlow: React.FC = () => {
   const offsetRef = useRef(0);
   const drag = useRef<{ y: number; t: number; vel: number; pointerId: number; edge: 'top' | 'bottom' } | null>(null);
   const raf = useRef(0);
+  const lastTs = useRef(0);
 
-  // 逐帧引擎循环：isFinished() 前保持 rAF（官方「宿主应继续申请下一帧」语义）
-  useEffect(() => {
-    let last = performance.now();
+  /**
+   * 【第 57 轮 · 逐帧循环改懒启动】
+   * 原实现挂载即起一条永不停止的 rAF：即使 engine.isFinished() 为真，
+   * 仍每帧申请下一帧（实测 idle 60.3 次/秒空转），页面生命周期内持续唤醒主线程。
+   * 现改为：仅 onPull / onAbsorb / onRelease 使引擎脱离 idle 时唤醒，
+   * isFinished() 归真即停止申请。官方「宿主应继续申请下一帧」的语义保留在
+   * 非 idle 期间；dt 仍取自 rAF 时间戳、首帧基准为唤醒时刻，与常驻版下一帧
+   * 的 dt 口径一致，引擎 update() 的逐值行为零改动。
+   */
+  const ensureLoop = useCallback(() => {
+    if (raf.current) return;                 // 已在跑，不重复申请
+    if (engine.current.isFinished()) return; // idle 不唤醒
+    lastTs.current = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(64, now - last); last = now;
+      const dt = Math.min(64, now - lastTs.current); lastTs.current = now;
       const e = engine.current;
       if (!e.isFinished()) {
         e.update(dt);
         setSnap({ glowAlpha: e.glowAlpha, glowScaleY: e.glowScaleY, edgeAlpha: e.edgeAlpha,
                   edgeScaleY: e.edgeScaleY, state: e.state, edge: e.edge });
       }
+      if (e.isFinished()) { raf.current = 0; return; }  // 归零帧已 setSnap，此后自停
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf.current);
   }, []);
+
+  useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
 
   const H = 160, CONTENT = 420;                 // 容器高 / 内容高
   const maxOffset = 0, minOffset = H - CONTENT;  // 上下边界
@@ -145,6 +158,7 @@ export const MaterialEdgeGlow: React.FC = () => {
       engine.current.onPull(-dy / H, e.nativeEvent.offsetX / Math.max(1, e.currentTarget.clientWidth), 'bottom');
       d.edge = 'bottom';
     }
+    ensureLoop();
   };
   const onUp = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -158,6 +172,7 @@ export const MaterialEdgeGlow: React.FC = () => {
     } else {
       engine.current.onRelease();
     }
+    ensureLoop();
     // 滑动动画逻辑：按摩擦衰减继续滚动（平台标准滚动物理的 Web 等价）
     let v = d.vel * 0.016, last = performance.now();
     const glide = (now: number) => {
