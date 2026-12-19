@@ -310,3 +310,14 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
   `colorOnSurface` 字的覆盖态；默认仍是真源 `snackbarBackground`，
   组件新增可选 `dimBackground` 与 `data-snackbar-dim` 供核查。
 - 依据见本轮调研报告与 `docs/AUDIT-R53.md`；两代令牌、涟漪几何、边距口径均不变。
+
+## 第 55 轮 · 下拉刷新圈、开关拖拽与触边光晕（2026-12-19）
+
+- **A2/A3**：移植 `SwipeRefreshLayout` + `CircularProgressDrawable` 加载圈，`moveSpinner()` 公式逐值照抄；
+  「可抓住」是真源，「连续下拉提速」按考证结论定性为应用层设计（规范是过阈值减速），
+  默认关、做去重、展示页仅一项开关。完整样式分析与口径见 `docs/AUDIT-R55.md`。
+- **A1**：`MaterialSwitch` 补拇指拖拽，按 AOSP 8.1 `Switch.java` 的 `TOUCH_MODE_DRAGGING`、
+  `getThumbScrollRange()`、`stopDrag()` 速度判据与 `cancelSuperTouch` 语义落地。
+- **A6**：新增 `MaterialEdgeGlow`，按 AOSP 8.1 `EdgeEffect.java` 常量与状态机做 glow；
+  drag / fling 双态、摩擦衰减滑动逻辑，纯色 + blur 光晕无装饰渐变。
+- 新增两块转发壳与聚合导出；两代令牌、涟漪几何、折角演示、二创归档均未改动。

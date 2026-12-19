@@ -29,4 +29,6 @@ export * from './components/material/MaterialPickersAndListsExtended';
 export * from './components/material/MaterialSelectionControls';
 export * from './components/material/MaterialSliderAndProgress';
 export * from './components/material/MaterialTextField';
+export * from './components/material/MaterialSwipeRefresh';
+export * from './components/material/MaterialEdgeGlow';
 export * from './components/material/Ripple';

@@ -1,0 +1,170 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
+
+/**
+ * Swipe to Refresh —— 按 v4/android/support/v4/widget/SwipeRefreshLayout.java
+ * 与 CircularProgressDrawable 原文移植（androidx.swiperefreshlayout 同源）。
+ *
+ * 逐值常量（真源 private static final / 官方 API）：
+ *   CIRCLE_DIAMETER=40dp, DRAG_RATE=.5f, MAX_PROGRESS_ANGLE=.8f,
+ *   STARTING_PROGRESS_ALPHA=.3f*MAX_ALPHA(255), DECELERATE_INTERPOLATION_FACTOR=2f,
+ *   DEFAULT_CIRCLE_TARGET=64dp, CIRCLE_BG_LIGHT=0xFFFAFAFA,
+ *   SCALE_DOWN_DURATION=150, ALPHA_ANIMATION_DURATION=300,
+ *   ANIMATE_TO_TRIGGER_DURATION=200, ANIMATE_TO_START_DURATION=200.
+ * moveSpinner 公式逐行照抄；ACTION_UP 过 mTotalDragDistance 才 setRefreshing(true,true)。
+ *
+ * 口径（调研结论）：「可抓住」是真源；「多次下滑加快转动速率」不是 MD2 规范
+ * （规范写的是过阈值 rotation slows down），只是重复触发 onRefresh 的叠加观感。
+ * 故本组件按 Gmail 口径去重（刷新中禁止第二次下拉），连续提速仅为
+ * 展示页显式开关 `accelerateOnRepeat` 提供的应用层设计，默认关闭。
+ */
+export const SWIPE_REFRESH_TOKENS = {
+  CIRCLE_DIAMETER: 40,
+  DRAG_RATE: 0.5,
+  MAX_PROGRESS_ANGLE: 0.8,
+  STARTING_PROGRESS_ALPHA: 0.3,
+  DECELERATE_INTERPOLATION_FACTOR: 2,
+  DEFAULT_CIRCLE_TARGET: 64,
+  CIRCLE_BG_LIGHT: '#FAFAFA',
+  SCALE_DOWN_DURATION: 150,
+  ALPHA_ANIMATION_DURATION: 300,
+  ANIMATE_TO_TRIGGER_DURATION: 200,
+  ANIMATE_TO_START_DURATION: 200,
+} as const;
+
+/** SwipeRefreshLayout.moveSpinner() 的纯函数等价（不含 View 动画时序）。 */
+export function swipeRefreshMoveSpinner(overscrollTop: number,
+  totalDragDistance = SWIPE_REFRESH_TOKENS.DEFAULT_CIRCLE_TARGET,
+  slingshotDist = SWIPE_REFRESH_TOKENS.DEFAULT_CIRCLE_TARGET,
+  originalOffsetTop = 0) {
+  const originalDragPercent = overscrollTop / totalDragDistance;
+  const dragPercent = Math.min(1, Math.abs(originalDragPercent));
+  const adjustedPercent = Math.max(dragPercent - 0.4, 0) * 5 / 3;
+  const extraOS = Math.abs(overscrollTop) - totalDragDistance;
+  const tensionSlingshotPercent = Math.max(0, Math.min(extraOS, slingshotDist * 2) / slingshotDist);
+  const tensionPercent = ((tensionSlingshotPercent / 4) - Math.pow(tensionSlingshotPercent / 4, 2)) * 2;
+  const extraMove = slingshotDist * tensionPercent * 2;
+  const targetY = originalOffsetTop + (slingshotDist * dragPercent + extraMove);
+  const strokeStart = adjustedPercent * 0.8;
+  const trimEnd = Math.min(SWIPE_REFRESH_TOKENS.MAX_PROGRESS_ANGLE, strokeStart);
+  const arrowScale = Math.min(1, adjustedPercent);
+  const rotation = (-0.25 + 0.4 * adjustedPercent + tensionPercent * 2) * 0.5;
+  const alpha = overscrollTop < totalDragDistance
+    ? SWIPE_REFRESH_TOKENS.STARTING_PROGRESS_ALPHA
+    : 1;
+  return { dragPercent, adjustedPercent, tensionPercent, targetY, trimEnd, arrowScale, rotation, alpha };
+}
+
+export const MaterialSwipeRefresh: React.FC<{
+  /** 应用层显式设计：连续下拉略微提高 spinner 自转速率；非 MD2 规范，默认关。 */
+  accelerateOnRepeat?: boolean;
+}> = ({ accelerateOnRepeat = false }) => {
+  const { tokens, generation } = useMaterialTheme();
+  const accent = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
+  const [state, setState] = useState<'idle' | 'pull' | 'refreshing'>('idle');
+  const [frame, setFrame] = useState(() => swipeRefreshMoveSpinner(0));
+  const [spin, setSpin] = useState(0);
+  const pullCount = useRef(0);
+  const drag = useRef<{ y: number; pointerId: number } | null>(null);
+  const timer = useRef<number | null>(null);
+
+  // 刷新态自转（CircularProgressDrawable.start() 的 Web 等价）
+  useEffect(() => {
+    if (state !== 'refreshing') return;
+    let raf = 0, last = performance.now();
+    const rate = accelerateOnRepeat ? 1 + 0.25 * Math.max(0, pullCount.current - 1) : 1;
+    const loop = (now: number) => {
+      const dt = now - last; last = now;
+      setSpin(v => (v + dt * 0.18 * rate) % 360);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    timer.current = window.setTimeout(() => {
+      setState('idle'); setFrame(swipeRefreshMoveSpinner(0)); setSpin(0);
+    }, 1800);
+    return () => { cancelAnimationFrame(raf); if (timer.current) clearTimeout(timer.current); };
+  }, [state, accelerateOnRepeat]);
+
+  const onDown = (e: React.PointerEvent) => {
+    if (state === 'refreshing') return;   // Gmail 去重：刷新中禁止第二手势
+    drag.current = { y: e.clientY, pointerId: e.pointerId };
+    pullCount.current += 1;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+  };
+  const onMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const overscrollTop = (e.clientY - d.y) * SWIPE_REFRESH_TOKENS.DRAG_RATE;
+    if (overscrollTop <= 0) return;
+    setState('pull');
+    setFrame(swipeRefreshMoveSpinner(overscrollTop));
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    const overscrollTop = (e.clientY - d.y) * SWIPE_REFRESH_TOKENS.DRAG_RATE;
+    drag.current = null;
+    try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+    if (overscrollTop > SWIPE_REFRESH_TOKENS.DEFAULT_CIRCLE_TARGET) {
+      // setRefreshing(true, true)：归位到 mSpinnerOffsetEnd 后自转
+      setFrame(swipeRefreshMoveSpinner(SWIPE_REFRESH_TOKENS.DEFAULT_CIRCLE_TARGET));
+      setState('refreshing');
+    } else {
+      setFrame(swipeRefreshMoveSpinner(0)); setState('idle');
+    }
+  };
+
+  const rot = state === 'refreshing' ? spin : frame.rotation * 360;
+  return (
+    <div
+      data-swipe-refresh="true"
+      data-swipe-state={state}
+      onPointerDown={onDown} onPointerMove={onMove}
+      onPointerUp={onUp} onPointerCancel={onUp}
+      className="relative overflow-hidden select-none"
+      style={{
+        height: 180, touchAction: 'none', cursor: 'grab',
+        border: `1px solid ${tokens.colors.dividerColor}`,
+        borderRadius: `${tokens.shape.cornerSmallDp}px`,
+        backgroundColor: tokens.colors.colorSurface,
+      }}
+    >
+      {/* 内容层：真源 mCircleView 从 mOriginalOffsetTop 位移到 targetY */}
+      <div style={{ position: 'absolute', inset: 0, transform: `translateY(${frame.targetY}px)` }}>
+        <div style={{
+          position: 'absolute', top: 12, left: 16,
+          fontSize: `${tokens.typography.body2.fontSizePx}px`,
+          color: tokens.colors.textColorSecondary,
+        }}>下拉查看刷新指示器</div>
+      </div>
+      {/* CircleImageView 40dp + CircularProgressDrawable */}
+      <div
+        data-swipe-circle="true"
+        style={{
+          position: 'absolute', top: 8, left: '50%', marginLeft: -20,
+          width: SWIPE_REFRESH_TOKENS.CIRCLE_DIAMETER,
+          height: SWIPE_REFRESH_TOKENS.CIRCLE_DIAMETER,
+          borderRadius: '50%', backgroundColor: SWIPE_REFRESH_TOKENS.CIRCLE_BG_LIGHT,
+          boxShadow: '0 1px 3px rgba(0,0,0,0.16)',
+          transform: `translateY(${frame.targetY}px)`,
+          opacity: frame.alpha,
+          transition: state === 'pull' ? 'none' : 'transform 200ms, opacity 300ms',
+        }}
+      >
+        <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"
+          style={{ display: 'block', transform: `rotate(${rot}deg)` }}>
+          <g transform="translate(20,20) rotate(-90)">
+            <circle r="14" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round"
+              strokeDasharray={`${frame.trimEnd * 2 * Math.PI * 14} ${2 * Math.PI * 14}`}
+              opacity={frame.alpha} />
+            {frame.arrowScale > 0 && (
+              <path d="M 12 -4 L 18 0 L 12 4 Z" fill={accent}
+                opacity={frame.alpha}
+                transform={`translate(${14 * Math.cos(frame.trimEnd * 2 * Math.PI)},${14 * Math.sin(frame.trimEnd * 2 * Math.PI)}) rotate(${frame.trimEnd * 360}) scale(${frame.arrowScale})`} />
+            )}
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+};

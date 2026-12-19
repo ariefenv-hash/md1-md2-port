@@ -54,6 +54,8 @@ import {
   MaterialRadioButton,
   MaterialSwitch,
 } from './material/MaterialSelectionControls';
+import { MaterialSwipeRefresh } from './material/MaterialSwipeRefresh';
+import { MaterialEdgeGlow } from './material/MaterialEdgeGlow';
 import {
   MaterialProgressIndicator,
   MaterialRatingBar,
@@ -181,6 +183,7 @@ export const ShowcaseSections: React.FC = () => {
   const [snackbarDim, setSnackbarDim] = useState(false);
   const [cutCorner, setCutCorner] = useState<'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft'>('topRight');
   const [cutSize, setCutSize] = useState(8);
+  const [repeatBoost, setRepeatBoost] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -1136,6 +1139,30 @@ export const ShowcaseSections: React.FC = () => {
                 >Cut {sz}dp</button>
               ))}
             </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/* 6d. 滑动反馈（第 55 轮） */}
+      <section>
+        <SectionHeading
+          id="scroll-feedback"
+          title="06d. 下拉刷新与触边光晕"
+          aospRef="SwipeRefreshLayout.java · CircularProgressDrawable · EdgeEffect.java (AOSP 8.1)"
+          boundaryNote="刷新中不再受理第二次下拉；连续提速是应用层设计，不是 MD2 规范。"
+        />
+        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
+          <div data-swipe-demo="true">
+            <div className="flex items-center justify-between mb-2">
+              <span style={{ fontSize: '13px', color: tokens.colors.textColorSecondary }}>下拉刷新</span>
+              <MaterialSwitch checked={repeatBoost} onChange={setRepeatBoost} label="连续下拉提速（应用层）" />
+            </div>
+            <MaterialSwipeRefresh accelerateOnRepeat={repeatBoost} />
+          </div>
+          <div data-edge-demo="true">
+            <div className="mb-2" style={{ fontSize: '13px', color: tokens.colors.textColorSecondary }}>拖动到边界 / 快速滑动</div>
+            <MaterialEdgeGlow />
           </div>
         </div>
       </section>

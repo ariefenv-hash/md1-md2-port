@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { getMaterialShadowStyle } from '../../aosp/shadowFilter';
 import { Check, X } from '../../icons';
 import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
@@ -191,6 +191,28 @@ export const MaterialSwitch: React.FC<{
   const isMd2 = generation === 'md2';
   const accent = generation === 'md1' ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
 
+  /* AOSP android-8.1.0_r1 core/java/android/widget/Switch.java onTouchEvent()：
+     hitThumb → TOUCH_MODE_DOWN → 超过 mTouchSlop 转 TOUCH_MODE_DRAGGING →
+     newPos = max(0, min(mThumbPosition + dx, getThumbScrollRange()))；
+     stopDrag 用 VelocityTracker：|xvel| > mMinFlingVelocity 则按速度方向定态，
+     否则 getTargetCheckedState() = mThumbPosition <= range/2；cancelSuperTouch 屏蔽 click。
+     ⚠ 方向口径：AOSP mThumbPosition 0=checked、range=unchecked；
+     本 Web 实现用 0=unchecked、1=checked（与 SwitchCompat.getThumbPosition 一致），
+     故 fling 判据取反、阈值判据取 > 0.5，其余公式逐值照抄。 */
+  const TOUCH_SLOP = 8;              // ViewConfiguration.getScaledTouchSlop 常用值
+  const MIN_FLING_VELOCITY = 120;    // ViewConfiguration.getScaledMinimumFlingVelocity 量级
+  const dragRef = useRef<{ mode: 'idle'|'down'|'dragging'; x:number; y:number;
+                           t:number; vel:number; pointerId:number } | null>(null);
+  const suppressClickRef = useRef(false);
+  const posRef = useRef<number>(0);
+  const [dragPos, setDragPos] = useState<number | null>(null);
+  const controlHLocal = isMd2 ? 48 : 36;
+  const controlWLocal = isMd2 ? 48 : 44;
+  const thumbDLocal = tokens.dimens.switchThumbDiameterDp;
+  const startXLocal = 4 - (36 - thumbDLocal) / 2;
+  const endXLocal = controlWLocal - 4 - thumbDLocal - 8;
+  const rangeLocal = endXLocal - startXLocal;
+
   const trackColor = disabled
     ? mode === 'light'
       ? 'rgba(0, 0, 0, 0.12)'
@@ -237,11 +259,58 @@ export const MaterialSwitch: React.FC<{
         data-web-native={isMd2 ? 'mdc-switch' : 'aosp-avd-switch'}
         disabled={disabled}
         onClick={(e) => {
+          if (suppressClickRef.current) { suppressClickRef.current = false; return; }
           triggerRipple(e);
           if (!disabled) onChange(!checked);
         }}
+        onPointerDown={(e) => {
+          if (disabled || e.button !== 0) return;
+          dragRef.current = { mode:'down', x:e.clientX, y:e.clientY, t:performance.now(), vel:0, pointerId:e.pointerId };
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
+        }}
+        onPointerMove={(e) => {
+          const d = dragRef.current;
+          if (!d || d.pointerId !== e.pointerId) return;
+          const now = performance.now(), dt = Math.max(1, now - d.t), dx = e.clientX - d.x;
+          d.vel = d.vel * 0.7 + (dx / dt) * 1000 * 0.3;
+          d.t = now;
+          if (d.mode === 'down') {
+            if (Math.abs(e.clientX - d.x) <= TOUCH_SLOP &&
+                Math.abs(e.clientY - d.y) <= TOUCH_SLOP) return;
+            d.mode = 'dragging';
+            d.x = e.clientX; d.y = e.clientY;    // 真源进入 dragging 时更新 mTouchX/Y
+            posRef.current = checked ? 1 : 0;
+            setDragPos(posRef.current);
+            return;
+          }
+          if (d.mode === 'dragging') {
+            const next = Math.max(0, Math.min(1, posRef.current + dx / rangeLocal));
+            posRef.current = next;
+            d.x = e.clientX;
+            setDragPos(next);
+          }
+        }}
+        onPointerUp={(e) => {
+          const d = dragRef.current;
+          if (!d || d.pointerId !== e.pointerId) return;
+          if (d.mode === 'dragging') {
+            const pos = posRef.current;
+            // stopDrag：速度优先，其次看是否过半（真源 getTargetCheckedState）
+            const next = Math.abs(d.vel) > MIN_FLING_VELOCITY
+              ? d.vel > 0
+              : pos > 0.5;
+            suppressClickRef.current = true;   // cancelSuperTouch 等价：屏蔽合成 click
+            setDragPos(null);
+            dragRef.current = null;
+            if (next !== checked) onChange(next);
+          } else {
+            dragRef.current = null;
+          }
+          try { e.currentTarget.releasePointerCapture(e.pointerId); } catch {}
+        }}
+        onPointerCancel={() => { dragRef.current = null; setDragPos(null); }}
         className="relative inline-flex items-center cursor-pointer disabled:cursor-not-allowed shrink-0"
-        style={{ width: controlW, height: controlH }}
+        style={{ width: controlW, height: controlH, touchAction: 'none' }}
       >
         {isMd2 ? (
           // MDC：固定胶囊轨道，无 path 形变；颜色 = 主题的 38% 状态层
@@ -317,13 +386,15 @@ export const MaterialSwitch: React.FC<{
         <span
           data-thumb-halo="true"
           data-thumb-travel={checked ? 'end' : 'start'}
-          className="relative z-10 flex items-center justify-center rounded-full overflow-hidden transition-transform duration-150"
+          data-thumb-drag={dragPos !== null ? 'true' : 'false'}
+          className="relative z-10 flex items-center justify-center rounded-full overflow-hidden"
           style={{
             width: 36,
             height: 36,
-            transform: checked
-              ? `translateX(${controlW - 4 - tokens.dimens.switchThumbDiameterDp - 8}px)`
-              : `translateX(${4 - (36 - tokens.dimens.switchThumbDiameterDp) / 2}px)`,
+            transition: dragPos !== null ? 'none' : 'transform 150ms, background-color 150ms',
+            transform: `translateX(${dragPos !== null
+              ? startXLocal + dragPos * rangeLocal
+              : checked ? endXLocal : startXLocal}px)`,
           }}
         >
           <RippleLayer ripples={ripples} color={checked ? accent : tokens.colors.colorControlNormal} opacity={0.22} />
