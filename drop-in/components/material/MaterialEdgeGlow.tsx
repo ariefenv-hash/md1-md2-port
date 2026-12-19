@@ -170,7 +170,7 @@ export const MaterialEdgeGlow: React.FC = () => {
     if (Math.abs(v) > 0.1) requestAnimationFrame(glide);
   };
 
-  const glowH = Math.max(1, snap.glowScaleY * EDGE_EFFECT_TOKENS.MAX_GLOW_HEIGHT * 8);
+  const glowH = Math.max(1, snap.glowScaleY * EDGE_EFFECT_TOKENS.MAX_GLOW_HEIGHT * 12);
   return (
     <div
       data-edge-glow="true"
@@ -204,8 +204,8 @@ export const MaterialEdgeGlow: React.FC = () => {
             [snap.edge === 'top' ? 'top' : 'bottom']: 0,
             height: glowH,
             backgroundColor: glowColor,
-            opacity: snap.glowAlpha * 0.55,
-            filter: 'blur(7px)',
+            opacity: snap.glowAlpha * 0.8,
+            filter: 'blur(6px)',
             transform: `scaleY(${Math.max(0.2, snap.glowScaleY)})`,
             pointerEvents: 'none',
           }}
