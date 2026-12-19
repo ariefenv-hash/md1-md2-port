@@ -314,8 +314,13 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 ## 第 55 轮 · 下拉刷新圈、开关拖拽与触边光晕（2026-12-19）
 
 - **A2/A3**：移植 `SwipeRefreshLayout` + `CircularProgressDrawable` 加载圈，`moveSpinner()` 公式逐值照抄；
-  「可抓住」是真源，「连续下拉提速」按考证结论定性为应用层设计（规范是过阈值减速），
-  默认关、做去重、展示页仅一项开关。完整样式分析与口径见 `docs/AUDIT-R55.md`。
+  二者属 framework / support library **原生系统能力**，非应用自主设计。「可抓住」是真源；
+  「多次下滑转得更快」是组件未去重的原生叠加行为（第 58 轮更正：此前误标为应用层设计），
+  与 MD2 规范（过阈值减速）不是一回事；默认关、做去重、展示页仅一项观察开关。
+  官方英文真名：浏览器侧 **Pull-to-refresh effect / Overscroll Glow**
+  （Chromium `OverscrollControllerAndroid`、`OverscrollRefresh`、`OverscrollGlow`），
+  应用侧 **Swipe to Refresh**，系统侧 `android.widget.EdgeEffect`；
+  API 31 起为 stretch and bounce。完整样式分析与口径见 `docs/AUDIT-R55.md`。
 - **A1**：`MaterialSwitch` 补拇指拖拽，按 AOSP 8.1 `Switch.java` 的 `TOUCH_MODE_DRAGGING`、
   `getThumbScrollRange()`、`stopDrag()` 速度判据与 `cancelSuperTouch` 语义落地。
 - **A6**：新增 `MaterialEdgeGlow`，按 AOSP 8.1 `EdgeEffect.java` 常量与状态机做 glow；

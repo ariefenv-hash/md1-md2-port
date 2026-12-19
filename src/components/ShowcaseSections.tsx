@@ -1150,13 +1150,13 @@ export const ShowcaseSections: React.FC = () => {
           id="scroll-feedback"
           title="06d. 下拉刷新与触边光晕"
           aospRef="SwipeRefreshLayout.java · CircularProgressDrawable · EdgeEffect.java (AOSP 8.1)"
-          boundaryNote="刷新中不再受理第二次下拉；连续提速是应用层设计，不是 MD2 规范。"
+          boundaryNote="下拉刷新与触边光晕均为 AOSP framework / support library 原生系统能力；重复下拉叠加是 SwipeRefreshLayout 未去重的原生行为，非 MD2 规范。"
         />
         <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           <div data-swipe-demo="true">
             <div className="flex items-center justify-between mb-2">
               <span style={{ fontSize: '13px', color: tokens.colors.textColorSecondary }}>下拉刷新</span>
-              <MaterialSwitch checked={repeatBoost} onChange={setRepeatBoost} label="连续下拉提速（应用层）" />
+              <MaterialSwitch checked={repeatBoost} onChange={setRepeatBoost} label="复现系统叠加（未去重）" />
             </div>
             <MaterialSwipeRefresh accelerateOnRepeat={repeatBoost} />
           </div>

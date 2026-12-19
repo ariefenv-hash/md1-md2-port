@@ -13,10 +13,17 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  *   ANIMATE_TO_TRIGGER_DURATION=200, ANIMATE_TO_START_DURATION=200.
  * moveSpinner 公式逐行照抄；ACTION_UP 过 mTotalDragDistance 才 setRefreshing(true,true)。
  *
- * 口径（调研结论）：「可抓住」是真源；「多次下滑加快转动速率」不是 MD2 规范
- * （规范写的是过阈值 rotation slows down），只是重复触发 onRefresh 的叠加观感。
- * 故本组件按 Gmail 口径去重（刷新中禁止第二次下拉），连续提速仅为
- * 展示页显式开关 `accelerateOnRepeat` 提供的应用层设计，默认关闭。
+ * 口径（第 58 轮更正）：下拉刷新本身是 **support library / androidx 提供的
+ * 原生系统能力**（SwipeRefreshLayout + CircularProgressDrawable），不是应用
+ * 自主设计；「可抓住」是这套系统组件的真源行为。
+ * 官方英文真名：应用侧 **Swipe to Refresh**；浏览器侧 **Pull-to-Refresh /
+ * Pull-to-refresh effect**（Chrome for Android m41，`OverscrollRefresh` /
+ * `OverscrollControllerAndroid`），触边效果 **Overscroll Glow**（`ui::EdgeEffect`）。
+ * 「多次下滑看起来转得更快」同样不是应用设计，而是 `OnRefreshListener` 每次
+ * 手势完成都回调、组件不内置去重导致的**原生叠加行为**；它与 MD2 规范
+ * （过阈值 rotation slows down）不是一回事，也不冒充真源。
+ * 本组件真源态按 Gmail 口径去重（刷新中禁止第二次下拉）；展示页另设
+ * `accelerateOnRepeat` 观察开关，用于复现系统未去重时的叠加观感，默认关闭。
  */
 export const SWIPE_REFRESH_TOKENS = {
   CIRCLE_DIAMETER: 40,
@@ -56,7 +63,9 @@ export function swipeRefreshMoveSpinner(overscrollTop: number,
 }
 
 export const MaterialSwipeRefresh: React.FC<{
-  /** 应用层显式设计：连续下拉略微提高 spinner 自转速率；非 MD2 规范，默认关。 */
+  /** 观察开关：复现 SwipeRefreshLayout 未去重时的原生叠加观感。
+   *  自转速率 `1 + .25 × (pullCount-1)` 是 Web 侧对该观感的近似表达，
+   *  非 AOSP 逐值常量；不改动 moveSpinner 公式、不重复提交刷新。默认关。 */
   accelerateOnRepeat?: boolean;
 }> = ({ accelerateOnRepeat = false }) => {
   const { tokens, generation } = useMaterialTheme();

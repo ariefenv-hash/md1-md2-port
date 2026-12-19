@@ -8,6 +8,9 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  * ⚠ 版本边界：MD1/MD2（Android 11 及以下）overscroll 是 **glow**；
  *   Android 12（API 31）起才改为 stretch + bounce（TYPE_STRETCH）。
  *   本组件只做 glow，不拿 A17 的 stretch 顶替。
+ * 官方英文真名：**Overscroll Glow** / `android.widget.EdgeEffect`
+ *   （文档 "Animate a scroll gesture"）；Chromium 侧 `ui::EdgeEffect` +
+ *   `OverscrollGlow` / `OverscrollControllerAndroid`。
  *
  * 逐值常量：RECEDE_TIME=1000, PULL_TIME=167, PULL_DECAY_TIME=1000,
  *   MAX_ALPHA=1.f, HELD_EDGE_SCALE_Y=.5f, MAX_GLOW_HEIGHT=4.f,

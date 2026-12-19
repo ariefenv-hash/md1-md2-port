@@ -4,6 +4,26 @@
 > AOSP `android-8.1.0_r1` `Switch.java` 与 `EdgeEffect.java` 原文常量。
 > 官方 Web 文档只作旁证，不用于定 MD1/MD2 基准。
 
+> **第 58 轮口径更正**：本轮曾把「连续下拉提速」写成"应用层设计"，与本文件 §二
+> "重复触发的副作用"判定自相矛盾。下拉刷新与触边光晕都是 **framework / support
+> library 的原生系统能力**（`android.widget.EdgeEffect`、`SwipeRefreshLayout` +
+> `CircularProgressDrawable`），App 只调用系统控件；重复下拉叠加是系统组件
+> 不内置去重导致的原生行为，不是任何应用自主设计。§二落地口径与展示页文案
+> 已按此更正，代码与全部真源常量零改动。
+>
+> **对应官方英文真名（本轮检索补齐）**：
+> - 浏览器侧 **Pull-to-Refresh / Pull-to-refresh effect**（Chrome for Android m41 起；
+>   flag `disable-pull-to-refresh-effect`、switch `kDisablePullToRefreshEffect`）与
+>   **Overscroll Glow**（Chromium `OverscrollControllerAndroid` / `OverscrollGlow` /
+>   `OverscrollRefresh` / `OverscrollRefreshHandler`，底层 `ui::EdgeEffect`）；
+>   官方文档 "Overscroll & Pull-to-refresh in Chrome for Android"。
+> - 应用侧 **Swipe to Refresh**（`androidx.swiperefreshlayout.widget.SwipeRefreshLayout`
+>   + `CircularProgressDrawable`，蓝色旋转箭头即其 `arrow`）；
+>   系统侧 **Animate a scroll gesture**（`android.widget.EdgeEffect`，API 14 起）。
+> - 版本界限官方措辞：Android 12（API 31）起 "stretch and bounce"（拉伸并弹回），
+>   Android 11 及以下 "glow"（发光）。CSS `overscroll-behavior-y: contain` 可只关
+>   浏览器原生 pull-to-refresh 而保留 overscroll glow，是"两者皆系统能力"的直接旁证。
+
 ## 一、A2 · 下拉加载圈样式分析（移植映射表）
 
 ### 真源常量（`SWIPE_REFRESH_TOKENS`）
@@ -54,7 +74,7 @@ Web 侧映射为 pointer 事件 + SVG 弧 `strokeDasharray` + `rotate(rotation*3
 
 ## 二、A3 · 连续提速口径定稿
 
-**判定：不是 MD2 规范，是重复触发的副作用。**
+**判定：不是 MD2 规范，也不是应用自主设计；是原生系统能力未去重的叠加行为。**
 
 - MD2「Swipe to refresh」规范的阈值线索是「spinner 达到 100% 不透明度」
   「**rotation of the circular spinner slows down**」「平移速率变慢」，即**减速**；
@@ -67,10 +87,11 @@ Web 侧映射为 pointer 事件 + SVG 弧 `strokeDasharray` + `rotate(rotation*3
 **本仓落地口径**：
 
 1. 真源态：跟手拖拽、过阈值减速线索、过阈值才提交、**刷新中禁止第二手势**（去重）；
-2. 展示页提供一项开关「连续下拉提速（应用层）」，默认关；
-   开启后仅提高 `refreshing` 态自转速率（`1 + .25 × (pullCount-1)`），
-   **不改变拖拽公式、不重复提交刷新**；
-3. 文案明确标注「应用层设计，不是 MD2 规范」，不冒充真源。
+2. 展示页提供一项观察开关「复现系统叠加（未去重）」，默认关；
+   开启后仅提高 `refreshing` 态自转速率（`1 + .25 × (pullCount-1)`，Web 侧对
+   叠加观感的近似表达，非 AOSP 逐值常量），**不改变拖拽公式、不重复提交刷新**；
+3. 文案明确标注「framework / support library 原生系统能力」与「非 MD2 规范」，
+   既不当作应用自主设计，也不冒充逐值真源。
 
 ## 三、A1 · 开关拇指可拖拽
 
