@@ -119,6 +119,24 @@ if (fs.existsSync(sysTable)) {
 }
 facts.systemOverscrollComponents = true;
 
+// ⑥b 第 62 轮：EdgeEffect 常量与淡化不得回退到 android-4.4.4_r2（Holo）
+const edgeComp = path.join(DI, 'components', 'material', 'MaterialEdgeGlow.tsx');
+if (fs.existsSync(edgeComp)) {
+  const s = fs.readFileSync(edgeComp, 'utf8');
+  ok(/RECEDE_TIME: 600/.test(s) && /MAX_ALPHA: 0\.15/.test(s) &&
+     /PULL_DECAY_TIME: 2000/.test(s) && /GLOW_ALPHA_START: 0\.09/.test(s),
+     'EdgeEffect 常量未取 android-8.1.0_r1 / android-11.0.0_r1 真值');
+  ok(!/RECEDE_TIME: 1000|MAX_ALPHA: 1,|PULL_DECAY_TIME: 1000/.test(s),
+     'EdgeEffect 常量回退到 android-4.4.4_r2 Holo 旧值');
+  ok(/DecelerateInterpolator|decelerate\(/.test(s) &&
+     /glowAlphaStart \+ \(this\.glowAlphaFinish - this\.glowAlphaStart\) \* interp/.test(s),
+     '淡化未采用真源 update() 的 start→finish 线性插值');
+  ok(!/Math\.pow\(k, 0\.(16|3|2)\)/.test(s), '淡化仍为复合指数衰减');
+  ok(!/data-edge-layer/.test(s), 'AOSP 8.1/11 无独立 edgeLayer 描边，组件不应回灌 4.4 Holo 的双 drawable');
+  ok(/Math\.floor\(clampedV \/ 100\)/.test(s), 'onAbsorb 未采用真源整型除法 velocity/100');
+}
+facts.edgeEffectFade = true;
+
 // ⑦ 系统进度指示器真源表（第 60 轮）：同样防止把系统组件写成应用自研
 const progTable = path.join(DI, 'aosp', 'systemProgressComponents.ts');
 ok(fs.existsSync(progTable), '缺系统进度指示器真源表 aosp/systemProgressComponents.ts');

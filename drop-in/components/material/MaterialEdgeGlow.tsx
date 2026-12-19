@@ -25,12 +25,30 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  *   （文档 "Animate a scroll gesture"）；Chromium 侧 `ui::EdgeEffect` +
  *   `OverscrollGlow` / `OverscrollControllerAndroid`。
  *
- * 逐值常量（android-8.1.0_r1 原文）：
- *   RECEDE_TIME=1000, PULL_TIME=167, PULL_DECAY_TIME=1000,
- *   MAX_ALPHA=1.f, HELD_EDGE_SCALE_Y=.5f, MAX_GLOW_HEIGHT=4.f,
- *   PULL_GLOW_BEGIN=1.f, PULL_EDGE_BEGIN=.6f,
- *   MIN_VELOCITY=100, EPSILON=.001f, MIN_WIDTH=300.
+ * 逐值常量（android-8.1.0_r1 / android-11.0.0_r1 原文，两版逐项一致）：
+ *   RECEDE_TIME=600, PULL_TIME=167, PULL_DECAY_TIME=2000,
+ *   MAX_ALPHA=.15f, GLOW_ALPHA_START=.09f, MAX_GLOW_SCALE=2.f,
+ *   PULL_GLOW_BEGIN=0.f, MIN_VELOCITY=100, MAX_VELOCITY=10000,
+ *   VELOCITY_GLOW_FACTOR=6, PULL_DISTANCE_ALPHA_GLOW_FACTOR=.8f,
+ *   EPSILON=.001f, RADIUS_FACTOR=.6f, ANGLE=π/6,
+ *   mInterpolator = new DecelerateInterpolator()（1-(1-t)²）。
  * 状态：STATE_IDLE / PULL / ABSORB / RECEDE / PULL_DECAY。
+ *
+ * 【第 62 轮 · 常量与淡化口径更正】此前头注释把本组件常量称作
+ * 「android-8.1.0_r1 的 glow 版」，实际那组
+ * （RECEDE_TIME=1000 / PULL_DECAY_TIME=1000 / MAX_ALPHA=1.f /
+ *   HELD_EDGE_SCALE_Y=.5f / MAX_GLOW_HEIGHT=4.f / PULL_GLOW_BEGIN=1.f /
+ *   PULL_EDGE_BEGIN=.6f / VELOCITY_GLOW_FACTOR=12 / PULL_DISTANCE...=1.1f）
+ * 逐项命中 **android-4.4.4_r2 EdgeEffect.java**（Holo，用
+ * R.drawable.overscroll_glow / overscroll_edge 两个九宫格 drawable），
+ * 不是 8.1/11。本轮把常量换成 8.1/11 真值，并把 update() 从复合指数衰减
+ * （Math.pow(k, .16/.3/.2)）改为真源 update() 的
+ * `t=(time-mStartTime)/mDuration` → DecelerateInterpolator →
+ * `mGlowAlphaStart + (mGlowAlphaFinish - mGlowAlphaStart) * interp`
+ * 的 start→finish 线性淡出，状态转移 ABSORB→RECEDE、PULL→PULL_DECAY→
+ * RECEDE→IDLE 按 PULL_TIME/PULL_DECAY_TIME/RECEDE_TIME 时序。
+ * `edgeAlpha / edgeScaleY` 仅保留字段兼容旧接口，恒为 0：AOSP 8.1/11
+ * 的 draw() 只有一次 drawCircle，没有独立 edge 层描边（4.4 Holo 才有）。
  *
  * 【第 61 轮 · 视觉归位】此前用「矩形 blur 条」表达光晕属自绘近似，
  * 与真源形态不符。android-8.1.0_r1 EdgeEffect.java（15192 B）draw() 原文：
@@ -48,10 +66,12 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  * Xfermode SRC_ATOP。本轮按上述公式用 SVG ellipse + clipPath 等价表达。
  */
 export const EDGE_EFFECT_TOKENS = {
-  RECEDE_TIME: 1000, PULL_TIME: 167, PULL_DECAY_TIME: 1000,
-  MAX_ALPHA: 1, HELD_EDGE_SCALE_Y: 0.5, MAX_GLOW_HEIGHT: 4,
-  PULL_GLOW_BEGIN: 1, PULL_EDGE_BEGIN: 0.6,
-  MIN_VELOCITY: 100, EPSILON: 0.001, MIN_WIDTH: 300,
+  RECEDE_TIME: 600, PULL_TIME: 167, PULL_DECAY_TIME: 2000,
+  MAX_ALPHA: 0.15, GLOW_ALPHA_START: 0.09, MAX_GLOW_SCALE: 2,
+  PULL_GLOW_BEGIN: 0,
+  MIN_VELOCITY: 100, MAX_VELOCITY: 10000,
+  VELOCITY_GLOW_FACTOR: 6, PULL_DISTANCE_ALPHA_GLOW_FACTOR: 0.8,
+  EPSILON: 0.001,
 } as const;
 
 /** android-8.1.0_r1 EdgeEffect.setSize() 的几何常量（逐值真源）。 */
@@ -64,81 +84,177 @@ export const EDGE_EFFECT_GEOMETRY = {
 
 export type EdgeState = 'idle' | 'pull' | 'absorb' | 'recede' | 'pull_decay';
 
-/** EdgeEffect 的纯逻辑引擎：onPull / onAbsorb / onRelease / update / isFinished。 */
+/** AOSP 8.1/11 EdgeEffect 的纯逻辑引擎：DecelerateInterpolator 线性 start -> finish 淡化。 */
 export class EdgeGlowEngine {
   state: EdgeState = 'idle';
   pullDistance = 0;
   displacement = 0.5;
-  glowAlpha = 0; glowScaleY = 0;
-  edgeAlpha = 0; edgeScaleY = 0;
+  targetDisplacement = 0.5;
+  glowAlpha = 0;
+  glowScaleY = 0;
+  edgeAlpha = 0; // 保留字段兼容旧接口，AOSP 8.1/11 无独立 edgeLayer，始终为 0
+  edgeScaleY = 0;
   edge: 'top' | 'bottom' = 'top';
-  private age = 0; private velocity = 0;
+
+  private glowAlphaStart = 0;
+  private glowAlphaFinish = 0;
+  private glowScaleYStart = 0;
+  private glowScaleYFinish = 0;
+  private elapsed = 0;
+  private duration = 0;
+  private boundsHeight = 160;
+
+  private decelerate(t: number): number {
+    return 1 - (1 - t) * (1 - t);
+  }
+
+  setBoundsHeight(height: number) {
+    this.boundsHeight = Math.max(1, height);
+  }
 
   onPull(delta: number, displacement = 0.5, edge: 'top' | 'bottom' = 'top') {
     this.edge = edge;
+    this.targetDisplacement = Math.max(0, Math.min(1, displacement));
+    if (this.state === 'pull_decay' && this.elapsed < this.duration) {
+      return;
+    }
+    if (this.state !== 'pull') {
+      this.glowScaleY = Math.max(EDGE_EFFECT_TOKENS.PULL_GLOW_BEGIN, this.glowScaleY);
+    }
     this.state = 'pull';
-    this.age = 0;
-    this.pullDistance = Math.max(0, this.pullDistance + delta);
-    this.displacement = Math.max(0, Math.min(1, displacement));
-    const p = Math.min(1, this.pullDistance);
-    // AOSP：glow 在 PULL_GLOW_BEGIN 之后起，edge 在 PULL_EDGE_BEGIN 之后起
-    this.glowAlpha = Math.min(EDGE_EFFECT_TOKENS.MAX_ALPHA,
-      Math.max(0, (p - 0) / EDGE_EFFECT_TOKENS.PULL_GLOW_BEGIN));
-    this.edgeAlpha = Math.min(EDGE_EFFECT_TOKENS.MAX_ALPHA,
-      Math.max(0, (p - 0) / EDGE_EFFECT_TOKENS.PULL_EDGE_BEGIN));
-    this.glowScaleY = Math.min(1, p * 2);
-    this.edgeScaleY = Math.min(1, p) * EDGE_EFFECT_TOKENS.HELD_EDGE_SCALE_Y + 0.5;
+    this.elapsed = 0;
+    this.duration = EDGE_EFFECT_TOKENS.PULL_TIME;
+    this.pullDistance += delta;
+
+    const absdd = Math.abs(delta);
+    this.glowAlpha = this.glowAlphaStart = Math.min(
+      EDGE_EFFECT_TOKENS.MAX_ALPHA,
+      this.glowAlpha + absdd * EDGE_EFFECT_TOKENS.PULL_DISTANCE_ALPHA_GLOW_FACTOR
+    );
+
+    if (this.pullDistance === 0) {
+      this.glowScaleY = this.glowScaleYStart = 0;
+    } else {
+      const denom = Math.sqrt(Math.abs(this.pullDistance) * this.boundsHeight);
+      const scale = denom > 0 ? Math.max(0, 1 - 1 / denom - 0.3) / 0.7 : 0;
+      this.glowScaleY = this.glowScaleYStart = scale;
+    }
+
+    this.glowAlphaFinish = this.glowAlpha;
+    this.glowScaleYFinish = this.glowScaleY;
   }
+
   onAbsorb(velocity: number, edge: 'top' | 'bottom' = this.edge) {
     this.edge = edge;
-    this.state = 'absorb'; this.age = 0;
-    this.velocity = Math.max(EDGE_EFFECT_TOKENS.MIN_VELOCITY, Math.abs(velocity));
-    this.glowAlpha = EDGE_EFFECT_TOKENS.MAX_ALPHA;
-    this.glowScaleY = 1;
-    this.edgeAlpha = EDGE_EFFECT_TOKENS.MAX_ALPHA;
-    this.edgeScaleY = 1;
+    this.state = 'absorb';
+    const clampedV = Math.min(
+      Math.max(EDGE_EFFECT_TOKENS.MIN_VELOCITY, Math.abs(velocity)),
+      EDGE_EFFECT_TOKENS.MAX_VELOCITY
+    );
+    this.elapsed = 0;
+    this.duration = 0.15 + clampedV * 0.02;
+    this.glowAlphaStart = EDGE_EFFECT_TOKENS.GLOW_ALPHA_START;
+    this.glowScaleYStart = Math.max(this.glowScaleY, 0);
+    this.glowScaleYFinish = Math.min(
+      0.025 + (clampedV * Math.floor(clampedV / 100) * 0.00015) / 2,
+      1
+    );
+    this.glowAlphaFinish = Math.max(
+      this.glowAlphaStart,
+      Math.min(
+        clampedV * EDGE_EFFECT_TOKENS.VELOCITY_GLOW_FACTOR * 0.00001,
+        EDGE_EFFECT_TOKENS.MAX_ALPHA
+      )
+    );
+    this.targetDisplacement = 0.5;
   }
+
   onRelease() {
-    if (this.state === 'idle') return;
-    this.state = 'recede'; this.age = 0;
+    this.pullDistance = 0;
+    if (this.state !== 'pull' && this.state !== 'pull_decay') {
+      return;
+    }
+    this.state = 'recede';
+    this.glowAlphaStart = this.glowAlpha;
+    this.glowScaleYStart = this.glowScaleY;
+    this.glowAlphaFinish = 0;
+    this.glowScaleYFinish = 0;
+    this.elapsed = 0;
+    this.duration = EDGE_EFFECT_TOKENS.RECEDE_TIME;
   }
+
   /** 逐帧推进；dt 毫秒。isFinished() 为 false 时宿主需继续申请下一帧。 */
   update(dt: number) {
-    this.age += dt;
-    if (this.state === 'pull' && this.age > EDGE_EFFECT_TOKENS.PULL_TIME) {
-      this.state = 'pull_decay'; this.age = 0;
-    }
-    if (this.state === 'pull_decay' || this.state === 'recede' || this.state === 'absorb') {
-      const total = this.state === 'absorb' ? EDGE_EFFECT_TOKENS.RECEDE_TIME
-        : this.state === 'pull_decay' ? EDGE_EFFECT_TOKENS.PULL_DECAY_TIME
-        : EDGE_EFFECT_TOKENS.RECEDE_TIME;
-      const k = Math.max(0, 1 - this.age / total);
-      this.glowAlpha *= k < 1 ? Math.pow(k, 0.16) : 1;
-      this.edgeAlpha *= k < 1 ? Math.pow(k, 0.16) : 1;
-      this.glowScaleY *= k < 1 ? Math.pow(k, 0.3) : 1;
-      this.edgeScaleY = Math.max(EDGE_EFFECT_TOKENS.HELD_EDGE_SCALE_Y, this.edgeScaleY * (k < 1 ? Math.pow(k, 0.3) : 1));
-      this.pullDistance *= k < 1 ? Math.pow(k, 0.2) : 1;
-      if (this.age >= total || (this.glowAlpha < EDGE_EFFECT_TOKENS.EPSILON &&
-          this.edgeAlpha < EDGE_EFFECT_TOKENS.EPSILON)) {
-        this.state = 'idle';
-        this.glowAlpha = this.edgeAlpha = this.glowScaleY = this.edgeScaleY = this.pullDistance = 0;
-        this.edgeScaleY = 0;
+    if (this.state === 'idle') return;
+    this.elapsed += dt;
+    const t = this.duration > 0 ? Math.min(this.elapsed / this.duration, 1) : 1;
+    const interp = this.decelerate(t);
+
+    this.glowAlpha =
+      this.glowAlphaStart + (this.glowAlphaFinish - this.glowAlphaStart) * interp;
+    this.glowScaleY =
+      this.glowScaleYStart + (this.glowScaleYFinish - this.glowScaleYStart) * interp;
+    this.displacement = (this.displacement + this.targetDisplacement) / 2;
+
+    if (t >= 1 - EDGE_EFFECT_TOKENS.EPSILON) {
+      switch (this.state) {
+        case 'absorb':
+          this.state = 'recede';
+          this.elapsed = 0;
+          this.duration = EDGE_EFFECT_TOKENS.RECEDE_TIME;
+          this.glowAlphaStart = this.glowAlpha;
+          this.glowScaleYStart = this.glowScaleY;
+          this.glowAlphaFinish = 0;
+          this.glowScaleYFinish = 0;
+          break;
+        case 'pull':
+          this.state = 'pull_decay';
+          this.elapsed = 0;
+          this.duration = EDGE_EFFECT_TOKENS.PULL_DECAY_TIME;
+          this.glowAlphaStart = this.glowAlpha;
+          this.glowScaleYStart = this.glowScaleY;
+          this.glowAlphaFinish = 0;
+          this.glowScaleYFinish = 0;
+          break;
+        case 'pull_decay':
+          this.state = 'recede';
+          this.elapsed = 0;
+          this.duration = EDGE_EFFECT_TOKENS.RECEDE_TIME;
+          this.glowAlphaStart = this.glowAlpha;
+          this.glowScaleYStart = this.glowScaleY;
+          this.glowAlphaFinish = 0;
+          this.glowScaleYFinish = 0;
+          break;
+        case 'recede':
+          this.state = 'idle';
+          this.glowAlpha = 0;
+          this.glowScaleY = 0;
+          break;
       }
     }
+
+    if (this.state === 'recede' && this.glowScaleY === 0) {
+      this.state = 'idle';
+    }
   }
-  isFinished() { return this.state === 'idle'; }
+
+  isFinished() {
+    return this.state === 'idle';
+  }
 }
 
 export const MaterialEdgeGlow: React.FC = () => {
-  const { tokens, generation } = useMaterialTheme();
-  const glowColor = generation === 'md1'
-    ? tokens.colors.colorSecondary
-    : tokens.colors.colorPrimary;
+  const { tokens } = useMaterialTheme();
+  // themes_material.xml：colorEdgeEffect = ?attr/colorPrimary（MD1 浅色 #F5F5F5 在白底极淡）。
+  // accent 预览仅作肉眼观察淡化曲线的开关，默认保持真源口径。
+  const [useAccentPreview, setUseAccentPreview] = useState(false);
+  const glowColor = useAccentPreview ? tokens.colors.colorSecondary : tokens.colors.colorPrimary;
   const engine = useRef(new EdgeGlowEngine());
   const [snap, setSnap] = useState({ glowAlpha: 0, glowScaleY: 0, edgeAlpha: 0, edgeScaleY: 0,
                                     displacement: 0.5,
                                     state: 'idle' as EdgeState, edge: 'top' as 'top' | 'bottom' });
   const [boxWidth, setBoxWidth] = useState(608);
+  const H = 160, CONTENT = 420;                 // 容器高 / 内容高
   const hostRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     const el = hostRef.current;
@@ -184,7 +300,13 @@ export const MaterialEdgeGlow: React.FC = () => {
 
   useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current); }, []);
 
-  const H = 160, CONTENT = 420;                 // 容器高 / 内容高
+  /** EdgeEffect.setSize() 等价：mBounds.height() = min(height, r - COS·r)。 */
+  useEffect(() => {
+    const G = EDGE_EFFECT_GEOMETRY;
+    const r = boxWidth * G.RADIUS_FACTOR / G.SIN;
+    engine.current.setBoundsHeight(Math.min(H, r - G.COS * r));
+  }, [boxWidth]);
+
   const maxOffset = 0, minOffset = H - CONTENT;  // 上下边界
 
   const onDown = (e: React.PointerEvent) => {
@@ -276,7 +398,19 @@ export const MaterialEdgeGlow: React.FC = () => {
           }}>列表项 {i + 1}</div>
         ))}
       </div>
-      {/* setSize + draw(): 大圆纵向压缩后 clip 到 mBounds，露出弧形光晕薄带 */}
+      {/* 真源口径开关：默认 ?attr/colorPrimary，切 ?attr/colorAccent 仅为肉眼观察淡出 */}
+      <button type="button" data-edge-color-toggle="true"
+        onPointerDown={e => e.stopPropagation()}
+        onClick={() => setUseAccentPreview(v => !v)}
+        title="AOSP themes_material.xml：colorEdgeEffect = ?attr/colorPrimary（MD1 浅色极淡）；切到 ?attr/colorAccent 便于观察淡出曲线"
+        style={{ position: 'absolute', top: 4, right: 6, zIndex: 2, fontSize: '11px',
+                 fontFamily: 'monospace', padding: '1px 6px', cursor: 'pointer',
+                 border: `1px solid ${tokens.colors.dividerColor}`,
+                 borderRadius: '999px', color: tokens.colors.textColorSecondary,
+                 backgroundColor: tokens.colors.colorSurface }}>
+        {useAccentPreview ? 'accent' : 'primary'}
+      </button>
+      {/* setSize + draw(): 大圆纵向压缩后 clip 到 mBounds，露出弧形光晕薄带；8.1/11 无独立 edge 层 */}
       <svg data-edge-glow-visual="true" width="100%" height="100%"
         viewBox={`0 0 ${boxWidth} ${H}`} preserveAspectRatio="none"
         style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} aria-hidden="true">
@@ -288,12 +422,6 @@ export const MaterialEdgeGlow: React.FC = () => {
             {snap.glowAlpha > 0 && (
               <ellipse data-glow-layer="true" cx={cx} cy={cy} rx={r} ry={ry}
                 fill={glowColor} opacity={snap.glowAlpha} />
-            )}
-            {/* ui::EdgeEffect 的 edge 层：同一椭圆顶部细描边弧，非等高矩形 */}
-            {snap.edgeAlpha > 0 && (
-              <ellipse data-edge-layer="true" cx={cx} cy={cy} rx={r} ry={ry}
-                fill="none" stroke={glowColor} strokeWidth={Math.max(1, snap.edgeScaleY * 3)}
-                opacity={snap.edgeAlpha * 0.7} />
             )}
           </g>
         </g>

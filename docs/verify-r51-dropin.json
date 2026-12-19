@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "checkedAt": "2026-12-19T21:11:16.289Z",
+  "checkedAt": "2026-12-19T22:33:26.218Z",
   "facts": {
     "dropInFiles": 27,
     "forwardShells": 21,
@@ -8,6 +8,7 @@
     "importsChecked": 71,
     "aggregateExports": 22,
     "systemOverscrollComponents": true,
+    "edgeEffectFade": true,
     "systemProgressComponents": true
   },
   "errors": []

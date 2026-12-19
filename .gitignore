@@ -7,3 +7,5 @@ coverage/
 .env
 .env.*
 package-lock.json
+/aosp-material-port.zip
+/aosp-audit-sources.zip

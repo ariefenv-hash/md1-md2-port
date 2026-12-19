@@ -24,7 +24,8 @@
     "verify:paths": "python3 scripts/gen-avd-paths.py --check",
     "verify:audit": "node scripts/verify-audit.cjs",
     "verify:dropin": "node scripts/verify-dropin.cjs",
-    "verify:dropin-browser": "node scripts/verify-dropin-browser.cjs"
+    "verify:dropin-browser": "node scripts/verify-dropin-browser.cjs",
+    "archive:audit": "node scripts/build-archive.mjs --audit-only"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

@@ -14,10 +14,25 @@
  *     PULL_DISTANCE_ALPHA_GLOW_FACTOR=.8f, EPSILON=.001f,
  *     DecelerateInterpolator, STATE_IDLE..STATE_PULL_DECAY 五态,
  *     TYPE_GLOW=0 / TYPE_STRETCH=1, USE_STRETCH_EDGE_EFFECT_BY_DEFAULT.
- *   本仓 EDGE_EFFECT_TOKENS 取的是 android-8.1.0_r1 同一文件的 glow 版常量
+ *   第 62 轮复核：android-8.1.0_r1（15192 B）与 android-11.0.0_r1（16364 B）
+ *   的 EdgeEffect.java 常量与上面 A17 的 glow 段逐项一致，draw() 也同为
+ *   纯色 drawCircle + mPaint.setAlpha(0xff*mGlowAlpha)，**无 RadialGradient**。
+ *   此前本仓 EDGE_EFFECT_TOKENS 的
  *   （RECEDE_TIME=1000 / MAX_ALPHA=1.f / MAX_GLOW_HEIGHT=4.f /
- *     PULL_DECAY_TIME=1000），对应 MD1/MD2（Android 11 及以下）版本边界，
- *   不混用 A17 stretch 数值。
+ *     PULL_DECAY_TIME=1000 / HELD_EDGE_SCALE_Y=.5f / PULL_GLOW_BEGIN=1.f /
+ *     VELOCITY_GLOW_FACTOR=12 / PULL_DISTANCE_ALPHA_GLOW_FACTOR=1.1f）
+ *   经逐项比对命中 **android-4.4.4_r2**（Holo，overscroll_glow/overscroll_edge
+ *   九宫格 drawable），属错标版本；第 62 轮已换为 8.1/11 真值并按真源
+ *   update() 的 DecelerateInterpolator start→finish 线性淡出重写衰减。
+ *   android-5.0.0_r1 为中间态（MAX_ALPHA=.5f / RECEDE_TIME=600）。
+ *
+ *   第 62 轮另核 graphics/java/android/graphics/drawable/RippleForeground.java：
+ *     android-8.1.0_r1 无 mStartRadius（起始半径 0）；
+ *     android-11.0.0_r1 L112 `mStartRadius = Math.max(w, h) * 0.3f`、
+ *     L354 clampStartingPosition 用 `r = mTargetRadius - mStartRadius`、
+ *     RIPPLE_ENTER_DURATION=225 / RIPPLE_ORIGIN_DURATION=225 /
+ *     OPACITY_ENTER_DURATION=75 / OPACITY_EXIT_DURATION=150 /
+ *     OPACITY_HOLD_DURATION=225。
  *
  * 官方英文真名（第 58 轮检索）：
  *   Overscroll Glow / Animate a scroll gesture（framework）；

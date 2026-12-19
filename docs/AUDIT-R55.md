@@ -150,6 +150,15 @@ cancelSuperTouch() 发给 super，屏蔽合成 click
 
 ## 四、A6 · 滑动触边光晕与动画逻辑
 
+> **第 62 轮更正（结论性）**：本节下面这组常量与「纯色 + blur 渲染」均已被后续轮次替换。
+> 经 BFSU 镜像逐版本取原文比对，本节常量
+> （`RECEDE_TIME=1000 / MAX_ALPHA=1.f / HELD_EDGE_SCALE_Y=.5f /
+> MAX_GLOW_HEIGHT=4.f / PULL_GLOW_BEGIN=1.f / PULL_EDGE_BEGIN=.6f /
+> PULL_DECAY_TIME=1000 / VELOCITY_GLOW_FACTOR=12`）
+> **逐项命中 `android-4.4.4_r2` 的 EdgeEffect.java（Holo）**，不是 8.1/11；
+> 当时「MD1/MD2 版本边界」的解释是错标。8.1/11 真值见 `docs/AUDIT-R62.md`，
+> 视觉形态与淡化分别由第 61、62 轮归位。以下保留第 55 轮原始记录供追溯。
+
 **版本边界**：MD1/MD2（Android 11 及以下）overscroll 是 **glow**；
 Android 12（API 31）起才是 stretch + bounce。本组件只做 glow。
 

@@ -1164,7 +1164,7 @@ export const ShowcaseSections: React.FC = () => {
           id="scroll-feedback"
           title="06d. 系统 overscroll 组件观察"
           aospRef="frameworks/base/.../EdgeEffect.java · androidx.../SwipeRefreshLayout · CircularProgressDrawable.java"
-          boundaryNote="系统组件本就存在：EdgeEffect（API 14 glow / API 31 stretch）、SwipeRefreshLayout 与带箭头的 CircularProgressDrawable；Chromium 为同源复刻与调度，本页仅为可交互观察壳。重复下拉叠加是组件未去重的原生行为。"
+          boundaryNote="系统组件本就存在：EdgeEffect（API 14 glow / API 31 stretch）、SwipeRefreshLayout 与带箭头的 CircularProgressDrawable；Chromium 为同源复刻与调度，本页仅为可交互观察壳。重复下拉叠加是组件未去重的原生行为。光晕淡化按 8.1/11 的 DecelerateInterpolator 与 600/167/2000ms 状态时序。"
         />
         <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           <div data-swipe-demo="true">

@@ -361,3 +361,26 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 - 进度真源表补 `androidx` 层与 `CircularProgressDrawable（带箭头）` 条目；
   第 60 轮 4 份限流留口的 framework 资源 **14/14 逐字取回**，留口关闭。
 - 全套闸门与真实 pointer 滑动核对 **23/23** 全绿。详见 `docs/AUDIT-R61.md`。
+
+## 第 62 轮 · 光晕淡化真源归位与参考包甄别（2026-12-20）
+
+- **更正第 55～61 轮的版本错标**：那组常量
+  （`RECEDE_TIME=1000 / MAX_ALPHA=1 / MAX_GLOW_HEIGHT=4 / PULL_DECAY_TIME=1000`）经逐项比对
+  命中 `android-4.4.4_r2` 的 **Holo** `EdgeEffect.java`，不是 8.1/11；8.1 与 11 的
+  glow 段常量逐项一致（`600 / 167 / 2000 / .15f / .09f / .8f / 6`）。
+- `EdgeGlowEngine` 按真源 `update()` 重写：`DecelerateInterpolator`（`1-(1-t)²`）的
+  start→finish 线性淡出、ABSORB→RECEDE / PULL→PULL_DECAY→RECEDE→IDLE 时序、
+  `onAbsorb` 的整型除法与 `GLOW_ALPHA_START`、`onRelease` 仅 PULL/PULL_DECAY 生效；
+  移除 4.4 Holo 才有的独立 `edgeLayer` 描边。自拟 `Math.pow(k,.16/.3/.2)` 复合衰减删除。
+- 光晕色回到 `themes_material.xml` 的 `?attr/colorPrimary` 真源口径，右上角一个
+  `primary/accent` 极简 chip 供肉眼观察淡出曲线，不改布局、不堆文字。
+- 收入 `docs/reference/verified-motion/` 六份考证真源（与 BFSU 镜像 **6/6 逐位一致**）
+  与 `docs/AUDIT-R62-SYNC.md`；`build-archive.mjs` 增加 `archive:audit` 双归档能力。
+  参考包的 AI Studio 模板底板（`metadata.json`、`react-example` 依赖、Google Fonts 外链、
+  06b 英文长标题等）**全部排除**，避免误搬老版本。
+- 真实 pointer + 页面内 rAF 真实时间戳核对 **9/9**：α 曲线与
+  `α0·(1-u)²` 平均误差 < 0.008、600ms 归 idle、α 与 ry 同源、零 JS 错误。
+  详见 `docs/AUDIT-R62.md`。
+- **留口**：本仓 `Ripple.tsx`/`index.css` 仍是 Android 12 `RippleShader` 口径
+  （`2.3×hypot`、450ms），与 MD1/MD2 的 `RippleForeground.java` 版本边界不符；
+  真源已核实并随仓归档，牵动 35 项几何闸门，留待下一轮独立处理。
