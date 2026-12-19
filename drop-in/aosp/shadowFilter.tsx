@@ -1,5 +1,5 @@
 import React from 'react';
-import { getMaterialShadowCss } from './tokens';
+import { AOSP_TOKENS, getMaterialShadowCss } from './tokens';
 
 /**
  * 第 43 轮 · 路径 B：SVG filter 双路光源 + 真实 alpha 轮廓
@@ -28,8 +28,40 @@ import { getMaterialShadowCss } from './tokens';
  * 遮挡关系与系统光源位置/半径。此处是 Web 能做到的极限逼近。
  */
 
-/** 覆盖组件实际用到的全部 elevation（0~24dp，整数档），未列出的 clamp 到边界 */
-export const SHADOW_STEPS: number[] = Array.from({ length: 25 }, (_, i) => i);
+/**
+ * 【第 56 轮 · 档位表改由真源派生】
+ * 原先硬编码 0~24 共 25 档，实测首屏只引用 8 档，其余 17 档的 <filter>
+ * （每档 16 个 SVG 节点）白白挂在 DOM 上参与样式解析与布局。
+ * 现从 AOSP_TOKENS 四套 elevation 数值的并集出发，并显式加上组件里
+ * 明确的三种运行时组合，得到本仓可能用到的全部档位：
+ *   ① pressed = resting + pressedZAdd（MaterialButton / MaterialFAB）
+ *   ② hover / checkable = resting + 2（MaterialButton / MaterialFAB(md2) /
+ *      MaterialCardsAndLists(md1)）
+ *   ③ cardDraggedDp 等真源直接值（MaterialCardsAndLists(md2)）
+ * 挂载档位变少，**任何滤镜曲线的数值、gamma、模糊半径与合成顺序均零改动**。
+ */
+function deriveShadowSteps(): number[] {
+  const steps = new Set<number>();
+  for (const byMode of Object.values(AOSP_TOKENS)) {
+    for (const set of Object.values(byMode)) {
+      const e = set.elevation;
+      for (const v of Object.values(e)) if (typeof v === 'number') steps.add(Math.round(v));
+      steps.add(Math.round(e.buttonRestingDp + e.buttonPressedZAddDp));
+      steps.add(Math.round(e.fabRestingDp + e.fabPressedZAddDp));
+      for (const base of [e.buttonRestingDp, e.fabRestingDp, e.cardRestingDp]) {
+        steps.add(Math.round(base + 2));
+      }
+    }
+  }
+  return [...steps].filter((dp) => dp > 0 && dp <= 24).sort((a, b) => a - b);
+}
+
+/** 本仓实际可能用到的 elevation 档位（由 AOSP_TOKENS 派生，升序） */
+export const SHADOW_STEPS: number[] = deriveShadowSteps();
+
+/** 全量 0~24dp 整数档：保留给纯 CSS 迁移者 / 外部自定义 dp，可经
+ *  `<MaterialShadowDefs steps={ALL_SHADOW_STEPS} />` 挂载，不影响本仓默认产物。 */
+export const ALL_SHADOW_STEPS: number[] = Array.from({ length: 25 }, (_, i) => i);
 
 export const SHADOW_AMBIENT_ALPHA = 0.12;
 
@@ -76,6 +108,9 @@ export function getMaterialShadowStyle(dp: number, enabled = true): React.CSSPro
   if (!enabled || dp <= 0) return { boxShadow: 'none' };
   if (!SVG_SHADOW_SUPPORTED) return { boxShadow: getMaterialShadowCss(dp) };
   const step = Math.max(0, Math.min(24, Math.round(dp)));
+  // 第 56 轮：档位表收窄后，若外部传入未登记 dp，绝不产出悬空 url(#id)，
+  // 改走能力探测失败时那条既有的 CSS 三层曲线回退（AOSP 原值）。
+  if (!SHADOW_STEPS.includes(step)) return { boxShadow: getMaterialShadowCss(dp) };
   // 静止态走 SVG 双光源真实轮廓；元素挂 .md-elev-animated 时由 CSS 层把
   // --md-elev-mode 覆盖成可插值的 drop-shadow() 链，dp 变化即连续过渡。
   return {
@@ -88,6 +123,9 @@ export function getMaterialShadowStyle(dp: number, enabled = true): React.CSSPro
 /**
  * 纯 CSS 迁移者用：不依赖 React，直接把这两个变量写进 style 或 CSS 即可。
  * tokens.css 里的 --md-elevation-* 是令牌档位，--md-elev-dp 是运行时实际值。
+ * 第 56 轮口径：默认只挂载 SHADOW_STEPS（真源派生档位）；若自定义 dp 落在
+ * 集合之外，请改用 `<MaterialShadowDefs steps={ALL_SHADOW_STEPS} />` 挂载全量档，
+ * 或让调用方走 getMaterialShadowStyle 的既有 CSS 三层曲线回退，勿引用悬空 id。
  */
 export function getMaterialElevationVars(dp: number): Record<string, string> {
   const step = Math.max(0, Math.min(24, Math.round(dp)));
@@ -98,14 +136,15 @@ export function getMaterialElevationVars(dp: number): Record<string, string> {
 }
 
 /**
- * 挂在 App 根节点一次。每个 dp 档一个 filter：
+ * 挂在 App 根节点一次。默认每个 SHADOW_STEPS 登记档位一个 filter
+ * （steps 可选，传 ALL_SHADOW_STEPS 可恢复全量 0~24 档）：
  *   SourceAlpha → [key: blur → offset → flood → composite]
  *              → [ambient: blur → flood → composite]
  *              → feMerge(两路阴影 + SourceGraphic)
  * `colorInterpolationFilters="sRGB"` 避免 linearRGB 造成的颜色/alpha 偏色；
  * filter region 放大到 220% 防止大 dp 的阴影被裁切。
  */
-export const MaterialShadowDefs: React.FC = () => (
+export const MaterialShadowDefs: React.FC<{ steps?: number[] }> = ({ steps = SHADOW_STEPS }) => (
   <svg
     className="md-shadow-defs"
     data-shadow-engine={SVG_SHADOW_SUPPORTED ? 'svg-dual-light' : 'css-fallback'}
@@ -117,7 +156,7 @@ export const MaterialShadowDefs: React.FC = () => (
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
-      {SHADOW_STEPS.map((dp) => (
+      {steps.map((dp) => (
         <filter
           key={dp}
           id={shadowFilterId(dp)}
