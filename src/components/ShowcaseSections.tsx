@@ -1066,7 +1066,7 @@ export const ShowcaseSections: React.FC = () => {
 
 
       {/* 6c. Shape Theming 原生 CUT 演示（第 54 轮） */}
-      <section id="shape-theming">
+      <section>
         <SectionHeading
           id="shape-theming"
           title="06c. 形状主题：逐角直切（CornerFamily.CUT）"
