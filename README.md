@@ -9,6 +9,10 @@
 > 差别过大，混在一个仓库会互相污染真源口径与构建链，故独立成仓、互不引用。
 
 
+
+> **二创样式另放一处**：`derived/fan-made-toast/` 是星墟项目折角信号条的归档参考，
+> 不参与展示站、不进源码包；展示页里的折角演示是 MDC 1.4.0 `CornerFamily.CUT` 原生 shape theming 能力。
+
 ## 复制即用：`drop-in/`
 
 新项目里**创建一个子目录、复制过去就能直接 import**，不需要挑文件、不需要装图标包、
@@ -293,3 +297,15 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
   原图 `docs/screenshots/r53-reel-*.jpeg`、放大对照 `docs/screenshots/r53-reel-cuts.png`。
 - **零 AOSP 取值改动、零组件代码改动**；九套浏览器合计 477 项 / 0 失败口径不变，元审计实测 **87 项 / 0 失败**（第 52 轮记 84 项为当时口径，证据文件增至 15 份使断言数增长），
   §五唯一真边界不撤。
+
+## 第 54 轮 · 原生折角整合、二创归档与 Snackbar 淡化开关（2026-12-19）
+
+- **原生整合**：展示页新增 `#shape-theming`，按 MDC 1.4.0 `CutCornerTreatment`（`(size,0)`–`(0,size)` 直线）
+  与 `ShapeAppearanceModel` 逐角 `cornerFamily*` 演示四角位 × `Cut 4/8/24dp`（Shrine study 真值）；
+  纯演示，不改任何组件默认皮肤，MDC Snackbar 出厂仍为 4dp 纯圆角。
+- **二创归档**：`derived/fan-made-toast/` 只放说明与 CSS 参考片段，不进展示页、
+  不进 `public/aosp-material-port.zip`（`scripts/build-archive.mjs` 排除 `derived`），仅本 README 一句提及。
+- **A5 开关**：Snackbar 演示区加「淡化底色」一项开关，对应 MDC 1.4.0 `backgroundOverlayColorAlpha = 0.8f`
+  的叠加态（设置 `backgroundTint` 后忽略，官方语义）；默认仍是真源 `snackbarBackground`，
+  组件新增可选 `dimBackground` 与 `data-snackbar-dim` 供核查。
+- 依据见本轮调研报告与 `docs/AUDIT-R53.md`；两代令牌、涟漪几何、边距口径均不变。

@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public/aosp-material-port.zip');
-const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', '.git']);
+const SKIP_DIRS = new Set(['node_modules', 'dist', 'build', 'coverage', '.git', 'derived']);
 const SKIP_FILES = new Set(['public/aosp-material-port.zip']);
 
 function walk(dir, acc = []) {

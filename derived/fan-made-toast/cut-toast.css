@@ -1,0 +1,6 @@
+/* 星墟二创折角信号条 · 归档参考片段（非 AOSP/MDC 真源，不参与展示站构建）
+   12px 右上角 straight cut，与宣传片形状族第二个同构同角位。 */
+.fan-made-cut-toast {
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  /* 老版注释写 elevation=level3，但同文件 --m3e-elev-3: none，该投影未生效（诚实缺口） */
+}

@@ -130,6 +130,19 @@ const BoundaryCallout: React.FC<{ message: string }> = ({ message }) => {
   );
 };
 
+
+/** CutCornerTreatment：以 (size,0)–(0,size) 之间的直线裁切原角；其余角保持原状。 */
+function cutClip(corner: string, size: number): string {
+  const s = size;
+  const P: Record<string, string> = {
+    topLeft: `polygon(0 ${s}px, ${s}px 0, 100% 0, 100% 100%, 0 100%)`,
+    topRight: `polygon(0 0, calc(100% - ${s}px) 0, 100% ${s}px, 100% 100%, 0 100%)`,
+    bottomRight: `polygon(0 0, 100% 0, 100% calc(100% - ${s}px), calc(100% - ${s}px) 100%, 0 100%)`,
+    bottomLeft: `polygon(0 0, 100% 0, 100% 100%, ${s}px 100%, 0 calc(100% - ${s}px))`,
+  };
+  return P[corner] || P.topRight;
+}
+
 export const ShowcaseSections: React.FC = () => {
   const { generation, mode, tokens, getSurfaceAtElevation } = useMaterialTheme();
   const isMd1 = generation === 'md1';
@@ -165,6 +178,9 @@ export const ShowcaseSections: React.FC = () => {
 
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackbarMsg, setSnackbarMsg] = useState('AOSP 资源令牌已同步。');
+  const [snackbarDim, setSnackbarDim] = useState(false);
+  const [cutCorner, setCutCorner] = useState<'topLeft' | 'topRight' | 'bottomRight' | 'bottomLeft'>('topRight');
+  const [cutSize, setCutSize] = useState(8);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -1027,6 +1043,9 @@ export const ShowcaseSections: React.FC = () => {
               setSnackbarOpen(true);
             }}
           >显示轻提示</MaterialButton>
+          <div className="inline-flex items-center" data-snackbar-dim-control="true">
+            <MaterialSwitch checked={snackbarDim} onChange={setSnackbarDim} label="淡化底色" />
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-8 items-start">
@@ -1042,6 +1061,82 @@ export const ShowcaseSections: React.FC = () => {
               setIsPm(pm);
             }}
           />
+        </div>
+      </section>
+
+
+      {/* 6c. Shape Theming 原生 CUT 演示（第 54 轮） */}
+      <section id="shape-theming">
+        <SectionHeading
+          id="shape-theming"
+          title="06c. 形状主题：逐角直切（CornerFamily.CUT）"
+          aospRef="MDC 1.4.0 CutCornerTreatment.java · ShapeAppearanceModel.java"
+          boundaryNote="系统能力演示，不改动任何组件默认皮肤；MDC Snackbar 出厂仍为 4dp 纯圆角。"
+        />
+        <div
+          className="flex flex-wrap gap-4 items-start"
+          data-cut-demo="true"
+        >
+          <div
+            data-cut-surface="true"
+            data-cut-corner={cutCorner}
+            data-cut-size={cutSize}
+            style={{
+              width: '180px',
+              height: '120px',
+              backgroundColor: getSurfaceAtElevation(1),
+              border: `1px solid ${tokens.colors.dividerColor}`,
+              color: tokens.colors.textColorPrimary,
+              clipPath: cutClip(cutCorner, cutSize),
+              padding: '14px',
+              fontSize: '13px',
+            }}
+          >
+            单角直切
+          </div>
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-2">
+              {([
+                ['topLeft', '左上'],
+                ['topRight', '右上'],
+                ['bottomRight', '右下'],
+                ['bottomLeft', '左下'],
+              ] as const).map(([id, name]) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-cut-select={id}
+                  aria-pressed={cutCorner === id}
+                  onClick={() => setCutCorner(id)}
+                  className="px-2 py-1 text-xs cursor-pointer"
+                  style={{
+                    borderRadius: `${tokens.shape.cornerSmallDp}px`,
+                    border: `1px solid ${tokens.colors.dividerColor}`,
+                    backgroundColor: cutCorner === id ? tokens.colors.colorPrimary : 'transparent',
+                    color: cutCorner === id ? tokens.colors.colorOnPrimary : tokens.colors.textColorPrimary,
+                  }}
+                >{name}</button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[4, 8, 24].map(sz => (
+                <button
+                  key={sz}
+                  type="button"
+                  data-cut-size-select={sz}
+                  aria-pressed={cutSize === sz}
+                  onClick={() => setCutSize(sz)}
+                  className="px-2 py-1 text-xs cursor-pointer font-mono"
+                  style={{
+                    borderRadius: `${tokens.shape.cornerSmallDp}px`,
+                    border: `1px solid ${tokens.colors.dividerColor}`,
+                    backgroundColor: cutSize === sz ? tokens.colors.colorPrimary : 'transparent',
+                    color: cutSize === sz ? tokens.colors.colorOnPrimary : tokens.colors.textColorPrimary,
+                  }}
+                >Cut {sz}dp</button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1229,6 +1324,7 @@ export const ShowcaseSections: React.FC = () => {
       <MaterialSnackbar
         open={snackbarOpen}
         message={snackbarMsg}
+        dimBackground={snackbarDim}
         actionLabel="Undo"
         onAction={() => setSnackbarOpen(false)}
         onClose={() => setSnackbarOpen(false)}
