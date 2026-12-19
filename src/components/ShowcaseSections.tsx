@@ -221,7 +221,7 @@ export const ShowcaseSections: React.FC = () => {
   const typeEntries = Object.values(tokens.typography);
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 space-y-12">
+    <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-8 space-y-12 md-bound">
       {/* Source Package Download Strip */}
       <MaterialCard outlined className="p-4 flex flex-wrap items-center justify-between gap-4">
         <div className="min-w-0">
@@ -334,7 +334,7 @@ export const ShowcaseSections: React.FC = () => {
         </div>
 
         {/* Typography Scale Table */}
-        <MaterialCard outlined className="overflow-x-auto">
+        <MaterialCard outlined className="md-scroll-bound">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr style={{ borderBottom: `1px solid ${tokens.colors.dividerColor}` }}>
@@ -1091,7 +1091,7 @@ export const ShowcaseSections: React.FC = () => {
           boundaryNote="系统能力演示，不改动任何组件默认皮肤；MDC Snackbar 出厂仍为 4dp 纯圆角。"
         />
         <div
-          className="flex flex-wrap gap-4 items-start"
+          className="md-demo-panel md-bound-frame"
           data-cut-demo="true"
         >
           <div
@@ -1111,48 +1111,45 @@ export const ShowcaseSections: React.FC = () => {
           >
             单角直切
           </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap gap-2">
-              {([
-                ['topLeft', '左上'],
-                ['topRight', '右上'],
-                ['bottomRight', '右下'],
-                ['bottomLeft', '左下'],
-              ] as const).map(([id, name]) => (
-                <button
-                  key={id}
-                  type="button"
-                  data-cut-select={id}
-                  aria-pressed={cutCorner === id}
-                  onClick={() => setCutCorner(id)}
-                  className="px-2 py-1 text-xs cursor-pointer"
-                  style={{
-                    borderRadius: `${tokens.shape.cornerSmallDp}px`,
-                    border: `1px solid ${tokens.colors.dividerColor}`,
-                    backgroundColor: cutCorner === id ? tokens.colors.colorPrimary : 'transparent',
-                    color: cutCorner === id ? tokens.colors.colorOnPrimary : tokens.colors.textColorPrimary,
-                  }}
-                >{name}</button>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {[4, 8, 24].map(sz => (
-                <button
-                  key={sz}
-                  type="button"
-                  data-cut-size-select={sz}
-                  aria-pressed={cutSize === sz}
-                  onClick={() => setCutSize(sz)}
-                  className="px-2 py-1 text-xs cursor-pointer font-mono"
-                  style={{
-                    borderRadius: `${tokens.shape.cornerSmallDp}px`,
-                    border: `1px solid ${tokens.colors.dividerColor}`,
-                    backgroundColor: cutSize === sz ? tokens.colors.colorPrimary : 'transparent',
-                    color: cutSize === sz ? tokens.colors.colorOnPrimary : tokens.colors.textColorPrimary,
-                  }}
-                >Cut {sz}dp</button>
-              ))}
-            </div>
+          {/* 第 64 轮：两组控件合并进同一个应用展示区，不再各占一个滑动/换行容器 */}
+          <div className="md-demo-actions">
+            {([
+              ['topLeft', '左上'],
+              ['topRight', '右上'],
+              ['bottomRight', '右下'],
+              ['bottomLeft', '左下'],
+            ] as const).map(([id, name]) => (
+              <button
+                key={id}
+                type="button"
+                data-cut-select={id}
+                aria-pressed={cutCorner === id}
+                onClick={() => setCutCorner(id)}
+                className="px-2 py-1 text-xs cursor-pointer"
+                style={{
+                  borderRadius: `${tokens.shape.cornerSmallDp}px`,
+                  border: `1px solid ${tokens.colors.dividerColor}`,
+                  backgroundColor: cutCorner === id ? tokens.colors.colorPrimary : 'transparent',
+                  color: cutCorner === id ? tokens.colors.colorOnPrimary : tokens.colors.textColorPrimary,
+                }}
+              >{name}</button>
+            ))}
+            {[4, 8, 24].map(sz => (
+              <button
+                key={sz}
+                type="button"
+                data-cut-size-select={sz}
+                aria-pressed={cutSize === sz}
+                onClick={() => setCutSize(sz)}
+                className="px-2 py-1 text-xs cursor-pointer font-mono"
+                style={{
+                  borderRadius: `${tokens.shape.cornerSmallDp}px`,
+                  border: `1px solid ${tokens.colors.dividerColor}`,
+                  backgroundColor: cutSize === sz ? tokens.colors.colorPrimary : 'transparent',
+                  color: cutSize === sz ? tokens.colors.colorOnPrimary : tokens.colors.textColorPrimary,
+                }}
+              >Cut {sz}dp</button>
+            ))}
           </div>
         </div>
       </section>
@@ -1166,21 +1163,23 @@ export const ShowcaseSections: React.FC = () => {
           aospRef="frameworks/base/.../EdgeEffect.java · androidx.../SwipeRefreshLayout · CircularProgressDrawable.java"
           boundaryNote="系统组件本就存在：EdgeEffect（API 14 glow / API 31 stretch）、SwipeRefreshLayout 与带箭头的 CircularProgressDrawable；Chromium 为同源复刻与调度，本页仅为可交互观察壳。重复下拉叠加是组件未去重的原生行为。光晕淡化按 8.1/11 的 DecelerateInterpolator 与 600/167/2000ms 状态时序。"
         />
-        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
-          <div data-swipe-demo="true">
+        {/* 第 64 轮：两栏演示与组件链合并进同一个封边面板；组件链由换行散装
+            改为统一横滑容器，滑动不外溢到页面（全局 .md-scroll-bound 口径）。 */}
+        <div className="md-demo-panel md-bound-frame">
+          <div className="md-bound" data-swipe-demo="true" style={{ flex: '1 1 280px' }}>
             <div className="flex items-center justify-between mb-2">
               <span style={{ fontSize: '13px', color: tokens.colors.textColorSecondary }}>下拉刷新</span>
               <MaterialSwitch checked={repeatBoost} onChange={setRepeatBoost} label="复现系统叠加（未去重）" />
             </div>
             <MaterialSwipeRefresh accelerateOnRepeat={repeatBoost} />
           </div>
-          <div data-edge-demo="true">
+          <div className="md-bound" data-edge-demo="true" style={{ flex: '1 1 280px' }}>
             <div className="mb-2" style={{ fontSize: '13px', color: tokens.colors.textColorSecondary }}>拖动到边界 / 快速滑动</div>
             <MaterialEdgeGlow />
           </div>
-        </div>
-        <div data-system-overscroll-chain="true" className="mt-3 flex flex-wrap items-center gap-2"
-             style={{ fontSize: '12px', color: tokens.colors.textColorSecondary }}>
+          <div data-system-overscroll-chain="true" className="md-scroll-bound md-bound"
+               style={{ flexBasis: '100%', fontSize: '12px', color: tokens.colors.textColorSecondary }}>
+            <div className="flex items-center gap-2 flex-nowrap w-max">
           <span>系统组件</span>
           {SYSTEM_OVERSCROLL_PLATFORM_COMPONENTS.map((c) => {
             const short = c.officialName
@@ -1196,6 +1195,8 @@ export const ShowcaseSections: React.FC = () => {
               </span>
             );
           })}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1296,7 +1297,7 @@ export const ShowcaseSections: React.FC = () => {
           </div>
         </div>
 
-        <MaterialCard outlined className="overflow-x-auto">
+        <MaterialCard outlined className="md-scroll-bound">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr style={{ borderBottom: `1px solid ${tokens.colors.dividerColor}` }}>

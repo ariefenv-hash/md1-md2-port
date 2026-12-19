@@ -82,13 +82,14 @@ rec(`共 ${verifyFiles.length} 套验证脚本（含元审计，≥9）`,
 // ── 4. 证据 JSON ─────────────────────────────────────────────────────
 const HISTORICAL = new Set(['verify-r42.json', 'verify-r43.json', 'verify-r51-dropin.json']);
 // 浏览器套件（按首次引入轮次命名，内容始终为最近一次生产运行结果）
-// 第 52 轮新增 verify-r52-ripple.json；该套件可在任意静态服务端口跑，
+// 第 52 轮新增 verify-r52-ripple.json；第 64 轮新增 verify-r64-bound.json。
+// 两者可在任意静态服务端口跑，
 // url 由运行时决定，故列入 NO_URL（其余套件仍严格核对生产子路径）。
 const BROWSER_SUITES = new Set([
   'verify-r45-responsive.json', 'verify-r45-tokens.json', 'verify-r45.json',
   'verify-r46-switch.json', 'verify-r47-avd.json', 'verify-r47-i18n.json',
   'verify-r48-checkbox.json', 'verify-r49-visual.json',
-  'verify-r51-browser.json', 'verify-r52-ripple.json',
+  'verify-r51-browser.json', 'verify-r52-ripple.json', 'verify-r64-bound.json',
 ]);
 const NO_URL = new Set(['verify-r44.json', 'verify-r45-tokens.json',
   'verify-r51-browser.json', 'verify-r52-ripple.json']);

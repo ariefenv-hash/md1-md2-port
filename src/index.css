@@ -585,3 +585,52 @@ h1, h2, h3 { text-wrap: balance; }
 @media (pointer: coarse) {
   [role="switch"], [role="checkbox"], [role="radio"] { touch-action: manipulation; }
 }
+
+/* ── 第 64 轮 · 全局封边与展示合并（宿主层统一规则，不改 drop-in）──────────
+ * 口径：① 一切展示容器封在自己边界内（min-width:0 / max-width:100% /
+ * box-sizing / overflow-wrap），不把内容推出页面；② 需要横滑的容器统一用
+ * .md-scroll-bound 封一条边并 contain 住横向滚动，不再逐处散写 overflow-x；
+ * ③ 分散的应用展示合并进 .md-demo-panel / .md-demo-actions 单一面板与单行控件区。
+ * 边框色沿用 AOSP 真源 --md-color-divider-color，不新增色值。 */
+.md-bound {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+.md-bound-frame {
+  border: 1px solid var(--md-color-divider-color, rgba(0, 0, 0, 0.12));
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.md-scroll-bound {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.md-demo-panel {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+}
+.md-demo-actions {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* 全局兜底：移植包内部自带的横滑容器（如标签行）也受同一封边口径约束，
+   无需改动 drop-in 文件本身。 */
+.md-bound :where(.md-scroll-bound, .overflow-x-auto) {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}

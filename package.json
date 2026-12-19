@@ -25,7 +25,8 @@
     "verify:audit": "node scripts/verify-audit.cjs",
     "verify:dropin": "node scripts/verify-dropin.cjs",
     "verify:dropin-browser": "node scripts/verify-dropin-browser.cjs",
-    "archive:audit": "node scripts/build-archive.mjs --audit-only"
+    "archive:audit": "node scripts/build-archive.mjs --audit-only",
+    "verify:bound": "node scripts/verify-bound.cjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

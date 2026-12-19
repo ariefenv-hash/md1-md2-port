@@ -192,3 +192,7 @@ CSS 死选择器与 reduced-motion / 无 d-morph 回退的 d 终态一致性 /
 > **第 63 轮更正指针**：九套浏览器合计 499 项 / 0 失败，元审计 87 项。
 > 上面「477 项」是第 52/62 轮历史口径，保留原貌供追溯；当前计数以
 > `npm run verify:audit` 输出与 `docs/verify-r52-ripple.json` 为准。
+
+> **第 64 轮更正指针**：十套浏览器合计 522 项 / 0 失败，元审计 89 项。
+> 上面「477 项」及第 63 轮指针的 499 项均为历史口径，保留原貌供追溯；
+> 当前计数以 `npm run verify:audit` 输出与 `docs/verify-r64-bound.json` 为准。

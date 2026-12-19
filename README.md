@@ -401,3 +401,17 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
   Snackbar 断言前显式切回 MD1，避免代际污染。
 - 10 个调用组件签名兼容（`useMaterialRipple(disabled?)` 不变），零改动。
   九套浏览器 suite **合计 499 项 / 0 失败**（不含元审计 87 项）。详见 `docs/AUDIT-R63.md`。
+
+## 第 64 轮 · 全局封边与应用展示合并（2026-12-20）
+
+- **封边**：`src/index.css` 新增 `.md-bound`（`min-width:0 / max-width:100% / box-sizing / overflow-wrap`）、
+  `.md-bound-frame`（1px 边框色沿用 AOSP `--md-color-divider-color`）、
+  `.md-scroll-bound`（统一横滑 + `overscroll-behavior-x:contain`）、`.md-demo-panel` / `.md-demo-actions`。
+  06c 逐角直切与 06d overscroll 观察两处散装演示区首次封上边界；
+  主内容容器挂 `md-bound`，移植包内部自带横滑容器由全局规则兜住、不改 drop-in。
+- **合并**：06c 的两组控件（四角 + Cut 4/8/24dp）合并进同一个 `md-demo-actions`；
+  06d 的两栏演示与「系统组件」链合并进同一个封边面板，组件链由换行散装改为统一横滑容器；
+  两处表格的 `overflow-x-auto` 统一为 `md-scroll-bound`，宿主层不再散写滑动规则。
+- **闸门**：新增 `scripts/verify-bound.cjs` 23 项（4 视口 × 5 组 + 两代切换 + 全局），
+  并入元审计 `BROWSER_SUITES`。十套浏览器 suite **合计 522 项 / 0 失败**（不含元审计 89 项）。
+  详见 `docs/AUDIT-R64.md`。
