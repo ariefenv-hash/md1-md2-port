@@ -267,7 +267,7 @@
       "k": "verify-r64-bound.json 0 失败",
       "ok": true,
       "x": {
-        "checks": 23,
+        "checks": 40,
         "bad": 0
       }
     },
@@ -277,9 +277,9 @@
       "x": "http://127.0.0.1:5301/md1-md2-port/"
     },
     {
-      "k": "浏览器套件合计项数 > 350（实测 522）",
+      "k": "浏览器套件合计项数 > 350（实测 539）",
       "ok": true,
-      "x": 522
+      "x": 539
     },
     {
       "k": "src/index.css 无过时技术描述",
@@ -424,7 +424,7 @@
       "k": "index.html 引用的 hash 资源在 dist 中存在",
       "ok": true,
       "x": [
-        "index-pS252ikG.js",
+        "index-BKXgAKde.js",
         "index-swZCoYLX.css"
       ]
     },
@@ -489,7 +489,7 @@
       "x": ""
     },
     {
-      "k": "README.md 含当前实际合计 522 项",
+      "k": "README.md 含当前实际合计 539 项",
       "ok": true,
       "x": {
         "found": [
@@ -502,9 +502,10 @@
           477,
           477,
           499,
-          522
+          522,
+          539
         ],
-        "expected": 522
+        "expected": 539
       }
     },
     {
@@ -513,16 +514,17 @@
       "x": ""
     },
     {
-      "k": "docs/中文速览.md 含当前实际合计 522 项",
+      "k": "docs/中文速览.md 含当前实际合计 539 项",
       "ok": true,
       "x": {
         "found": [
           415,
           477,
           499,
-          522
+          522,
+          539
         ],
-        "expected": 522
+        "expected": 539
       }
     },
     {
@@ -531,16 +533,17 @@
       "x": ""
     },
     {
-      "k": "docs/AUDIT-R50.md 含当前实际合计 522 项",
+      "k": "docs/AUDIT-R50.md 含当前实际合计 539 项",
       "ok": true,
       "x": {
         "found": [
           415,
           477,
           499,
-          522
+          522,
+          539
         ],
-        "expected": 522
+        "expected": 539
       }
     },
     {

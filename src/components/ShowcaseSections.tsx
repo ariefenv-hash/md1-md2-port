@@ -135,16 +135,28 @@ const BoundaryCallout: React.FC<{ message: string }> = ({ message }) => {
 };
 
 
-/** CutCornerTreatment：以 (size,0)–(0,size) 之间的直线裁切原角；其余角保持原状。 */
-function cutClip(corner: string, size: number): string {
-  const s = size;
-  const P: Record<string, string> = {
-    topLeft: `polygon(0 ${s}px, ${s}px 0, 100% 0, 100% 100%, 0 100%)`,
-    topRight: `polygon(0 0, calc(100% - ${s}px) 0, 100% ${s}px, 100% 100%, 0 100%)`,
-    bottomRight: `polygon(0 0, 100% 0, 100% calc(100% - ${s}px), calc(100% - ${s}px) 100%, 0 100%)`,
-    bottomLeft: `polygon(0 0, 100% 0, 100% 100%, ${s}px 100%, 0 calc(100% - ${s}px))`,
+/** 画布 border-box 总尺寸（原 content 180×120 + padding 14×2 + border 1×2），
+ *  供 CutCornerTreatment 的 (size,0)–(0,size) 直线换算坐标。 */
+const CUT_W = 210;
+const CUT_H = 150;
+
+/**
+ * CutCornerTreatment：以 (size,0)–(0,size) 之间的直线裁切原角；其余角保持原状。
+ * 第 65 轮：点串改为 clipPath 与描边 SVG 的**唯一真源**，避免两份口径漂移。
+ */
+function cutPoints(corner: string, size: number): [number, number][] {
+  const s = size, w = CUT_W, h = CUT_H;
+  const P: Record<string, [number, number][]> = {
+    topLeft: [[0, s], [s, 0], [w, 0], [w, h], [0, h]],
+    topRight: [[0, 0], [w - s, 0], [w, s], [w, h], [0, h]],
+    bottomRight: [[0, 0], [w, 0], [w, h - s], [w - s, h], [0, h]],
+    bottomLeft: [[0, 0], [w, 0], [w, h], [s, h], [0, h - s]],
   };
   return P[corner] || P.topRight;
+}
+
+function cutClip(corner: string, size: number): string {
+  return `polygon(${cutPoints(corner, size).map(([x, y]) => `${x}px ${y}px`).join(', ')})`;
 }
 
 export const ShowcaseSections: React.FC = () => {
@@ -1094,22 +1106,50 @@ export const ShowcaseSections: React.FC = () => {
           className="md-demo-panel md-bound-frame"
           data-cut-demo="true"
         >
+          {/* 第 65 轮：clipPath 会连 border 一起裁掉，切出来的斜边是裸的。
+              按 MDC 1.4.0 button-styles.xml:93-94 的 strokeColor/strokeWidth
+              （mtrl_btn_stroke_size=1dp）给整条 shape path 补一层闭合描边，
+              斜边与四边一次封住；颜色沿用 AOSP dividerColor，不新增色值。 */}
           <div
-            data-cut-surface="true"
-            data-cut-corner={cutCorner}
-            data-cut-size={cutSize}
-            style={{
-              width: '180px',
-              height: '120px',
-              backgroundColor: getSurfaceAtElevation(1),
-              border: `1px solid ${tokens.colors.dividerColor}`,
-              color: tokens.colors.textColorPrimary,
-              clipPath: cutClip(cutCorner, cutSize),
-              padding: '14px',
-              fontSize: '13px',
-            }}
+            className="md-cut-shape md-bound"
+            data-cut-shape="true"
+            style={{ position: 'relative', width: `${CUT_W}px`, height: `${CUT_H}px`, flex: '0 0 auto' }}
           >
-            单角直切
+            <div
+              data-cut-surface="true"
+              data-cut-corner={cutCorner}
+              data-cut-size={cutSize}
+              style={{
+                position: 'absolute',
+                inset: 0,
+                boxSizing: 'border-box',
+                backgroundColor: getSurfaceAtElevation(1),
+                color: tokens.colors.textColorPrimary,
+                clipPath: cutClip(cutCorner, cutSize),
+                padding: '14px',
+                fontSize: '13px',
+              }}
+            >
+              单角直切
+            </div>
+            <svg
+              className="md-cut-stroke"
+              data-cut-stroke="true"
+              width={CUT_W}
+              height={CUT_H}
+              viewBox={`0 0 ${CUT_W} ${CUT_H}`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'visible' }}
+            >
+              <polygon
+                points={cutPoints(cutCorner, cutSize).map(([x, y]) => `${x},${y}`).join(' ')}
+                fill="none"
+                stroke={tokens.colors.dividerColor}
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
           </div>
           {/* 第 64 轮：两组控件合并进同一个应用展示区，不再各占一个滑动/换行容器 */}
           <div className="md-demo-actions">

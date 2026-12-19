@@ -80,6 +80,68 @@ const ok = (c, m) => {
     await p.close();
   }
 
+  // ── 第 65 轮 · 切角斜边「封边」真源口径 ─────────────────────────────
+  // 用户澄清「封个边」指的是 06c 直切画布被 clipPath 裁掉 border 后裸露的斜边。
+  // MDC 1.4.0 button-styles.xml:93-94 strokeColor/strokeWidth（mtrl_btn_stroke_size=1dp）
+  // → 沿整条 shape path 补一层闭合描边，斜边与四边一次封住。
+  const cp = await b.newPage({ viewport: { width: 480, height: 900 }, deviceScaleFactor: 1 });
+  await cp.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await cp.waitForSelector('[data-cut-stroke]', { timeout: 30000 });
+  for (const [corner, sz] of [['topLeft', 4], ['topRight', 24], ['bottomRight', 8], ['bottomLeft', 4]]) {
+    await cp.locator(`[data-cut-select="${corner}"]`).click();
+    await cp.locator(`[data-cut-size-select="${sz}"]`).click();
+    await cp.waitForTimeout(80);
+    const c = await cp.evaluate(() => {
+      const svg = document.querySelector('[data-cut-stroke]');
+      const poly = svg.querySelector('polygon');
+      const surf = document.querySelector('[data-cut-surface]');
+      const parse = s => (s.match(/-?[\d.]+/g) || []).map(Number);
+      const points = poly.getAttribute('points').trim().split(/\s+/).map(x => x.split(',').map(Number));
+      const clip = getComputedStyle(surf).clipPath;
+      const clipPts = [];
+      const nums = parse(clip);
+      for (let i = 0; i + 1 < nums.length; i += 2) clipPts.push([nums[i], nums[i + 1]]);
+      const a = svg.getBoundingClientRect(), z = surf.getBoundingClientRect();
+      return {
+        points, clipPts,
+        stroke: poly.getAttribute('stroke'), sw: poly.getAttribute('stroke-width'),
+        vec: poly.getAttribute('vector-effect'), fill: poly.getAttribute('fill'),
+        border: getComputedStyle(surf).borderTopWidth,
+        aligned: Math.abs(a.x - z.x) < 0.5 && Math.abs(a.y - z.y) < 0.5 &&
+                 Math.abs(a.width - z.width) < 0.5 && Math.abs(a.height - z.height) < 0.5,
+        viewBox: svg.getAttribute('viewBox'),
+      };
+    });
+    ok(c.points.length === 5 && c.clipPts.length === 5 &&
+       c.points.every((q, i) => Math.abs(q[0] - c.clipPts[i][0]) < 0.01 && Math.abs(q[1] - c.clipPts[i][1]) < 0.01),
+      `${corner}/${sz}dp 描边与 clipPath 同源，5 点闭合`);
+    // 斜边两点：差向量恰为 (±size, ±size)，即 (size,0)–(0,size) 的 45° 直线
+    const bevel = c.points.find((q, i) => {
+      const n = c.points[(i + 1) % 5];
+      return Math.abs(Math.abs(q[0] - n[0]) - sz) < 0.01 && Math.abs(Math.abs(q[1] - n[1]) - sz) < 0.01;
+    });
+    ok(!!bevel, `${corner}/${sz}dp 斜边端点符合真源 (size,0)–(0,size)`);
+    ok(c.sw === '1' && c.vec === 'non-scaling-stroke' && c.fill === 'none' && c.stroke &&
+       c.border === '0px' && c.aligned,
+      `${corner}/${sz}dp 单层 1dp 描边、无双重边框、与画布重合`);
+    ok(c.viewBox === '0 0 210 150', `${corner}/${sz}dp viewBox 与画布 border-box 尺寸一致`);
+  }
+  // 暗色 + MD2 下描边跟随真源 dividerColor（不再是浅色那支色值）
+  const dark = await cp.evaluate(() => ({ light: getComputedStyle(document.querySelector('[data-cut-stroke] polygon')).stroke }));
+  await cp.locator('[data-generation-switch="md2"]').click();
+  await cp.locator('[data-theme-toggle="true"]').click();
+  await cp.waitForTimeout(220);
+  const after = await cp.evaluate(() => ({
+    gen: document.documentElement.dataset.generation,
+    mode: document.documentElement.dataset.themeMode,
+    stroke: getComputedStyle(document.querySelector('[data-cut-stroke] polygon')).stroke,
+    scrollW: document.documentElement.scrollWidth, vw: innerWidth,
+  }));
+  ok(after.gen === 'md2' && after.mode === 'dark' && after.stroke &&
+     after.stroke !== dark.light && after.scrollW <= after.vw + 1,
+    `MD2/暗色下描边随 dividerColor 切换且页面零外溢（${dark.light} → ${after.stroke}）`);
+  await cp.close();
+
   // 两代切换后封边口径不变（同一页面切到 MD2 复测关键项）
   const p = await b.newPage({ viewport: { width: 768, height: 900 }, deviceScaleFactor: 1 });
   await p.goto(URL, { waitUntil: 'domcontentloaded' });

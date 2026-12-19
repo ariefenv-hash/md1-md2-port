@@ -415,3 +415,21 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 - **闸门**：新增 `scripts/verify-bound.cjs` 23 项（4 视口 × 5 组 + 两代切换 + 全局），
   并入元审计 `BROWSER_SUITES`。十套浏览器 suite **合计 522 项 / 0 失败**（不含元审计 89 项）。
   详见 `docs/AUDIT-R64.md`。
+
+## 第 65 轮 · 更正：「封个边」指的是切角斜边（2026-12-20）
+
+> 第 64 轮把「封个边」理解成演示**容器级外框**。用户随后圈出 06c 画布右上角
+> 澄清：指的是 `clipPath` 裁掉 `border` 后**裸露的那条 45° 斜边**。
+> 容器封边与应用展示合并按「全局如此」的要求保留，但不再当作该需求的答复。
+
+- 抽出 `cutPoints(corner, size)` 作为 `clipPath` 与描边 SVG 的**唯一真源**
+  （画布 border-box 统一为 210×150 = 原 content 180×120 + padding 14×2 + border 1×2）。
+- `data-cut-surface` 去掉 `border`，改由兄弟层 `md-cut-stroke` 的 `<polygon>`
+  沿整条 shape path 描一层闭合边：四边 + 斜边一次封住，`strokeWidth=1`、
+  `vectorEffect=non-scaling-stroke`，颜色沿用 AOSP `dividerColor`。
+  真源对应 MDC 1.4.0 `button-styles.xml:93-94` 的 `strokeColor`/`strokeWidth`
+  与 `button-dimens.xml:49` 的 `mtrl_btn_stroke_size=1dp`。
+- `verify-bound.cjs` 由 23 项扩至 **40 项**：四角 × 三尺寸组合逐组验
+  5 点闭合、描边与 clipPath 同源、斜边 `(size,0)–(0,size)`、1dp 单层无双框、
+  viewBox 对齐，以及 MD2/暗色下描边随 `dividerColor` 切换。
+  十套浏览器 suite **合计 539 项 / 0 失败**（不含元审计 89 项）。详见 `docs/AUDIT-R65.md`。

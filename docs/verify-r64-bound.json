@@ -82,6 +82,74 @@
       "ok": true
     },
     {
+      "k": "topLeft/4dp 描边与 clipPath 同源，5 点闭合",
+      "ok": true
+    },
+    {
+      "k": "topLeft/4dp 斜边端点符合真源 (size,0)–(0,size)",
+      "ok": true
+    },
+    {
+      "k": "topLeft/4dp 单层 1dp 描边、无双重边框、与画布重合",
+      "ok": true
+    },
+    {
+      "k": "topLeft/4dp viewBox 与画布 border-box 尺寸一致",
+      "ok": true
+    },
+    {
+      "k": "topRight/24dp 描边与 clipPath 同源，5 点闭合",
+      "ok": true
+    },
+    {
+      "k": "topRight/24dp 斜边端点符合真源 (size,0)–(0,size)",
+      "ok": true
+    },
+    {
+      "k": "topRight/24dp 单层 1dp 描边、无双重边框、与画布重合",
+      "ok": true
+    },
+    {
+      "k": "topRight/24dp viewBox 与画布 border-box 尺寸一致",
+      "ok": true
+    },
+    {
+      "k": "bottomRight/8dp 描边与 clipPath 同源，5 点闭合",
+      "ok": true
+    },
+    {
+      "k": "bottomRight/8dp 斜边端点符合真源 (size,0)–(0,size)",
+      "ok": true
+    },
+    {
+      "k": "bottomRight/8dp 单层 1dp 描边、无双重边框、与画布重合",
+      "ok": true
+    },
+    {
+      "k": "bottomRight/8dp viewBox 与画布 border-box 尺寸一致",
+      "ok": true
+    },
+    {
+      "k": "bottomLeft/4dp 描边与 clipPath 同源，5 点闭合",
+      "ok": true
+    },
+    {
+      "k": "bottomLeft/4dp 斜边端点符合真源 (size,0)–(0,size)",
+      "ok": true
+    },
+    {
+      "k": "bottomLeft/4dp 单层 1dp 描边、无双重边框、与画布重合",
+      "ok": true
+    },
+    {
+      "k": "bottomLeft/4dp viewBox 与画布 border-box 尺寸一致",
+      "ok": true
+    },
+    {
+      "k": "MD2/暗色下描边随 dividerColor 切换且页面零外溢（rgba(0, 0, 0, 0.12) → rgba(255, 255, 255, 0.12)）",
+      "ok": true
+    },
+    {
       "k": "切到 MD2 后封边与合并口径不变",
       "ok": true
     },
@@ -95,7 +163,7 @@
     }
   ],
   "summary": {
-    "pass": 23,
+    "pass": 40,
     "fail": 0
   },
   "note": "第 64 轮：全局封边（面板/横滑容器统一边界）与应用展示合并"
