@@ -31,12 +31,35 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  *   PULL_GLOW_BEGIN=1.f, PULL_EDGE_BEGIN=.6f,
  *   MIN_VELOCITY=100, EPSILON=.001f, MIN_WIDTH=300.
  * 状态：STATE_IDLE / PULL / ABSORB / RECEDE / PULL_DECAY。
+ *
+ * 【第 61 轮 · 视觉归位】此前用「矩形 blur 条」表达光晕属自绘近似，
+ * 与真源形态不符。android-8.1.0_r1 EdgeEffect.java（15192 B）draw() 原文：
+ *   setSize(): r = width * RADIUS_FACTOR / SIN (RADIUS_FACTOR=.6, ANGLE=π/6,
+ *     SIN=.5, COS=√3/2) → r = 1.2*width；h = r - COS*r；
+ *     or = height*.6/SIN；oh = or - COS*or；baseGlowScale = min(oh/h, 1)；
+ *     mBounds.set(..., width, min(height, h)).
+ *   draw(): centerX=mBounds.centerX(), centerY=mBounds.height()-mRadius;
+ *     canvas.scale(1, min(mGlowScaleY,1)*mBaseGlowScale, centerX, 0);
+ *     displacement=clamp(mDisplacement)-.5; translateX=width*displacement/2;
+ *     canvas.clipRect(mBounds); canvas.translate(translateX,0);
+ *     mPaint.setAlpha(0xff*mGlowAlpha); canvas.drawCircle(centerX,centerY,mRadius,mPaint).
+ * 即：半径 1.2×宽的大圆被纵向压成椭圆、裁到顶边薄带，露出的是**弧形光晕**，
+ * 随手指位移横移，不是等高矩形条。mPaint 初值 (themeColor&0xffffff)|0x33000000、
+ * Xfermode SRC_ATOP。本轮按上述公式用 SVG ellipse + clipPath 等价表达。
  */
 export const EDGE_EFFECT_TOKENS = {
   RECEDE_TIME: 1000, PULL_TIME: 167, PULL_DECAY_TIME: 1000,
   MAX_ALPHA: 1, HELD_EDGE_SCALE_Y: 0.5, MAX_GLOW_HEIGHT: 4,
   PULL_GLOW_BEGIN: 1, PULL_EDGE_BEGIN: 0.6,
   MIN_VELOCITY: 100, EPSILON: 0.001, MIN_WIDTH: 300,
+} as const;
+
+/** android-8.1.0_r1 EdgeEffect.setSize() 的几何常量（逐值真源）。 */
+export const EDGE_EFFECT_GEOMETRY = {
+  RADIUS_FACTOR: 0.6,
+  ANGLE: Math.PI / 6,
+  get SIN() { return Math.sin(this.ANGLE); },
+  get COS() { return Math.cos(this.ANGLE); },
 } as const;
 
 export type EdgeState = 'idle' | 'pull' | 'absorb' | 'recede' | 'pull_decay';
@@ -113,7 +136,18 @@ export const MaterialEdgeGlow: React.FC = () => {
     : tokens.colors.colorPrimary;
   const engine = useRef(new EdgeGlowEngine());
   const [snap, setSnap] = useState({ glowAlpha: 0, glowScaleY: 0, edgeAlpha: 0, edgeScaleY: 0,
+                                    displacement: 0.5,
                                     state: 'idle' as EdgeState, edge: 'top' as 'top' | 'bottom' });
+  const [boxWidth, setBoxWidth] = useState(608);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setBoxWidth(el.clientWidth || 608));
+    ro.observe(el);
+    setBoxWidth(el.clientWidth || 608);
+    return () => ro.disconnect();
+  }, []);
   const [offset, setOffset] = useState(0);
   const offsetRef = useRef(0);
   const drag = useRef<{ y: number; t: number; vel: number; pointerId: number; edge: 'top' | 'bottom' } | null>(null);
@@ -139,7 +173,8 @@ export const MaterialEdgeGlow: React.FC = () => {
       if (!e.isFinished()) {
         e.update(dt);
         setSnap({ glowAlpha: e.glowAlpha, glowScaleY: e.glowScaleY, edgeAlpha: e.edgeAlpha,
-                  edgeScaleY: e.edgeScaleY, state: e.state, edge: e.edge });
+                  edgeScaleY: e.edgeScaleY, displacement: e.displacement,
+                  state: e.state, edge: e.edge });
       }
       if (e.isFinished()) { raf.current = 0; return; }  // 归零帧已 setSnap，此后自停
       raf.current = requestAnimationFrame(loop);
@@ -202,9 +237,23 @@ export const MaterialEdgeGlow: React.FC = () => {
     if (Math.abs(v) > 0.1) requestAnimationFrame(glide);
   };
 
-  const glowH = Math.max(1, snap.glowScaleY * EDGE_EFFECT_TOKENS.MAX_GLOW_HEIGHT * 12);
+  // 【第 61 轮】android-8.1.0_r1 EdgeEffect.setSize()/draw() 几何等价
+  const G = EDGE_EFFECT_GEOMETRY;
+  const r = boxWidth * G.RADIUS_FACTOR / G.SIN;        // 1.2 × width
+  const h = r - G.COS * r;                              // mBounds.height()
+  const or = H * G.RADIUS_FACTOR / G.SIN;
+  const oh = or - G.COS * or;
+  const baseGlowScale = h > 0 ? Math.min(oh / h, 1) : 1;
+  const scaleY = Math.min(snap.glowScaleY, 1) * baseGlowScale;
+  const translateX = boxWidth * (Math.max(0, Math.min(1, snap.displacement)) - 0.5) / 2;
+  const cx = boxWidth / 2 + translateX;
+  const cy = (h - r) * scaleY;                         // centerY 经 canvas.scale 后
+  const ry = r * scaleY;
+  const bottomRotation = snap.edge === 'bottom' ? `rotate(180 ${boxWidth / 2} ${H / 2})` : '';
+  const clipId = 'md-edge-glow-clip';
   return (
     <div
+      ref={hostRef}
       data-edge-glow="true"
       data-edge-state={snap.state}
       onPointerDown={onDown} onPointerMove={onMove}
@@ -227,35 +276,28 @@ export const MaterialEdgeGlow: React.FC = () => {
           }}>列表项 {i + 1}</div>
         ))}
       </div>
-      {/* glow 与 edge：纯色 + blur 表达柔和光晕，不用装饰性渐变；配色走 tokens */}
-      {snap.glowAlpha > 0 && (
-        <div
-          data-glow-layer="true"
-          style={{
-            position: 'absolute', left: 0, right: 0,
-            [snap.edge === 'top' ? 'top' : 'bottom']: 0,
-            height: glowH,
-            backgroundColor: glowColor,
-            opacity: snap.glowAlpha * 0.8,
-            filter: 'blur(6px)',
-            transform: `scaleY(${Math.max(0.2, snap.glowScaleY)})`,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
-      {snap.edgeAlpha > 0 && (
-        <div
-          data-edge-layer="true"
-          style={{
-            position: 'absolute', left: 0, right: 0,
-            [snap.edge === 'top' ? 'top' : 'bottom']: 0,
-            height: Math.max(1, snap.edgeScaleY * 3),
-            backgroundColor: glowColor,
-            opacity: snap.edgeAlpha * 0.7,
-            pointerEvents: 'none',
-          }}
-        />
-      )}
+      {/* setSize + draw(): 大圆纵向压缩后 clip 到 mBounds，露出弧形光晕薄带 */}
+      <svg data-edge-glow-visual="true" width="100%" height="100%"
+        viewBox={`0 0 ${boxWidth} ${H}`} preserveAspectRatio="none"
+        style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} aria-hidden="true">
+        <defs>
+          <clipPath id={clipId}><rect x="0" y="0" width={boxWidth} height={h} /></clipPath>
+        </defs>
+        <g transform={bottomRotation}>
+          <g clipPath={`url(#${clipId})`}>
+            {snap.glowAlpha > 0 && (
+              <ellipse data-glow-layer="true" cx={cx} cy={cy} rx={r} ry={ry}
+                fill={glowColor} opacity={snap.glowAlpha} />
+            )}
+            {/* ui::EdgeEffect 的 edge 层：同一椭圆顶部细描边弧，非等高矩形 */}
+            {snap.edgeAlpha > 0 && (
+              <ellipse data-edge-layer="true" cx={cx} cy={cy} rx={r} ry={ry}
+                fill="none" stroke={glowColor} strokeWidth={Math.max(1, snap.edgeScaleY * 3)}
+                opacity={snap.edgeAlpha * 0.7} />
+            )}
+          </g>
+        </g>
+      </svg>
     </div>
   );
 };

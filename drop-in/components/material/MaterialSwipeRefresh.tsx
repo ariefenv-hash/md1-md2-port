@@ -19,6 +19,27 @@ import { useMaterialTheme } from '../../aosp/MaterialThemeContext';
  *   ANIMATE_TO_TRIGGER_DURATION=200, ANIMATE_TO_START_DURATION=200.
  * moveSpinner 公式逐行照抄；ACTION_UP 过 mTotalDragDistance 才 setRefreshing(true,true)。
  *
+ * 【第 61 轮 · 视觉归位：带箭头的就是它】
+ * 本组件的「加载指示器」是 `CircularProgressDrawable`（artifact
+ * androidx.swiperefreshlayout:swiperefreshlayout，分支
+ * androidx-swiperefreshlayout-release），**不是** framework 无箭头的
+ * `android.widget.ProgressBar` / `vector_drawable_progress_bar_*` 家族。
+ * 真源 CircularProgressDrawable.java（31567 B）逐值：
+ *   DEFAULT: CENTER_RADIUS=7.5, STROKE_WIDTH=2.5,
+ *            ARROW_WIDTH=10, ARROW_HEIGHT=5;
+ *   MAX_PROGRESS_ARC=.8f, MIN_PROGRESS_ARC=.01f, ANIMATION_DURATION=1332,
+ *   GROUP_FULL_ROTATION=1080/5=216f, SHRINK_OFFSET=.5f,
+ *   RING_ROTATION=1f-(.8f-.01f)=.21f, COLORS={Color.BLACK},
+ *   MATERIAL_INTERPOLATOR=FastOutSlowInInterpolator;
+ *   mPaint: Cap.SQUARE / STROKE / antiAlias, mCirclePaint=TRANSPARENT.
+ * Ring.draw(): arcRadius=CENTER_RADIUS+STROKE_WIDTH/2=8.75;
+ *   drawArc(arcBounds, (mStartTrim+mRotation)*360, (mEndTrim-mStartTrim)*360);
+ * Ring.drawTriangle(): 等腰三角 (0,0)→(10*s,0)→(5*s,5*s)，offset 到
+ *   (centerRadius+centerX-inset, centerY+STROKE_WIDTH/2)，再
+ *   rotate(startAngle+sweepAngle, centerX, centerY) 贴到弧末端；
+ *   start() 时 setShowArrow(false) 收箭头，进入 trim 伸缩 + groupRotation 自转。
+ * 此前 Web 壳的 r=14 大圆环 + 朝右小三角属自绘近似，本轮改为上述真源形态。
+ *
  * 口径（第 58 轮更正）：下拉刷新本身是 **support library / androidx 提供的
  * 原生系统能力**（SwipeRefreshLayout + CircularProgressDrawable），不是应用
  * 自主设计；「可抓住」是这套系统组件的真源行为。
@@ -44,6 +65,43 @@ export const SWIPE_REFRESH_TOKENS = {
   ANIMATE_TO_TRIGGER_DURATION: 200,
   ANIMATE_TO_START_DURATION: 200,
 } as const;
+
+/**
+ * CircularProgressDrawable.Ring 的 DEFAULT 规格（逐值真源，见头注释）。
+ * 单位按 `setSizeParameters()` 的 dp 口径，Web 侧 1dp ≈ 1CSS px。
+ */
+export const CIRCULAR_PROGRESS_RING = {
+  CENTER_RADIUS: 7.5, STROKE_WIDTH: 2.5, ARROW_WIDTH: 10, ARROW_HEIGHT: 5,
+  get ARC_RADIUS() { return this.CENTER_RADIUS + this.STROKE_WIDTH / 2; },   // 8.75
+  MAX_PROGRESS_ARC: 0.8, MIN_PROGRESS_ARC: 0.01,
+  ANIMATION_DURATION: 1332, GROUP_FULL_ROTATION: 216,
+  SHRINK_OFFSET: 0.5, RING_ROTATION: 0.21,
+} as const;
+
+/** FastOutSlowInInterpolator（0.4,0,0.2,1）的轻量数值求解，供 trim 伸缩用。 */
+function fastOutSlowIn(x: number): number {
+  const bx = (t: number) => 3 * 0.4 * t * (1 - t) ** 2 + 3 * 0.2 * t ** 2 * (1 - t) + t ** 3;
+  const by = (t: number) => 3 * 0 * t * (1 - t) ** 2 + 3 * 1 * t ** 2 * (1 - t) + t ** 3;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 20; i++) {
+    const t = (lo + hi) / 2;
+    if (bx(t) < x) lo = t; else hi = t;
+  }
+  return by((lo + hi) / 2);
+}
+
+/** CircularProgressDrawable.applyTransformation() 的前半扩张 / 后半收缩 trim。 */
+function applyTransformationTrim(t: number) {
+  const R = CIRCULAR_PROGRESS_RING;
+  const span = R.MAX_PROGRESS_ARC - R.MIN_PROGRESS_ARC;
+  if (t < R.SHRINK_OFFSET) {
+    const e = fastOutSlowIn(t / R.SHRINK_OFFSET);
+    return { startTrim: 0, endTrim: span * e + R.MIN_PROGRESS_ARC };
+  }
+  const e = fastOutSlowIn((t - R.SHRINK_OFFSET) / (1 - R.SHRINK_OFFSET));
+  const endTrim = span;
+  return { startTrim: endTrim - (span * (1 - e) + R.MIN_PROGRESS_ARC), endTrim };
+}
 
 /** SwipeRefreshLayout.moveSpinner() 的纯函数等价（不含 View 动画时序）。 */
 export function swipeRefreshMoveSpinner(overscrollTop: number,
@@ -90,7 +148,9 @@ export const MaterialSwipeRefresh: React.FC<{
     const rate = accelerateOnRepeat ? 1 + 0.25 * Math.max(0, pullCount.current - 1) : 1;
     const loop = (now: number) => {
       const dt = now - last; last = now;
-      setSpin(v => (v + dt * 0.18 * rate) % 360);
+      // GROUP_FULL_ROTATION=216deg / ANIMATION_DURATION=1332ms（真源自转速率）
+      setSpin(v => (v + dt * (CIRCULAR_PROGRESS_RING.GROUP_FULL_ROTATION /
+                             CIRCULAR_PROGRESS_RING.ANIMATION_DURATION) * rate) % 360);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -129,7 +189,26 @@ export const MaterialSwipeRefresh: React.FC<{
     }
   };
 
-  const rot = state === 'refreshing' ? spin : frame.rotation * 360;
+  // 【第 61 轮】Ring.draw() / drawTriangle() 的 Web 等价（真源形态，非自绘近似）
+  const R = CIRCULAR_PROGRESS_RING;
+  const refreshing = state === 'refreshing';
+  const t = refreshing ? (spin / R.GROUP_FULL_ROTATION) % 1 : 0;
+  const trim = refreshing ? applyTransformationTrim(t)
+                          : { startTrim: 0, endTrim: frame.trimEnd };
+  const ringRotation = refreshing ? R.RING_ROTATION * t : frame.rotation;
+  const startAngle = (trim.startTrim + ringRotation) * 360;
+  const sweepAngle = (trim.endTrim - trim.startTrim) * 360;
+  const arrowScale = refreshing ? 0 : frame.arrowScale;   // start() 的 setShowArrow(false)
+  const alpha = refreshing ? 1 : frame.alpha;
+  const circumference = 2 * Math.PI * R.ARC_RADIUS;
+  const groupRotation = refreshing ? spin : 0;
+  // drawTriangle(): 等腰三角先 offset 到 3 点钟弧末端，再 rotate(startAngle+sweepAngle)
+  const inset = R.ARROW_WIDTH * arrowScale / 2;
+  const ax = R.ARC_RADIUS + 20 - inset;
+  const ay = 20 + R.STROKE_WIDTH / 2;
+  const aw = R.ARROW_WIDTH * arrowScale;
+  const ah = R.ARROW_HEIGHT * arrowScale;
+  const arrowPath = `M ${ax} ${ay} L ${ax + aw} ${ay} L ${ax + aw / 2} ${ay + ah} Z`;
   return (
     <div
       data-swipe-refresh="true"
@@ -167,15 +246,18 @@ export const MaterialSwipeRefresh: React.FC<{
         }}
       >
         <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"
-          style={{ display: 'block', transform: `rotate(${rot}deg)` }}>
-          <g transform="translate(20,20) rotate(-90)">
-            <circle r="14" fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round"
-              strokeDasharray={`${frame.trimEnd * 2 * Math.PI * 14} ${2 * Math.PI * 14}`}
-              opacity={frame.alpha} />
-            {frame.arrowScale > 0 && (
-              <path d="M 12 -4 L 18 0 L 12 4 Z" fill={accent}
-                opacity={frame.alpha}
-                transform={`translate(${14 * Math.cos(frame.trimEnd * 2 * Math.PI)},${14 * Math.sin(frame.trimEnd * 2 * Math.PI)}) rotate(${frame.trimEnd * 360}) scale(${frame.arrowScale})`} />
+          style={{ display: 'block' }}>
+          {/* setRotation(groupRotation)：整个 drawable 自转 */}
+          <g transform={`rotate(${groupRotation} 20 20)`}>
+            {/* drawArc(arcBounds, startAngle, sweepAngle, false, mPaint) · Cap.SQUARE */}
+            <circle cx="20" cy="20" r={R.ARC_RADIUS} fill="none"
+              stroke={accent} strokeWidth={R.STROKE_WIDTH} strokeLinecap="square"
+              strokeDasharray={`${Math.max(0.001, sweepAngle / 360 * circumference)} ${circumference}`}
+              transform={`rotate(${startAngle} 20 20)`} opacity={alpha} />
+            {/* drawTriangle(): 10×5 等腰三角贴弧末端，start() 后收起 */}
+            {arrowScale > 0 && (
+              <path d={arrowPath} fill={accent} opacity={alpha}
+                transform={`rotate(${startAngle + sweepAngle} 20 20)`} />
             )}
           </g>
         </svg>

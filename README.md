@@ -345,3 +345,19 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
   `verify:dropin` 加完整性断言。真源常量与全部组件行为零改动。
 - 4 份 framework 资源只核到路径、因镜像 403 未逐字取回，登记在
   `FRAMEWORK_PROGRESS_PATHS_UNREAD`，不编造数值。详见 `docs/AUDIT-R60.md`。
+
+## 第 61 轮 · 视觉归位：圆弧光晕与带箭头加载指示器（2026-12-20）
+
+- **口径更正**：带箭头的加载指示器不是 framework 无箭头的 `ProgressBar` 家族，
+  而是 androidx `CircularProgressDrawable`（第 59 轮真源表已列，本轮用于定基准）。
+  从 `androidx-swiperefreshlayout-release` 取回 31567 B 原文，按 `Ring.draw()` /
+  `drawTriangle()` / `applyTransformation()` 重画：8.75 半径弧 +
+  10×5 等腰三角贴弧末端、`Cap.SQUARE`、refresh 期收箭头做 trim 伸缩与
+  216°/1332ms 自转；`moveSpinner` 公式与全部数值零改动。
+- **光晕形态**：按 `android-8.1.0_r1` `EdgeEffect.setSize()/draw()` 几何
+  （`r=1.2×width`、`baseGlowScale`、`clipRect`、`drawCircle`），改为 SVG
+  `ellipse + clipPath` 的中间厚两端收拢圆弧，移除早期矩形 blur 近似；
+  `EDGE_EFFECT_TOKENS` 与 `EdgeGlowEngine` 一字未动。
+- 进度真源表补 `androidx` 层与 `CircularProgressDrawable（带箭头）` 条目；
+  第 60 轮 4 份限流留口的 framework 资源 **14/14 逐字取回**，留口关闭。
+- 全套闸门与真实 pointer 滑动核对 **23/23** 全绿。详见 `docs/AUDIT-R61.md`。

@@ -21,11 +21,30 @@
  *     tint=?attr/colorControlActivated，底色 ?attr/colorProgressBackgroundNormal。
  *   core/res/res/values/styles.xml：Widget.ProgressBar /
  *     Widget.ProgressBar.Large / .Small / .Horizontal。
- *   仅路径经 tree 核对、内容本轮因镜像限流未逐字取回的文件见
- *   `FRAMEWORK_PROGRESS_PATHS_UNREAD`（如实留口，不编造数值）。
+ *   第 61 轮补取（此前因镜像 403 限流留口，现已逐字取回 14/14）：
+ *     progress_indeterminate_horizontal_material.xml → animated-vector 指向
+ *       vector_drawable_progress_indeterminate_horizontal.xml（10dp×360dp，
+ *       background_track + rect1_grp/rect2_grp 双段）；
+ *     progress_indeterminate_horizontal_rect1/2.xml（duration 2000、
+ *       translateX pathData 与 scaleX pathData 逐值）；
+ *     vector_drawable_progress_bar_{large,medium,small}.xml（48dp×48dp、
+ *       r=18、strokeWidth=4、trimPathStart/End/Offset）；
+ *     progress_indeterminate_material.xml（1333ms trim 伸缩）与
+ *     progress_indeterminate_rotation_material.xml（4444ms 0→720）。
+ *
+ * 【第 61 轮 · 口径更正】「带箭头的加载指示器」不是 framework 这套无箭头的
+ * ProgressBar 家族，而是 androidx.swiperefreshlayout:swiperefreshlayout 的
+ * `CircularProgressDrawable`（蓝色旋转箭头 + 进度弧）。真源
+ * CircularProgressDrawable.java（31567 B，分支 androidx-swiperefreshlayout-release）：
+ *   CENTER_RADIUS=7.5, STROKE_WIDTH=2.5, ARROW_WIDTH=10, ARROW_HEIGHT=5,
+ *   MAX_PROGRESS_ARC=.8f, MIN_PROGRESS_ARC=.01f, ANIMATION_DURATION=1332,
+ *   GROUP_FULL_ROTATION=216f, SHRINK_OFFSET=.5f, RING_ROTATION=.21f,
+ *   FastOutSlowInInterpolator, mPaint Cap.SQUARE, mCirclePaint=TRANSPARENT；
+ *   Ring.draw() 用 drawArc + drawTriangle()（等腰三角贴弧末端），
+ *   start() 后 setShowArrow(false)。该形态落在 06d 的 SwipeRefreshLayout 观察壳。
  */
 
-export type SystemProgressLayer = 'framework' | 'mdc' | 'web-observation';
+export type SystemProgressLayer = 'framework' | 'androidx' | 'mdc' | 'web-observation';
 
 export interface SystemProgressComponent {
   readonly officialName: string;
@@ -72,6 +91,14 @@ export const SYSTEM_PROGRESS_COMPONENTS: readonly SystemProgressComponent[] = [
     role: '环形不确定态系统矢量资源（large / medium / small 三档），本仓 circular 观察壳按其档位梯度呈现。',
   },
   {
+    officialName: 'androidx.swiperefreshlayout.widget.CircularProgressDrawable',
+    shortName: 'CircularProgressDrawable（带箭头）',
+    sourcePath: 'androidx.swiperefreshlayout:swiperefreshlayout · CircularProgressDrawable.java',
+    since: '1.0.0',
+    layer: 'androidx',
+    role: '带箭头的加载指示器本体：8.75 半径弧 + 10×5 等腰三角箭头贴弧末端；start() 收箭头转 trim 伸缩与 216°/1332ms 自转。',
+  },
+  {
     officialName: 'com.google.android.material.progressindicator.BaseProgressIndicator',
     shortName: 'BaseProgressIndicator',
     sourcePath: 'material-components-android · lib/java/com/google/android/material/progressindicator',
@@ -97,20 +124,15 @@ export const SYSTEM_PROGRESS_COMPONENTS: readonly SystemProgressComponent[] = [
   },
 ];
 
-/** 仅取 framework + MDC 平台侧，供 UI 展示紧凑真源链（不把观察壳当真源陈列）。 */
+/** 仅取平台侧（framework / androidx / MDC），供 UI 展示紧凑真源链。 */
 export const SYSTEM_PROGRESS_PLATFORM_COMPONENTS = SYSTEM_PROGRESS_COMPONENTS.filter(
-  (c) => c.layer === 'framework' || c.layer === 'mdc',
+  (c) => c.layer === 'framework' || c.layer === 'androidx' || c.layer === 'mdc',
 );
 
-/** framework 资源路径经 tree 核对，但内容本轮因镜像 403 限流未逐字取回，如实留口。 */
-export const FRAMEWORK_PROGRESS_PATHS_UNREAD: readonly string[] = [
-  'core/res/res/drawable/progress_indeterminate_horizontal_material.xml',
-  'core/res/res/anim/progress_indeterminate_horizontal_rect1.xml',
-  'core/res/res/anim/progress_indeterminate_horizontal_rect2.xml',
-  'core/res/res/drawable/vector_drawable_progress_bar_medium.xml',
-];
+/** 第 61 轮：此前 4 份因镜像 403 限流未取回的 framework 资源已全部逐字取回，留口关闭。 */
+export const FRAMEWORK_PROGRESS_PATHS_UNREAD: readonly string[] = [];
 
 /** 真源链分层顺序，与 systemOverscrollComponents 的口径写法一致。 */
 export const SYSTEM_PROGRESS_LAYER_ORDER: readonly SystemProgressLayer[] = [
-  'framework', 'mdc', 'web-observation',
+  'framework', 'androidx', 'mdc', 'web-observation',
 ];

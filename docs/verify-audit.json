@@ -411,8 +411,8 @@
       "k": "index.html 引用的 hash 资源在 dist 中存在",
       "ok": true,
       "x": [
-        "index-BwifOFBa.js",
-        "index-Bql0pbo5.css"
+        "index-CBYdgVhr.js",
+        "index-B9Tk4qtv.css"
       ]
     },
     {
@@ -486,6 +486,7 @@
           324,
           398,
           415,
+          477,
           477
         ],
         "expected": 477

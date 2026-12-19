@@ -661,7 +661,7 @@ export const ShowcaseSections: React.FC = () => {
               </div>
               <div data-system-progress-chain="true" className="flex flex-wrap items-center gap-2"
                    style={{ fontSize: '12px', color: tokens.colors.textColorSecondary }}>
-                <span>系统组件</span>
+                <span title="framework ProgressBar 家族无箭头；带箭头的圆形指示器是 androidx 的 CircularProgressDrawable，见 06d">系统组件</span>
                 {SYSTEM_PROGRESS_PLATFORM_COMPONENTS.map((c) => (
                   <span key={c.officialName} title={`${c.officialName} · ${c.sourcePath} · ${c.role}`}
                     style={{ padding: '2px 8px', borderRadius: '999px',
@@ -1163,8 +1163,8 @@ export const ShowcaseSections: React.FC = () => {
         <SectionHeading
           id="scroll-feedback"
           title="06d. 系统 overscroll 组件观察"
-          aospRef="frameworks/base/core/java/android/widget/EdgeEffect.java · androidx.swiperefreshlayout.widget.SwipeRefreshLayout"
-          boundaryNote="系统组件本就存在：EdgeEffect（API 14 glow / API 31 stretch）与 SwipeRefreshLayout；Chromium 为同源复刻与调度，本页仅为可交互观察壳。重复下拉叠加是组件未去重的原生行为。"
+          aospRef="frameworks/base/.../EdgeEffect.java · androidx.../SwipeRefreshLayout · CircularProgressDrawable.java"
+          boundaryNote="系统组件本就存在：EdgeEffect（API 14 glow / API 31 stretch）、SwipeRefreshLayout 与带箭头的 CircularProgressDrawable；Chromium 为同源复刻与调度，本页仅为可交互观察壳。重复下拉叠加是组件未去重的原生行为。"
         />
         <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           <div data-swipe-demo="true">
