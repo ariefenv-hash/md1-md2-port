@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "checkedAt": "2026-12-06T06:22:04.529Z",
+  "checkedAt": "2026-12-19T14:35:39.680Z",
   "facts": {
-    "dropInFiles": 23,
-    "forwardShells": 17,
+    "dropInFiles": 25,
+    "forwardShells": 19,
     "cssSha256": "7d735ec439430b45",
-    "importsChecked": 65,
-    "aggregateExports": 18
+    "importsChecked": 69,
+    "aggregateExports": 20
   },
   "errors": []
 }

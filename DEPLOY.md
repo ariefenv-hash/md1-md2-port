@@ -1,8 +1,11 @@
 # 部署说明（第 41 轮）
 
 - `main`：源码 + **`drop-in/` 自包含包（唯一实现）** + 令牌 + 转发壳 + `docs/`（AUDIT、真源副本、截图）+ `public/`
-- `gh-pages`：`VITE_BASE_PATH=/md1-md2-port/ npm run build` 的 `dist/` 全量，
+- `gh-pages`：`npm run build` 的 `dist/` 全量，
   含 `index.html`、`assets/`、`aosp-material-port.zip`、`.nojekyll`
+- **base 口径（第 56 轮根治）**：`vite.config.ts` 默认 `base: './'`，产物引用 `./assets/*`，
+  不再依赖构建时 `VITE_BASE_PATH`。此前默认 `'/'` 且某次构建漏设环境变量，
+  导致项目站子路径下资源指向域名根 404、页面白屏。环境变量仍保留作绝对路径部署的覆盖入口。
 - Pages：Settings → Pages → Deploy from branch `gh-pages` / `(root)`
 - 第 51 轮起 `prebuild` = `tokens` → `verify:dropin` → `archive`，闸门失败即阻断构建；
 - 归档轮纪律：源码改完必须同时重生 `public/aosp-material-port.zip` 并重新构建，
