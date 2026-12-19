@@ -14,6 +14,7 @@ export * from './aosp/shadowFilter';
 export * from './aosp/webCaps';
 export * from './aosp/avdPaths';
 export * from './aosp/systemOverscrollComponents';
+export * from './aosp/systemProgressComponents';
 
 /* 内联图标（自绘简化，零 npm 图标包） */
 export * from './icons';

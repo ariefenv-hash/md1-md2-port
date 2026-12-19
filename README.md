@@ -331,3 +331,17 @@ E2 脉冲 t=166：前景 310 vs 静态 227（stroke 18 使环成实心圆盘）
 - **A6**：新增 `MaterialEdgeGlow`，按 AOSP 8.1 `EdgeEffect.java` 常量与状态机做 glow；
   drag / fling 双态、摩擦衰减滑动逻辑，纯色 + blur 光晕无装饰渐变。
 - 新增两块转发壳与聚合导出；两代令牌、涟漪几何、折角演示、二创归档均未改动。
+
+## 第 60 轮 · 加载指示器真源归位（2026-12-20）
+
+- 系统里本就有 `android.widget.ProgressBar`（`core/java/android/widget/ProgressBar.java`，
+  API 1：`MAX_LEVEL=10000`、`PROGRESS_ANIM_DURATION=80`、`DecelerateInterpolator`）与
+  `core/res/res/drawable/progress_horizontal_material.xml`（layer-list 三 item、
+  `scaleWidth=100%`、`progress_bar_height_material`、`progressBarCornerRadius`）；
+  二代由 MDC `BaseProgressIndicator` / `LinearProgressIndicator` /
+  `CircularProgressIndicator` 承载。Chromium 与官方 Web 文档只作旁证。
+- 新增 `drop-in/aosp/systemProgressComponents.ts`（7 条真源表 + 分层顺序 + 限流留口清单），
+  `index.ts` 聚合导出、`src/aosp` 同步转发壳；03 区块由真源表驱动渲染紧凑组件链，
+  `verify:dropin` 加完整性断言。真源常量与全部组件行为零改动。
+- 4 份 framework 资源只核到路径、因镜像 403 未逐字取回，登记在
+  `FRAMEWORK_PROGRESS_PATHS_UNREAD`，不编造数值。详见 `docs/AUDIT-R60.md`。

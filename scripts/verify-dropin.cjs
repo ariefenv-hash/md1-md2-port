@@ -119,6 +119,25 @@ if (fs.existsSync(sysTable)) {
 }
 facts.systemOverscrollComponents = true;
 
+// ⑦ 系统进度指示器真源表（第 60 轮）：同样防止把系统组件写成应用自研
+const progTable = path.join(DI, 'aosp', 'systemProgressComponents.ts');
+ok(fs.existsSync(progTable), '缺系统进度指示器真源表 aosp/systemProgressComponents.ts');
+if (fs.existsSync(progTable)) {
+  const s = fs.readFileSync(progTable, 'utf8');
+  for (const name of ['android.widget.ProgressBar',
+                      'progress_horizontal_material.xml',
+                      'BaseProgressIndicator',
+                      'core/java/android/widget/ProgressBar.java']) {
+    ok(s.includes(name), `进度指示器真源表缺 ${name}`);
+  }
+  ok(s.includes("'web-observation'"), '进度指示器真源表未标注观察壳层');
+  ok(/export \* from '\.\/aosp\/systemProgressComponents'/.test(idx),
+     'index.ts 未聚合进度指示器真源表');
+  ok(fs.existsSync(path.join(SRC, 'aosp', 'systemProgressComponents.ts')),
+     'src/aosp 缺进度指示器真源表转发壳');
+}
+facts.systemProgressComponents = true;
+
 // 证据落盘（生成件，随树再生）
 fs.mkdirSync(path.join(ROOT, 'docs'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'docs/verify-r51-dropin.json'),

@@ -146,7 +146,22 @@ export const MaterialSlider: React.FC<{
 };
 
 /**
- * ProgressBar (MD1) / LinearProgressIndicator & CircularProgressIndicator (MD2)
+ * 系统进度指示器（加载圈 / 加载条）的 Web 可交互观察壳。
+ *
+ * 【第 60 轮 · 真源归位】系统里本来就有这个组件，不是应用自主设计，也不是
+ * 「未找到的仿制品」。真源链见 drop-in/aosp/systemProgressComponents.ts：
+ *   ① framework（设计来源）：`android.widget.ProgressBar`（API 1，
+ *      core/java/android/widget/ProgressBar.java；MAX_LEVEL=10000、
+ *      PROGRESS_ANIM_DURATION=80、DecelerateInterpolator）+ 系统资源
+ *      `progress_horizontal_material.xml`（layer-list 三 item、
+ *      scaleWidth=100%）、`progress_indeterminate_horizontal_material.xml`
+ *      与 `vector_drawable_progress_bar_*` 三档环形矢量。
+ *   ② MDC 库层（二代）：`BaseProgressIndicator` /
+ *      `LinearProgressIndicator` / `CircularProgressIndicator`，
+ *      `mtrl_progress_circular_size_extra_small=20dp` 等尺寸真源。
+ *   ③ 本仓：仅做等价于 role=progressbar 的观察壳，不冒充系统组件本身。
+ *
+ * 尺寸口径（与既有真源逐值一致，本轮未改）：
  * - MD1: 4dp height, square corners; circular medium 48dp / small 16dp
  * - MD2: 4dp thickness, optional 2dp rounded corners; circular medium 40dp / small 28dp
  */

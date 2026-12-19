@@ -19,6 +19,7 @@ import {
 } from '../../drop-in/icons';
 import { useMaterialTheme } from '../aosp/MaterialThemeContext';
 import { SYSTEM_OVERSCROLL_PLATFORM_COMPONENTS } from '../aosp/systemOverscrollComponents';
+import { SYSTEM_PROGRESS_PLATFORM_COMPONENTS } from '../aosp/systemProgressComponents';
 import {
   AOSP_PORT_MANIFEST,
   calculateMd2ElevationOverlayAlpha,
@@ -572,8 +573,8 @@ export const ShowcaseSections: React.FC = () => {
           title="03. 输入框、滑块、进度指示器与评分条"
           aospRef={
             isMd1
-              ? 'edit_text_material.xml · seekbar_track_material.xml · progress_horizontal_material.xml'
-              : 'material/textfield · material/slider · material/progressindicator'
+              ? 'core/java/android/widget/ProgressBar.java · progress_horizontal_material.xml · edit_text_material.xml'
+              : 'core/java/android/widget/ProgressBar.java · material/progressindicator · material/slider'
           }
         />
 
@@ -657,6 +658,18 @@ export const ShowcaseSections: React.FC = () => {
                 <div className="ml-auto">
                   <MaterialRatingBar rating={rating} onChange={setRating} />
                 </div>
+              </div>
+              <div data-system-progress-chain="true" className="flex flex-wrap items-center gap-2"
+                   style={{ fontSize: '12px', color: tokens.colors.textColorSecondary }}>
+                <span>系统组件</span>
+                {SYSTEM_PROGRESS_PLATFORM_COMPONENTS.map((c) => (
+                  <span key={c.officialName} title={`${c.officialName} · ${c.sourcePath} · ${c.role}`}
+                    style={{ padding: '2px 8px', borderRadius: '999px',
+                             border: `1px solid ${tokens.colors.dividerColor}`,
+                             color: tokens.colors.textColorPrimary }}>
+                    {c.shortName} <span style={{ opacity: 0.7 }}>{c.since}</span>
+                  </span>
+                ))}
               </div>
             </div>
 
